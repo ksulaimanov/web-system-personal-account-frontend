@@ -1,8 +1,20 @@
+<script setup lang="ts">
+import PhoneInputCard from '../../components/auth/PhoneInputCard.vue'
+</script>
+
 <template>
-  <div style="display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column;">
-    <h1>Phone page</h1>
-    <p>Internlabs 7.0</p>
-    <router-link to="/auth/method" style="margin-top: 20px; color: #42b883;">
-    </router-link>
-  </div>
+  <main class="page-wrapper">
+    <PhoneInputCard />
+  </main>
 </template>
+
+<style scoped>
+.page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #eef4ff;
+}
+</style>
