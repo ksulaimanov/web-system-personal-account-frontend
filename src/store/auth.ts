@@ -3,12 +3,14 @@ import { defineStore } from 'pinia'
 interface AuthState {
     phone: string
     email: string
+    emailRequired: boolean
 }
 
 export const useAuthStore = defineStore('auth', {
     state: (): AuthState => ({
         phone: '',
-        email: ''
+        email: '',
+        emailRequired: false
     }),
 
     actions: {
@@ -18,6 +20,10 @@ export const useAuthStore = defineStore('auth', {
 
         setEmail(email: string) {
             this.email = email
+        },
+
+        setEmailRequired(required: boolean) {
+            this.emailRequired = required
         }
     }
 })

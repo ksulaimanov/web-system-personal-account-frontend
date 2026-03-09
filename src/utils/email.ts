@@ -20,3 +20,23 @@ export const isValidEmail = (email: string): boolean => {
 
     return regex.test(email.trim())
 }
+
+export const maskEmail = (email: string): string => {
+
+    const [local, domain] = email.split('@')
+
+    if (!local || !domain) {
+        return email
+    }
+
+    if (local.length <= 2) {
+        return `${local[0]}***@${domain}`
+    }
+
+    const masked =
+        local[0] +
+        '*'.repeat(local.length - 2) +
+        local[local.length - 1]
+
+    return `${masked}@${domain}`
+}

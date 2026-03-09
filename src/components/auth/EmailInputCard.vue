@@ -15,9 +15,19 @@ const auth = useAuthStore()
 const email = ref(auth.email)
 const error = ref('')
 const loading = ref(false)
+let isProcessing = false
 
 const normalizedEmail = computed(() => normalizeEmail(email.value))
 const valid = computed(() => isValidEmail(email.value))
+
+// const maskedEmail = computed(() => {
+//   try {
+//     return maskEmail(normalizedEmail.value)
+//   } catch (e) {
+//     console.error('Error in maskEmail:', e)
+//     return normalizedEmail.value
+//   }
+// })
 
 const validate = () => {
   if (!email.value) {
@@ -35,10 +45,13 @@ const validate = () => {
 
 const handleContinue = async () => {
 
+  if (isProcessing || loading.value) return
+
   validate()
 
   if (!valid.value) return
 
+  isProcessing = true
   loading.value = true
 
   try {
@@ -46,27 +59,46 @@ const handleContinue = async () => {
     const normalized = normalizedEmail.value
 
     await sendEmailOtp(auth.phone, normalized)
+    console.log('📧 Отправка email OTP:', { phone: auth.phone, email: normalized })
 
     auth.setEmail(normalized)
+    auth.setEmailRequired(false)
 
     await router.push({
       name: 'otp-email'
     })
+    console.log('✅ Email OTP отправлен успешно, переход на otp-email')
 
   } catch (e: any) {
 
-    if (e.response?.data?.code === 'email_already_used') {
+    if (!e.response) {
+      error.value = 'Ошибка сети. Проверьте интернет и попробуйте снова.'
+    }
+    else if (e.response?.data?.code === 'email_already_used') {
       error.value = 'Email уже используется'
     }
     else if (e.response?.data?.code === 'temporarily_unavailable') {
       error.value = 'Не удалось отправить код. Попробуйте позже.'
     }
+    else if (e.response?.data?.code === 'invalid_domain') {
+      error.value = 'Это доменное имя не поддерживается'
+    }
+    else if (e.response?.data?.code === 'rate_limit') {
+      error.value = 'Слишком много попыток. Попробуйте позже.'
+    }
+    else if (e.response?.data?.code === 'blocked_domain') {
+      error.value = 'Регистрация с этим доменом невозможна'
+    }
+    else if (e.code === 'ECONNABORTED') {
+      error.value = 'Время ожидания истекло. Проверьте интернет.'
+    }
     else {
-      error.value = 'Ошибка сервера'
+      error.value = 'Ошибка сервера. Попробуйте позже.'
     }
 
   } finally {
     loading.value = false
+    isProcessing = false
   }
 }
 </script>

@@ -1,16 +1,33 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '../../store/auth'
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
 
 const normalizedPhone = computed(() => String(route.query.phone ?? ''))
 const displayPhone = computed(() => String(route.query.display ?? ''))
 
+const goToEmail = () => {
+  auth.setEmailRequired(true)
+  router.push({ name: 'email-input' })
+}
+
 const goBack = () => {
   router.push({ name: 'login-phone' })
 }
+
+// const handleContinue = () => {
+//   const methodSelected = 'email'
+//
+//   if (methodSelected === 'email') {
+//     auth.setEmailRequired(true)
+//   }
+//
+//   router.push({ name: 'email-input' })
+// }
 </script>
 
 <template>
@@ -23,6 +40,10 @@ const goBack = () => {
         <p><strong>normalizedPhone:</strong> {{ normalizedPhone }}</p>
         <p><strong>displayPhone:</strong> {{ displayPhone }}</p>
       </div>
+
+      <button class="continue-btn" @click="goToEmail">
+        Продолжить с email
+      </button>
 
       <button class="back-btn" @click="goBack">Назад</button>
     </div>
