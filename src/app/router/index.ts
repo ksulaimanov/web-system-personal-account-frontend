@@ -22,6 +22,11 @@ const router = createRouter({
             path: '/auth/otp-email',
             name: 'otp-email',
             component: () => import('../../pages/auth/EmailOtpPage.vue')
+        },
+        {
+            path: '/auth/otp-telegram',
+            name: 'otp-telegram',
+            component: () => import('../../pages/auth/TelegramOtpPage.vue')
         }
     ]
 })
