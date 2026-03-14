@@ -100,10 +100,10 @@ const handleVerify = async () => {
     
     if (result.status !== "SUCCESS") {
 
-      if (result.reason === "invalid_otp") {
+      if (result.reason === "INVALID_OTP") {
         verifyError.value = "Неверный код"
       } 
-      else if (result.reason === "otp_expired") {
+      else if (result.reason === "OTP_EXPIRED") {
         verifyError.value = "Код истёк"
       } 
       else {
@@ -121,9 +121,9 @@ const handleVerify = async () => {
 
     const code = e.response?.data?.code
 
-    if (code === "invalid_otp") {
+    if (code === "INVALID_OTP") {
       verifyError.value = "Неверный код"
-    } else if (code === "otp_expired") {
+    } else if (code === "OTP_EXPIRED") {
       verifyError.value = "Код истёк"
     } else {
       verifyError.value = "Ошибка проверки"
