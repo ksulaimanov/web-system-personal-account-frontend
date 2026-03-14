@@ -14,19 +14,25 @@ const router = createRouter({
             component: () => import('../../pages/auth/LoginMethodPage.vue')
         },
         {
+            path: '/auth/password',
+            name: 'password',
+            component: () => import('../../pages/auth/PasswordInputPage.vue')
+        },
+        {
             path: '/auth/email',
             name: 'email-input',
             component: () => import('../../pages/auth/EmailInputPage.vue')
         },
         {
-            path: '/auth/otp-email',
-            name: 'otp-email',
-            component: () => import('../../pages/auth/EmailOtpPage.vue')
+            path: '/auth/otp/:channel',
+            name: 'otp',
+            component: () => import('../../pages/auth/OtpPage.vue'),
+            props: true
         },
         {
-            path: '/auth/otp-telegram',
-            name: 'otp-telegram',
-            component: () => import('../../pages/auth/TelegramOtpPage.vue')
+            path: '/profile',
+            name: 'profile',
+            component: () => import('../../pages/profile/ProfilePage.vue')
         }
     ]
 })
