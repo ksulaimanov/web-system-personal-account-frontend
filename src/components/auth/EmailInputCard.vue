@@ -15,19 +15,9 @@ const auth = useAuthStore()
 const email = ref(auth.email)
 const error = ref('')
 const loading = ref(false)
-let isProcessing = false
 
 const normalizedEmail = computed(() => normalizeEmail(email.value))
 const valid = computed(() => isValidEmail(email.value))
-
-// const maskedEmail = computed(() => {
-//   try {
-//     return maskEmail(normalizedEmail.value)
-//   } catch (e) {
-//     console.error('Error in maskEmail:', e)
-//     return normalizedEmail.value
-//   }
-// })
 
 const validate = () => {
   if (!email.value) {
@@ -45,60 +35,64 @@ const validate = () => {
 
 const handleContinue = async () => {
 
-  if (isProcessing || loading.value) return
+  if (!valid.value || loading.value) return
 
-  validate()
-
-  if (!valid.value) return
-
-  isProcessing = true
   loading.value = true
+  error.value = ""
 
   try {
 
-    const normalized = normalizedEmail.value
-
-    await sendEmailOtp(auth.phone, normalized)
-    console.log('📧 Отправка email OTP:', { phone: auth.phone, email: normalized })
+    const normalized = normalizedEmail.value.trim().toLowerCase()
 
     auth.setEmail(normalized)
-    auth.setEmailRequired(false)
+
+    const result = await sendEmailOtp(
+      auth.phone,
+      normalized
+    )
+
+    auth.setOtpChannel("EMAIL")
+    auth.setResendAvailableAt(result?.resendAfter ?? 60)
 
     await router.push({
-      name: 'otp-email'
+      name: "otp",
+      params: {
+        channel: "EMAIL"
+      }
     })
-    console.log('✅ Email OTP отправлен успешно, переход на otp-email')
 
   } catch (e: any) {
+    const reason = e?.response?.data?.reason
 
     if (!e.response) {
-      error.value = 'Ошибка сети. Проверьте интернет и попробуйте снова.'
-    }
-    else if (e.response?.data?.code === 'email_already_used') {
-      error.value = 'Email уже используется'
-    }
-    else if (e.response?.data?.code === 'temporarily_unavailable') {
-      error.value = 'Не удалось отправить код. Попробуйте позже.'
-    }
-    else if (e.response?.data?.code === 'invalid_domain') {
-      error.value = 'Это доменное имя не поддерживается'
-    }
-    else if (e.response?.data?.code === 'rate_limit') {
-      error.value = 'Слишком много попыток. Попробуйте позже.'
-    }
-    else if (e.response?.data?.code === 'blocked_domain') {
-      error.value = 'Регистрация с этим доменом невозможна'
-    }
-    else if (e.code === 'ECONNABORTED') {
-      error.value = 'Время ожидания истекло. Проверьте интернет.'
-    }
-    else {
-      error.value = 'Ошибка сервера. Попробуйте позже.'
+      error.value = "Ошибка сети. Проверьте интернет."
     }
 
+    else if (reason === "EMAIL_ALREADY_USED") {
+      error.value = "Этот email уже используется"
+    }
+
+    else if (reason === "INVALID_DOMAIN") {
+      error.value = "Этот домен не поддерживается"
+    }
+
+    else if (reason === "BLOCKED_DOMAIN") {
+      error.value = "Регистрация с этого домена запрещена"
+    }
+
+    else if (reason === "RATE_LIMIT") {
+      error.value = "Слишком много попыток. Попробуйте позже"
+    }
+
+    else if (reason === "TEMPORARILY_UNAVAILABLE") {
+      error.value = "Сервис временно недоступен"
+    }
+
+    else {
+      error.value = "Ошибка сервера. Попробуйте позже"
+    }
   } finally {
     loading.value = false
-    isProcessing = false
   }
 }
 </script>
