@@ -1,26 +1,31 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { Mail, Lock, Send } from 'lucide-vue-next'
 import { useAuthStore } from '../../store/auth'
-import { getLoginMethods, sendOtp } from '../../services/authApi'
+import { getLoginMethods, sendTelegramOtp, sendEmailOtp } from '../../services/authApi'
 
-const route = useRoute()
-const router = useRouter()
 const auth = useAuthStore()
+const router = useRouter()
 
 const loadingMethods = ref(false)
 const loadingOtp = ref(false)
-const activeMethod = ref<'email' | 'telegram' | null>(null)
+const activeMethod = ref<'EMAIL' | 'TELEGRAM' | null>(null)
 const error = ref('')
 
 const showTelegram = computed(() => auth.telegramSubscribed)
 const showPassword = computed(() => auth.hasPassword)
+const showTelegramLink = ref(false)
 
 onMounted(async () => {
 
-  const phone = String(route.query.phone ?? auth.phone)
-  if (phone) auth.setPhone(phone)
+  const phone = auth.phone
+
+  if (!phone) {
+    router.push({ name: "login-phone" })
+    return
+  }
+
   loadingMethods.value = true
   error.value = ''
 
@@ -33,7 +38,13 @@ onMounted(async () => {
 
     const onlyEmail = !methods.telegramSubscribed && !methods.hasPassword
     if (onlyEmail) {
-      await sendEmailOtpAndNavigate(phone)
+
+      if (!auth.email) {
+        router.push({ name: "email-input" })
+        return
+      }
+
+      await sendEmailOtpAndNavigate()
       return
     }
   } catch (e: any) {
@@ -43,56 +54,119 @@ onMounted(async () => {
   }
 })
 
-const sendEmailOtpAndNavigate = async (phone: string) => {
-  try {
-    const result = await sendOtp(phone, 'email')
-    auth.setOtpChannel('email')
-    auth.setResendAvailableAt(result.resendAfter)
-    await router.push({ name: 'otp-email' })
-  } catch (e: any) {
-    loadingMethods.value = false
-    handleOtpError(e)
+const sendEmailOtpAndNavigate = async () => {
+
+  if (!auth.email) {
+    router.push({ name: "email-input" })
+    return
   }
+
+  try {
+
+    const result = await sendEmailOtp(auth.phone, auth.email)
+
+    auth.setOtpChannel('EMAIL')
+    auth.setResendAvailableAt(result.resendAfter)
+
+    await router.push({
+      name: "otp",
+      params: { channel: "EMAIL" }
+    })
+
+  } catch (e: any) {
+
+    handleOtpError(e)
+
+  }
+
 }
 
 const handleEmailOtp = async () => {
+
   if (loadingOtp.value) return
-  activeMethod.value = 'email'
+
+  if (!auth.email) {
+    router.push({ name: "email-input" })
+    return
+  }
+
+  activeMethod.value = 'TELEGRAM'
   loadingOtp.value = true
   error.value = ''
+
   try {
-    const result = await sendOtp(auth.phone, 'email')
-    auth.setOtpChannel('email')
+
+    const result = await sendEmailOtp(auth.phone, auth.email)
+
+    auth.setOtpChannel('EMAIL')
     auth.setResendAvailableAt(result.resendAfter)
-    await router.push({ name: 'otp-email' })
+
+    await router.push({
+      name: "otp",
+      params: { channel: "EMAIL" }
+    })
+
   } catch (e: any) {
+
     handleOtpError(e)
+
   } finally {
+
     loadingOtp.value = false
     activeMethod.value = null
+
   }
+
 }
 
 const handleTelegramOtp = async () => {
+
   if (loadingOtp.value) return
-  activeMethod.value = 'telegram'
+
+  activeMethod.value = 'TELEGRAM'
   loadingOtp.value = true
   error.value = ''
+
   try {
-    const result = await sendOtp(auth.phone, 'telegram')
-    auth.setOtpChannel('telegram')
+
+    const result = await sendTelegramOtp(auth.phone)
+
+    if (result.status === "FAILED") {
+
+      if (result.reason === "TELEGRAM_IS_NOT_LINKED") {
+        showTelegramLink.value = true
+        return
+      }
+
+      error.value = "Ошибка отправки кода"
+      return
+    }
+
+    auth.setOtpChannel('TELEGRAM')
     auth.setResendAvailableAt(result.resendAfter)
-    await router.push({ name: 'otp-telegram' })
-  } catch (e: any) {
-    handleOtpError(e)
+
+    await router.push({
+      name: "otp",
+      params: { channel: "TELEGRAM" }
+    })
+
+  } catch (e) {
+
+    error.value = "Ошибка сервера"
+
   } finally {
+
     loadingOtp.value = false
     activeMethod.value = null
+
   }
+
 }
 
 const handlePassword = () => {
-  router.push({ name: 'login-password' })
+  router.push({
+    name: "password"
+  })
 }
 
 const handleBack = () => {
@@ -126,8 +200,28 @@ const handleOtpError = (e: any) => {
       <p class="subtitle">Как вы хотите войти в систему?</p>
 
       <div v-if="error" class="error-banner">{{ error }}</div>
+      <div v-if="showTelegramLink" class="telegram-link-box">
+        <p class="telegram-text">
+          Ваш Telegram ещё не привязан.
+        </p>
 
-      <div class="methods-list">
+        <a
+            href="https://t.me/wspa_otp_bot?start=link"
+            target="_blank"
+            class="telegram-btn"
+        >
+          Привязать Telegram
+        </a>
+
+        <button
+            class="retry-btn"
+            @click="handleTelegramOtp"
+        >
+          Я зарегистрировался — получить код
+        </button>
+
+      </div>
+      <div v-if="!showTelegramLink" class="methods-list">
 
         <button
             class="method-btn"
@@ -135,7 +229,7 @@ const handleOtpError = (e: any) => {
             @click="handleEmailOtp"
         >
           <div class="method-icon method-icon--blue">
-            <span v-if="activeMethod === 'email'" class="btn-spinner"></span>
+            <span v-if="activeMethod === 'EMAIL'" class="btn-spinner"></span>
             <Mail v-else :size="24" />
           </div>
           <div class="method-text">
@@ -144,15 +238,15 @@ const handleOtpError = (e: any) => {
           </div>
         </button>
         <button
-            v-if="showTelegram"
-            class="method-btn"
-            :disabled="loadingOtp"
-            @click="handleTelegramOtp"
-        >
-          <div class="method-icon method-icon--blue">
-            <span v-if="activeMethod === 'telegram'" class="btn-spinner"></span>
-            <Send v-else :size="24" />
-          </div>
+          v-if="showTelegram"
+          class="method-btn"
+          :disabled="loadingOtp"
+          @click="handleTelegramOtp"
+      >
+        <div class="method-icon method-icon--blue">
+          <span v-if="activeMethod === 'TELEGRAM'" class="btn-spinner"></span>
+          <Send v-else :size="24" />
+        </div>
           <div class="method-text">
             <span class="method-title">Получить код в Telegram</span>
             <span class="method-desc">Код придёт в Telegram-бот</span>
@@ -321,6 +415,48 @@ h1 {
   font-size: 15px;
   cursor: pointer;
   transition: color 0.2s;
+}
+
+.telegram-link-box {
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  text-align: left;
+}
+
+.telegram-text {
+  font-size: 14px;
+  color: #2563eb;
+  display: block;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.telegram-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.1s;
+  justify-content: center;
+}
+
+.retry-btn {
+  display: block;
+  margin: 12px auto 0;
+  background: none;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 14px;
 }
 
 .back-link:hover { color: #0f172a; }
