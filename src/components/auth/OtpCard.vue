@@ -3,14 +3,17 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Send } from 'lucide-vue-next'
 import { useAuthStore } from '../../store/auth'
-import { sendOtp } from '../../services/authApi'
+import { sendTelegramOtp, sendEmailOtp, verifyOtp } from '../../services/authApi'
 
 const props = defineProps<{
-  channel: 'email' | 'telegram'
+  channel: 'EMAIL' | 'TELEGRAM'
 }>()
 
 const router = useRouter()
 const auth = useAuthStore()
+const otp = ref("")
+const verifyLoading = ref(false)
+const verifyError = ref("")
 
 const secondsLeft = ref(0)
 let timerInterval: ReturnType<typeof setInterval> | null = null
@@ -41,33 +44,93 @@ const timerDisplay = computed(() => {
 })
 
 const canResend = computed(() => secondsLeft.value === 0)
+const isOtpValid = computed(() => otp.value.length === 6)
 
 const resendLoading = ref(false)
 const resendError = ref('')
 
 const handleResend = async () => {
+
   if (!canResend.value || resendLoading.value) return
+
   resendLoading.value = true
   resendError.value = ''
+
   try {
-    const result = await sendOtp(auth.phone, props.channel)
+
+    let result
+
+    if (props.channel === "EMAIL") {
+      result = await sendEmailOtp(auth.phone, auth.email)
+    } else {
+      result = await sendTelegramOtp(auth.phone)
+    }
+
     auth.setResendAvailableAt(result.resendAfter)
     startTimer()
+
   } catch (e: any) {
-    const code = e.response?.data?.code
-    if (code === 'rate_limited') {
-      resendError.value = 'Слишком много попыток. Подождите немного.'
-      if (e.response?.data?.retryAfter) {
-        auth.setResendAvailableAt(e.response.data.retryAfter)
-        startTimer()
-      }
-    } else if (code === 'delivery_failed') {
-      resendError.value = 'Не удалось доставить код. Проверьте канал или попробуйте позже.'
-    } else {
-      resendError.value = 'Ошибка отправки. Попробуйте позже.'
-    }
+
+    resendError.value = "Ошибка отправки"
+
   } finally {
+
     resendLoading.value = false
+
+  }
+
+}
+
+const handleVerify = async () => {
+
+  if (!isOtpValid.value || verifyLoading.value) return
+
+  verifyLoading.value = true
+  verifyError.value = ""
+
+  try {
+
+    const result = await verifyOtp(
+      auth.phone,
+      props.channel,
+      otp.value,
+      auth.email
+    )
+
+    
+    if (result.status !== "SUCCESS") {
+
+      if (result.reason === "invalid_otp") {
+        verifyError.value = "Неверный код"
+      } 
+      else if (result.reason === "otp_expired") {
+        verifyError.value = "Код истёк"
+      } 
+      else {
+        verifyError.value = "Ошибка проверки"
+      }
+
+      return
+    }
+
+    router.push({
+      name: "profile"
+    })
+
+  } catch (e: any) {
+
+    const code = e.response?.data?.code
+
+    if (code === "invalid_otp") {
+      verifyError.value = "Неверный код"
+    } else if (code === "otp_expired") {
+      verifyError.value = "Код истёк"
+    } else {
+      verifyError.value = "Ошибка проверки"
+    }
+
+  } finally {
+    verifyLoading.value = false
   }
 }
 
@@ -77,10 +140,10 @@ const handleBack = () => {
 }
 
 const title = computed(() =>
-    props.channel === 'telegram' ? 'Код отправлен в Telegram' : 'Код отправлен на Email'
+    props.channel === 'TELEGRAM' ? 'Код отправлен в Telegram' : 'Код отправлен на Email'
 )
 const description = computed(() =>
-    props.channel === 'telegram'
+    props.channel === 'TELEGRAM'
         ? 'Проверьте сообщения в Telegram боте'
         : 'Проверьте почту и введите код подтверждения'
 )
@@ -90,7 +153,7 @@ const description = computed(() =>
   <div class="auth-card">
 
     <div class="icon-circle">
-      <Send v-if="channel === 'telegram'" :size="32" />
+      <Send v-if="props.channel === 'TELEGRAM'" :size="32" />
       <Mail v-else :size="32" />
     </div>
 
@@ -102,12 +165,16 @@ const description = computed(() =>
       <label class="input-label">Код подтверждения</label>
       <div class="input-container">
         <input
+            v-model="otp"
             class="base-input"
             type="text"
             placeholder="000000"
             maxlength="6"
             inputmode="numeric"
-        />
+          />
+          <p v-if="verifyError" class="resend-error">
+          {{ verifyError }}
+        </p>
       </div>
 
       <p v-if="resendError" class="resend-error">{{ resendError }}</p>
@@ -126,7 +193,13 @@ const description = computed(() =>
         </button>
       </div>
 
-      <button class="submit-btn" disabled>Войти</button>
+      <button
+          class="submit-btn"
+          :disabled="!isOtpValid || verifyLoading"
+          @click="handleVerify"
+        >
+          {{ verifyLoading ? "Проверка..." : "Войти" }}
+        </button>
 
     </div>
 
