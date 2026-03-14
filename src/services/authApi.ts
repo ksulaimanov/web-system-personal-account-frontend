@@ -1,13 +1,40 @@
-export const sendEmailOtp = async (phone: string, email: string) => {
+import axios from "axios"
 
-    console.log("OTP request", { phone, email })
+const api = axios.create({
+  baseURL: "/api/auth"
+})
 
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    return {
-        status: "ok"
-    }
+export const startAuth = async (phone: string) => {
+  const res = await api.post("/start", {
+    phone
+  })
+  return res.data
 }
+
+export const loginPassword = async (phone: string, password: string) => {
+  const res = await api.post("/login/password", {
+    phone,
+    password
+  })
+
+  return res.data
+}
+
+export const sendTelegramOtp = async (phone: string) => {
+  const res = await api.post("/otp/telegram", {
+    phone
+  })
+  return res.data
+}
+
+export const sendEmailOtp = async (phone: string, email: string) => {
+  const res = await api.post("/otp/email", {
+    phone,
+    email
+  })
+  return res.data
+}
+
 export const getLoginMethods = async (phone: string) => {
 
     console.log("getLoginMethods", { phone })
@@ -20,13 +47,24 @@ export const getLoginMethods = async (phone: string) => {
     }
 }
 
-export const sendOtp = async (phone: string, channel: 'email' | 'telegram') => {
+export const verifyOtp = async (
+  phone: string,
+  channel: "EMAIL" | "TELEGRAM",
+  otp: string,
+  email?: string
+) => {
 
-    console.log("sendOtp", { phone, channel })
+  const payload: any = {
+    phone,
+    channel,
+    otp
+  }
 
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+  if (channel === "EMAIL") {
+    payload.email = email
+  }
 
-    return {
-        resendAfter: 60,
-    }
+  const res = await api.post("/otp/verify", payload)
+
+  return res.data
 }

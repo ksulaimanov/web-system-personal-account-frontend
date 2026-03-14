@@ -3,10 +3,11 @@ import { defineStore } from 'pinia'
 interface AuthState {
     phone: string
     email: string
+    channel: string
     emailRequired: boolean
     telegramSubscribed: boolean
     hasPassword: boolean
-    otpChannel: 'email' | 'telegram' | null
+    otpChannel: 'EMAIL' | 'TELEGRAM' | null
     resendAvailableAt: number | null
 }
 
@@ -14,6 +15,7 @@ export const useAuthStore = defineStore('auth', {
     state: (): AuthState => ({
         phone: '',
         email: '',
+        channel: '',
         emailRequired: false,
         telegramSubscribed: false,
         hasPassword: false,
@@ -35,7 +37,7 @@ export const useAuthStore = defineStore('auth', {
             this.telegramSubscribed = payload.telegramSubscribed
             this.hasPassword = payload.hasPassword
         },
-        setOtpChannel(channel: 'email' | 'telegram') {
+        setOtpChannel(channel: 'EMAIL' | 'TELEGRAM') {
             this.otpChannel = channel
         },
         setResendAvailableAt(seconds: number) {

@@ -1,78 +1,118 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
-import { Phone, Info } from 'lucide-vue-next';
-import BaseInput from '../ui/BaseInput.vue';
-// import { useIsMobile } from '../../utils/useIsMobile';
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { Phone, Info } from 'lucide-vue-next'
+import { useAuthStore } from "../../store/auth"
+import { startAuth, sendTelegramOtp, sendEmailOtp } from "../../services/authApi"
+
+import BaseInput from '../ui/BaseInput.vue'
+
 import {
   extractLocalKgPhone,
   formatLocalKgPhone,
-  formatFullKgPhone,
   normalizeKgPhone,
   isValidKgPhone
-} from '../../utils/phone';
+} from '../../utils/phone'
+import { normalizeEmail } from '../../utils/email'
 
-const router = useRouter();
-// const isMobile = useIsMobile();
-const phone = ref('');
-const error = ref('');
-const showTestNumbers = ref(false);
-const touched = ref(false);
-const submitted = ref(false);
+const router = useRouter()
+const auth = useAuthStore()
+
+const phone = ref('')
+const email = ref('')
+const error = ref('')
+const showTestNumbers = ref(false)
+const touched = ref(false)
+const submitted = ref(false)
 
 const displayPhone = computed({
   get: () => formatLocalKgPhone(phone.value),
   set: (val: string) => {
-    phone.value = extractLocalKgPhone(val);
+    phone.value = extractLocalKgPhone(val)
+
     if (touched.value || submitted.value) {
-      validatePhone();
+      validatePhone()
     } else {
-      error.value = '';
+      error.value = ''
     }
   }
-});
+})
 
-const isValid = computed(() => isValidKgPhone(phone.value));
+const isValid = computed(() => isValidKgPhone(phone.value))
 
-const normalizedPhone = computed(() => normalizeKgPhone(phone.value));
-const fullDisplayPhone = computed(() => formatFullKgPhone(phone.value));
+const normalizedPhone = computed(() => normalizeKgPhone(phone.value))
+const normalizedEmail = computed(() => normalizeEmail(email.value))
 
 const validatePhone = () => {
+
   if (!phone.value) {
-    error.value = '';
-    return;
+    error.value = ''
+    return
   }
 
   if (!isValid.value) {
-    error.value = 'Введите корректный номер телефона';
-    return;
+    error.value = 'Введите корректный номер телефона'
+    return
   }
 
-  error.value = '';
-};
+  error.value = ''
+}
 
 const handleBlur = () => {
-  touched.value = true;
-  validatePhone();
-};
+  touched.value = true
+  validatePhone()
+}
 
 const handleContinue = async () => {
-  submitted.value = true;
-  touched.value = true;
-  validatePhone();
 
-  if (!isValid.value) {
-    return;
-  }
+  submitted.value = true
+  touched.value = true
+  validatePhone()
 
-  await router.push({
-    name: 'login-method',
-    query: {
-      phone: normalizedPhone.value,
-      display: fullDisplayPhone.value
+  if (!isValid.value) return
+
+  try {
+
+    const result = await startAuth(normalizedPhone.value)
+
+    auth.setPhone(normalizedPhone.value)
+
+    if (result.status === "NEED_EMAIL") {
+      auth.setEmailRequired(true)
+
+      router.push({ name: "email-input"})
+      return
     }
-  });
-};
+
+    if (result.status === "SELECT_METHOD") {
+      router.push({ name: "login-method" })
+      return
+    }
+
+    if (result.status === "NEED_OTP") {
+
+      auth.setOtpChannel(result.channel)
+
+
+      if (result.channel === "TELEGRAM") {
+        await sendTelegramOtp(normalizedPhone.value)
+      }
+
+      if (result.channel === "EMAIL") {
+        await sendEmailOtp(normalizedPhone.value, normalizedEmail.value)
+      }
+
+      router.push({
+        name: "otp",
+        params: { channel: result.channel }
+      })
+
+    }
+
+  } catch (e) {
+    error.value = "Ошибка сервера"
+  }
+}
 </script>
 
 <template>
@@ -89,6 +129,7 @@ const handleContinue = async () => {
           label="Номер телефона"
           v-model="displayPhone"
           placeholder="700 00 00 00"
+          maxlength="12"
           :error="error"
           type="tel"
           @blur="handleBlur"
