@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { logout } from "../../services/authApi"
 import { ref } from "vue"
+import { useAuthStore } from "../../store/auth"
 import { useRouter } from "vue-router"
 
 interface Tab {
@@ -9,6 +11,8 @@ interface Tab {
 }
 
 const router = useRouter()
+
+const auth = useAuthStore()
 
 const contractNumber = ref("+996700100200")
 
@@ -22,8 +26,15 @@ const tabs: Tab[] = [
   { key: "settings", label: "Настройки", icon: "gear" }
 ]
 
-const onLogout = () => {
-  router.push("/")
+const onLogout = async () => {
+  try {
+    await logout()
+  } catch {
+    // Сессия уже недействительна - тоже выход
+  } finally {
+    auth.resetSession()
+    router.replace("/")
+  }
 }
 </script>
 
