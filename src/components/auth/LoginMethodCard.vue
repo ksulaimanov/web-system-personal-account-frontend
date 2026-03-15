@@ -90,7 +90,7 @@ const handleEmailOtp = async () => {
     return
   }
 
-  activeMethod.value = 'TELEGRAM'
+  activeMethod.value = 'EMAIL'
   loadingOtp.value = true
   error.value = ''
 
@@ -107,6 +107,18 @@ const handleEmailOtp = async () => {
     })
 
   } catch (e: any) {
+
+    const reason = e.response?.data?.reason
+
+    if (reason === "EMAIL_ALREADY_USED") {
+      error.value = "Этот email уже используется"
+      return
+    }
+
+    if (reason === "EMAIL_REQUIRED") {
+      router.push({ name: "email-input" })
+      return
+    }
 
     handleOtpError(e)
 
@@ -131,17 +143,6 @@ const handleTelegramOtp = async () => {
 
     const result = await sendTelegramOtp(auth.phone)
 
-    if (result.status === "FAILED") {
-
-      if (result.reason === "TELEGRAM_IS_NOT_LINKED") {
-        showTelegramLink.value = true
-        return
-      }
-
-      error.value = "Ошибка отправки кода"
-      return
-    }
-
     auth.setOtpChannel('TELEGRAM')
     auth.setResendAvailableAt(result.resendAfter)
 
@@ -150,9 +151,16 @@ const handleTelegramOtp = async () => {
       params: { channel: "TELEGRAM" }
     })
 
-  } catch (e) {
+  } catch (e: any) {
 
-    error.value = "Ошибка сервера"
+    const reason = e.response?.data?.reason
+
+    if (reason === "TELEGRAM_IS_NOT_LINKED") {
+      showTelegramLink.value = true
+      return
+    }
+
+    error.value = "Ошибка отправки кода"
 
   } finally {
 
