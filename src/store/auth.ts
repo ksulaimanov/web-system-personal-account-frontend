@@ -45,6 +45,16 @@ export const useAuthStore = defineStore('auth', {
         },
         clearResendTimer() {
             this.resendAvailableAt = null
+        },
+        resetSession() {
+            this.phone = ''
+            this.email = ''
+            this.channel = ''
+            this.emailRequired = false
+            this.telegramSubscribed = false
+            this.hasPassword = false
+            this.otpChannel = null
+            this.resendAvailableAt = null
         }
     }
 })
