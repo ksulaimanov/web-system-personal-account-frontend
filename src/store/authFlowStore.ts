@@ -20,7 +20,7 @@ export const useAuthStore = defineStore('auth', {
         telegramSubscribed: false,
         hasPassword: false,
         otpChannel: null,
-        resendAvailableAt: null,
+        resendAvailableAt: null
     }),
 
     actions: {
