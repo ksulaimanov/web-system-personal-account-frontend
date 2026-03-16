@@ -97,17 +97,22 @@ const handleVerify = async () => {
       auth.email
     )
 
-    
-    if (result.status !== "SUCCESS") {
+    const reason = result?.reason
 
-      if (result.reason === "INVALID_OTP") {
-        verifyError.value = "Неверный код"
-      } 
-      else if (result.reason === "OTP_EXPIRED") {
-        verifyError.value = "Код истёк"
-      } 
-      else {
-        verifyError.value = "Ошибка проверки"
+    if (result.status === "FAILED") {
+
+      switch (reason) {
+
+        case "INVALID_OTP":
+          verifyError.value = "Неверный код"
+          break
+
+        case "OTP_EXPIRED":
+          verifyError.value = "Код истёк"
+          break
+
+        default:
+          verifyError.value = "Ошибка проверки"
       }
 
       return
@@ -119,13 +124,15 @@ const handleVerify = async () => {
 
   } catch (e: any) {
 
-    const code = e.response?.data?.code
+    const code = e.response?.data?.reason
 
     if (code === "INVALID_OTP") {
       verifyError.value = "Неверный код"
-    } else if (code === "OTP_EXPIRED") {
+    } 
+    else if (code === "OTP_EXPIRED") {
       verifyError.value = "Код истёк"
-    } else {
+    } 
+    else {
       verifyError.value = "Ошибка проверки"
     }
 
@@ -163,21 +170,25 @@ const description = computed(() =>
     <div class="form-container">
 
       <label class="input-label">Код подтверждения</label>
+
       <div class="input-container">
         <input
-            v-model="otp"
-            class="base-input"
-            type="text"
-            placeholder="000000"
-            maxlength="6"
-            inputmode="numeric"
-          />
-          <p v-if="verifyError" class="resend-error">
-          {{ verifyError }}
-        </p>
+          v-model="otp"
+          class="base-input"
+          type="text"
+          placeholder="000000"
+          maxlength="6"
+          inputmode="numeric"
+        />
       </div>
 
-      <p v-if="resendError" class="resend-error">{{ resendError }}</p>
+      <p v-if="verifyError" class="resend-error">
+        {{ verifyError }}
+      </p>
+
+      <p v-if="resendError" class="resend-error">
+        {{ resendError }}
+      </p>
 
       <div class="resend-row">
         <span v-if="!canResend" class="resend-timer">
