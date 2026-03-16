@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { logout } from "../../services/authApi"
-import { ref } from "vue"
+import { ref, computed } from "vue"
 import { useAuthStore } from "../../store/authFlowStore"
 import { useRouter } from "vue-router"
 
@@ -14,7 +14,7 @@ const router = useRouter()
 
 const auth = useAuthStore()
 
-const contractNumber = ref("+996700100200")
+const contractNumber = computed(() => auth.phone)
 
 const activeTab = ref("home")
 
