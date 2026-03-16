@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type AxiosResponse } from "axios"
 import router from "../app/router"
-import { useAuthStore } from "../store/auth"
+import { useAuthStore } from "../store/authFlowStore"
+import { useSessionStore } from "../store/sessionStore"
 
 const http = axios.create({
     baseURL: "/api",
@@ -11,7 +12,11 @@ let logoutInProgress = false
 
 function clearSessionAndRedirect(): void {
     const authStore = useAuthStore()
+    const sessionStore = useSessionStore()
+
     authStore.resetSession()
+    sessionStore.logout()
+    
     if (router.currentRoute.value.path !== "/") {
         router.replace("/")
     }

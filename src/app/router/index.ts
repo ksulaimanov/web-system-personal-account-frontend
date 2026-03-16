@@ -1,3 +1,5 @@
+import http from "../../services/http"
+import { useSessionStore } from "../../store/sessionStore"
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -32,9 +34,34 @@ const router = createRouter({
         {
             path: '/profile',
             name: 'profile',
-            component: () => import('../../pages/profile/ProfilePage.vue')
+            component: () => import('../../pages/profile/ProfilePage.vue'),
+            meta: { requiresAuth: true }
         }
     ]
+})
+
+router.beforeEach(async (to, from, next) => {
+
+    if (!to.meta.requiresAuth) {
+        next()
+        return
+    }
+
+    const session = useSessionStore()
+
+    if (session.isAuthenticated) {
+        next()
+        return
+    }
+
+    try {
+        await http.get("/profile")
+        session.setAuthenticated(true)
+        next()
+    } catch {
+        next("/")
+    }
+
 })
 
 export default router

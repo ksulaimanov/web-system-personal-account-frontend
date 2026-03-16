@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     port: 7141,
     proxy: {
-      '/api/auth': {
+      '/api': {
         target: 'http://localhost:8141',
         changeOrigin: true
       }

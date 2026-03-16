@@ -1,4 +1,5 @@
 import http from "./http"
+import { useSessionStore } from "../store/sessionStore"
 
 const authBase = "/auth"
 
@@ -12,6 +13,10 @@ export const loginPassword = async (phone: string, password: string) => {
     phone,
     password
   })
+
+  const session = useSessionStore()
+  session.setAuthenticated(true)
+  
   return res.data
 }
 
@@ -52,6 +57,10 @@ export const verifyOtp = async (
     payload.email = email
   }
   const res = await http.post(`${authBase}/otp/verify`, payload)
+
+  const session = useSessionStore()
+  session.setAuthenticated(true)
+
   return res.data
 }
 
