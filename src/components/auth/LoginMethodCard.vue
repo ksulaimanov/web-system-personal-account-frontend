@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Lock, Send } from 'lucide-vue-next'
-import { useAuthStore } from '../../store/auth'
+import { useAuthStore } from '../../store/authFlowStore'
 import { getLoginMethods, sendTelegramOtp, sendEmailOtp } from '../../services/authApi'
 
 const auth = useAuthStore()
@@ -290,7 +290,7 @@ const handleOtpError = (e: any) => {
   padding: 36px 40px 32px;
   border-radius: 24px;
   width: 100%;
-  max-width: 560px;
+  max-width: 500px;
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
   text-align: center;
   min-height: 300px;
@@ -298,13 +298,13 @@ const handleOtpError = (e: any) => {
 
 h1 {
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
   margin: 0 0 10px;
 }
 
 .subtitle {
-  font-size: 15px;
+  font-size: 18px;
   color: #64748b;
   margin: 0 0 28px;
 }
@@ -416,13 +416,23 @@ h1 {
 }
 
 .back-link {
-  margin-top: 28px;
-  background: none;
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background-color: #ffffff;
   border: none;
-  color: #64748b;
-  font-size: 15px;
+  border-radius: 10px;
+  color: #333436;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
   cursor: pointer;
-  transition: color 0.2s;
+  transition: background-color 0.2s ease;
+}
+
+.back-link:hover {
+  background-color: #e2e8f0;
 }
 
 .telegram-link-box {

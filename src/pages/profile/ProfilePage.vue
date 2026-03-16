@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { logout } from "../../services/authApi"
 import { ref } from "vue"
-import { useAuthStore } from "../../store/auth"
+import { useAuthStore } from "../../store/authFlowStore"
 import { useRouter } from "vue-router"
 
 interface Tab {

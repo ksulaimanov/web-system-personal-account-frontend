@@ -5,7 +5,7 @@ import { Mail } from 'lucide-vue-next'
 
 import BaseInput from '../ui/BaseInput.vue'
 
-import { useAuthStore } from '../../store/auth'
+import { useAuthStore } from '../../store/authFlowStore'
 import { normalizeEmail, isValidEmail } from '../../utils/email'
 import { sendEmailOtp } from '../../services/authApi'
 

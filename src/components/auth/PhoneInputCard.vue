@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Phone, Info } from 'lucide-vue-next'
-import { useAuthStore } from "../../store/auth"
+import { useAuthStore } from "../../store/authFlowStore"
 import { startAuth, sendTelegramOtp, sendEmailOtp } from "../../services/authApi"
 
 import BaseInput from '../ui/BaseInput.vue'
@@ -89,7 +89,7 @@ const handleContinue = async () => {
       return
     }
 
-    if (result.status === "NEED_OTP") {
+    if (result.status === "OTP_SENT") {
 
       auth.setOtpChannel(result.channel)
 
@@ -174,14 +174,14 @@ const handleContinue = async () => {
   padding: 36px 40px 32px;
   border-radius: 24px;
   width: 100%;
-  max-width: 560px;
+  max-width: 500px;
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
   text-align: center;
 }
 
 .icon-circle {
-  width: 80px;
-  height: 80px;
+  width: 70px;
+  height: 70px;
   background: #dbeafe;
   border-radius: 50%;
   display: flex;
@@ -194,13 +194,13 @@ const handleContinue = async () => {
 h1 {
   font-size: 28px;
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0 0 12px;
   color: #0f172a;
 }
 
 .subtitle {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
   color: #64748b;
   margin: 0 0 32px;

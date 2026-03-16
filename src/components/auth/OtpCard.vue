@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Send } from 'lucide-vue-next'
-import { useAuthStore } from '../../store/auth'
+import { useAuthStore } from '../../store/authFlowStore'
 import { sendTelegramOtp, sendEmailOtp, verifyOtp } from '../../services/authApi'
 
 const props = defineProps<{
@@ -189,7 +189,7 @@ const description = computed(() =>
             :disabled="resendLoading"
             @click="handleResend"
         >
-          {{ resendLoading ? 'Отправка...' : 'Отправить ещё раз' }}
+          {{ resendLoading ? 'Отправка...' : 'Отправить код повторно' }}
         </button>
       </div>
 
@@ -214,14 +214,14 @@ const description = computed(() =>
   padding: 36px 40px 32px;
   border-radius: 24px;
   width: 100%;
-  max-width: 560px;
+  max-width: 500px;
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
   text-align: center;
 }
 
 .icon-circle {
-  width: 80px;
-  height: 80px;
+  width: 70px;
+  height: 70px;
   background: #dbeafe;
   border-radius: 50%;
   display: flex;
@@ -233,13 +233,13 @@ const description = computed(() =>
 
 h1 {
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
   margin: 0 0 10px;
 }
 
 .subtitle {
-  font-size: 15px;
+  font-size: 18px;
   color: #64748b;
   margin: 0 0 28px;
 }
@@ -288,7 +288,7 @@ h1 {
 }
 
 .resend-timer {
-  font-size: 14px;
+  font-size: 15px;
   color: #64748b;
 }
 
@@ -296,10 +296,10 @@ h1 {
   background: none;
   border: none;
   color: #2563eb;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  padding: 0;
+  padding: 15px 0 10px 0;
 }
 
 .resend-btn:disabled {
@@ -315,7 +315,7 @@ h1 {
 
 .submit-btn {
   width: 100%;
-  height: 56px;
+  height: 60px;
   background: #2563eb;
   color: #fff;
   border: none;
@@ -326,6 +326,10 @@ h1 {
   cursor: pointer;
 }
 
+.submit-btn:hover {
+  background-color: #114ed1;
+}
+
 .submit-btn:disabled {
   background: #d9dee7;
   color: #6b7280;
@@ -333,17 +337,24 @@ h1 {
 }
 
 .back-link {
-  margin-top: 24px;
   display: block;
-  background: none;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background-color: #ffffff;
   border: none;
-  color: #64748b;
-  font-size: 15px;
-  cursor: pointer;
+  border-radius: 10px;
+  color: #333436;
+  font-size: 16px;
+  font-weight: 600;
   text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.back-link:hover { color: #0f172a; }
+.back-link:hover {
+  background-color: #e2e8f0;
+}
 
 @media (max-width: 640px) {
   .auth-card { padding: 28px 20px 24px; border-radius: 20px; }

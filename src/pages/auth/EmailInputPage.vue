@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import EmailInputCard from '../../components/auth/EmailInputCard.vue'
-import { useAuthStore } from '../../store/auth'
+import { useAuthStore } from '../../store/authFlowStore'
 import { useRouter } from 'vue-router'
 
 const auth = useAuthStore()

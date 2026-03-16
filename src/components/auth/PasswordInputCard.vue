@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { Lock } from 'lucide-vue-next'
 import BaseInput from '../ui/BaseInput.vue'
 import { loginPassword } from "../../services/authApi"
-import { useAuthStore } from "../../store/auth"
+import { useAuthStore } from "../../store/authFlowStore"
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -65,7 +65,7 @@ const goBack = () => {
         Войти
       </button>
 
-      <button class="support-text" @click="goBack">
+      <button class="back-link" @click="goBack">
         Назад
       </button>
     </div>
@@ -78,14 +78,14 @@ const goBack = () => {
   padding: 36px 40px 32px;
   border-radius: 24px;
   width: 100%;
-  max-width: 560px;
+  max-width: 500px;
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
   text-align: center;
 }
 
 .icon-circle {
-  width: 80px;
-  height: 80px;
+  width: 70px;
+  height: 70px;
   background: #dbeafe;
   border-radius: 50%;
   display: flex;
@@ -124,7 +124,7 @@ h1 {
 
 .submit-btn {
   width: 100%;
-  height: 56px;
+  height: 60px;
   background: #2563eb;
   color: #ffffff;
   border: none;
@@ -171,10 +171,24 @@ h1 {
   margin-top: 6px;
 }
 
-.support-text {
-  margin-top: 28px;
-  font-size: 15px;
+.back-link {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 10px;
   color: #64748b;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.back-link:hover {
+  background-color: #e2e8f0;
 }
 
 .support-text a {
