@@ -40,25 +40,25 @@ const router = createRouter({
     ]
 })
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to) => {
 
   if (!to.meta.requiresAuth) {
-    return next()
+    return true
   }
 
   const session = useSessionStore()
 
   if (session.isAuthenticated) {
-    return next()
+    return true
   }
 
   try {
     await http.get("/profile")
     session.setAuthenticated(true)
-    next()
+    return true
   } catch {
     session.logout()
-    next("/")
+    return "/"
   }
 
 })
