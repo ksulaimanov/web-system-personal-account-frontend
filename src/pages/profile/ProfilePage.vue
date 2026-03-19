@@ -1,84 +1,102 @@
 <script setup lang="ts">
-import { logout } from "../../services/authApi"
-import { ref, computed } from "vue"
-import { useAuthStore } from "../../store/authFlowStore"
-import { useRouter } from "vue-router"
-
-interface Tab {
-  key: string
-  label: string
-  icon: any
-}
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  House,
+  Sliders,
+  FileText,
+  DollarSign,
+  Settings,
+  LogOut,
+} from 'lucide-vue-next'
+import { useCardStore } from '../../store/cardStore'
+import { useSessionStore } from '../../store/sessionStore'
+import { logout as apiLogout } from '../../services/authApi'
+import CardPage from './CardPage.vue'
 
 const router = useRouter()
+const store = useCardStore()
+const session = useSessionStore()
 
-const auth = useAuthStore()
-
-const contractNumber = computed(() => auth.phone)
-
-const activeTab = ref("home")
-
-const tabs: Tab[] = [
-  { key: "home", label: "Главная", icon: ["far", "house"] },
-  { key: "services", label: "Услуги", icon: "sliders" },
-  { key: "tickets", label: "Заявки", icon: "file-lines" },
-  { key: "details", label: "Детализация", icon: "dollar-sign" },
-  { key: "settings", label: "Настройки", icon: "gear" }
+const tabs = [
+  { key: 'home',     label: 'Главная',     icon: House      },
+  { key: 'services', label: 'Услуги',      icon: Sliders    },
+  { key: 'tickets',  label: 'Заявки',      icon: FileText   },
+  { key: 'details',  label: 'Детализация', icon: DollarSign },
+  { key: 'settings', label: 'Настройки',   icon: Settings   },
 ]
 
-const onLogout = async () => {
+const activeTab = ref<string>('home')
+
+const currentTab = computed(() => tabs.find((t) => t.key === activeTab.value) ?? tabs[0])
+
+async function onLogout() {
   try {
-    await logout()
+    await apiLogout()
   } catch {
-    // Сессия уже недействительна - тоже выход
-  } finally {
-    auth.resetSession()
-    router.replace("/")
   }
+  session.logout()
+  router.push('/')
 }
 </script>
 
 <template>
   <div class="lk">
-    
-      <div class="headerShell">
-        <div class="container">
-          <header class="topbar">
-            <div class="brand">
-              <div class="logo" aria-hidden="true"></div>
-              <div class="brandTitle">Личный кабинет</div>
+
+    <div class="header-shell">
+      <div class="container">
+        <header class="topbar">
+          <div class="brand">
+            <div class="logo" aria-hidden="true"></div>
+            <div class="brand-title">Личный кабинет</div>
+          </div>
+
+          <div class="top-right">
+            <div class="contract">
+              <span v-if="store.profileState === 'loading'" class="contract-skeleton" />
+              <template v-else>
+                {{ store.profile?.contractNumber ?? '+996500100200' }}
+              </template>
             </div>
 
-            <div class="topRight">
-              <div class="contract">{{ contractNumber }}</div>
-              <button class="logout" type="button" @click="onLogout">
-                <font-awesome-icon icon="right-from-bracket" class="logoutFa" />
-                Выход
-              </button>
-            </div>
-          </header>
-        </div>
-      </div>
-      <div class="headerShell">
-        <div class="container">
-          <nav class="tabs" aria-label="Навигация">
-            <button
-              v-for="t in tabs"
-              :key="t.key"
-              type="button"
-              class="tab"
-              :class="{ active: activeTab === t.key }"
-              @click="activeTab = t.key"
-            >
-              <font-awesome-icon :icon="t.icon" class="tabFa" />
-              <span class="tabText">{{ t.label }}</span>
+            <button class="logout-btn" type="button" @click="onLogout">
+              <LogOut :size="15" />
+              <span class="logout-text">Выход</span>
             </button>
-          </nav>
-        </div>
+          </div>
+        </header>
       </div>
-  
+    </div>
+
+    <div class="header-shell header-shell--tabs">
+      <div class="container">
+        <nav class="tabs" aria-label="Навигация по разделам">
+          <button
+            v-for="t in tabs"
+            :key="t.key"
+            type="button"
+            class="tab"
+            :class="{ active: activeTab === t.key }"
+            @click="activeTab = t.key"
+          >
+            <component :is="t.icon" :size="15" class="tab-icon" />
+            <span class="tab-text">{{ t.label }}</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
     <div class="container">
-      
+      <CardPage
+        v-if="activeTab === 'home'"
+        @tab="activeTab = $event"
+      />
+
+      <div v-else class="stub">
+        <component :is="currentTab.icon" :size="40" class="stub-icon" />
+        <p class="stub-title">{{ currentTab.label }}</p>
+        <p class="stub-sub">Раздел находится в разработке</p>
+      </div>
     </div>
   </div>
 </template>
@@ -88,16 +106,19 @@ const onLogout = async () => {
   min-height: 100vh;
   background: #f5f7fb;
   color: #0f172a;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.header-shell {
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid #e6eaf2;
 }
 
 .topbar {
   height: 64px;
-  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
 }
 
 .brand {
@@ -110,105 +131,120 @@ const onLogout = async () => {
   height: 34px;
   border-radius: 8px;
   background: #2563eb;
+  flex-shrink: 0;
 }
-.brandTitle {
+.brand-title {
   font-weight: 600;
   font-size: 18px;
 }
 
-.topRight {
+.top-right {
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #475569;
 }
+
 .contract {
   font-size: 13px;
+  color: #475569;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
 }
-.logout {
+.contract-skeleton {
+  display: inline-block;
+  width: 130px;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f2f5 25%, #e4e8ee 50%, #f0f2f5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.logout-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   border: none;
   background: transparent;
   cursor: pointer;
   font-weight: 600;
-  color: #0f172a;
-}
-.logoutIcon {
   font-size: 14px;
+  color: #0f172a;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background 0.15s;
 }
-
-.headerShell {
-  width: 100%;
-  background: #ffffff;
-  border-bottom: 1px solid #e6eaf2;
-}
+.logout-btn:hover { background: #f1f5f9; }
 
 .tabs {
-  background: #ffffff;
   display: flex;
-  justify-content: left;
-  gap: 7px;
-  padding: 0 16px;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.tabs::-webkit-scrollbar { display: none; }
+
 .tab {
   border: none;
   background: transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px 18px;
-  border-radius: 10px;
+  gap: 7px;
+  padding: 16px 16px 14px;
   color: #475569;
-  font-weight: 600;
+  font-size: 16px;
   position: relative;
+  white-space: nowrap;
+  transition: color 0.15s;
+  flex-shrink: 0;
 }
-
-.tabText {
-  font-size: 14px;
-}
-
 .tab::after {
-  content: "";
+  content: '';
   position: absolute;
-  left: 1px;
-  right: 1px;
   bottom: 0;
+  left: 4px;
+  right: 4px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: 2px 2px 0 0;
   background: transparent;
+  transition: background 0.15s;
 }
+.tab:hover { color: #155dfc; }
+.tab:hover::after { background: #cbd5e1; }
+.tab.active { color: #155dfc; }
+.tab.active::after { background: #155dfc; }
 
-.tab:hover::after {
-  background: #cbd5e1;
+.stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 360px;
+  color: #94a3b8;
+  text-align: center;
 }
+.stub-icon { opacity: 0.35; color: #94a3b8; }
+.stub-title { font-size: 20px; font-weight: 700; color: #64748b; margin: 0; }
+.stub-sub   { font-size: 14px; color: #94a3b8; margin: 0; }
 
-.tab.active::after {
-  background: #155dfc;
+@media (max-width: 768px) {
+  .brand-title { display: none; }
+  .tab { padding: 14px 12px 12px; gap: 5px; font-size: 13px; }
 }
-
-.tabFa {
-  width: 16px;
-  height: 16px;
-  color: inherit;
-}
-
-.tab.active {
-  color: #155dfc;
-}
-
-
-@media (max-width: 980px) {
-  .gridTop {
-    grid-template-columns: 1fr;
-  }
-  .services {
-    grid-template-columns: 1fr;
-  }
-  .row {
-    grid-template-columns: 120px 1fr 120px;
-  }
+@media (max-width: 480px) {
+  .logout-text { display: none; }
+  .contract { min-width: auto; }
+  .container { padding: 0 12px; }
+  .tab-text { display: none; }
+  .tab { padding: 14px 14px 12px; }
 }
 </style>
