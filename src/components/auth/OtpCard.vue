@@ -5,6 +5,7 @@ import { Mail, Send } from 'lucide-vue-next'
 import { useAuthStore } from '../../store/authFlowStore'
 import { sendTelegramOtp, sendEmailOtp, verifyOtp } from '../../services/authApi'
 import { useSessionStore } from '../../store/sessionStore'
+import { ROUTE_NAMES } from '../../app/router/routeNames'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
@@ -114,7 +115,7 @@ const handleVerify = async () => {
 
     session.setAuthenticated(true)
     await router.push({
-      name: "profile"
+      name: ROUTE_NAMES.PROFILE
     })
   } catch (exception: unknown) {
     const code = (
@@ -135,7 +136,7 @@ const handleVerify = async () => {
 
 const handleBack = async () => {
   auth.clearResendTimer()
-  await router.push({ name: 'login-method' })
+  await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
 }
 
 const title = computed(() =>

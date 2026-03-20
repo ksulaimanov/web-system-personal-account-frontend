@@ -2,36 +2,62 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Lock, Send } from 'lucide-vue-next'
+import axios, { type AxiosError } from 'axios'
 import { useAuthStore } from '../../store/authFlowStore'
 import { getLoginMethods, sendTelegramOtp, sendEmailOtp } from '../../services/authApi'
+import { ROUTE_NAMES } from '../../app/router/routeNames'
 
-const auth = useAuthStore()
+const authStore = useAuthStore()
 const router = useRouter()
 
 const loadingMethods = ref(false)
 const loadingOtp = ref(false)
 const activeMethod = ref<'EMAIL' | 'TELEGRAM' | null>(null)
-const error = ref('')
+const errorMessage = ref('')
 
-const showTelegram = computed(() => auth.telegramSubscribed)
-const showPassword = computed(() => auth.hasPassword)
+const showTelegram = computed(() => authStore.telegramSubscribed)
+const showPassword = computed(() => authStore.hasPassword)
 const showTelegramLink = ref(false)
+
+type AuthApiErrorReason =
+  | "EMAIL_ALREADY_USED"
+  | "EMAIL_REQUIRED"
+  | "TELEGRAM_IS_NOT_LINKED"
+
+type AuthApiErrorCode =
+  | "delivery_failed"
+  | "temporarily_unavailable"
+  | "rate_limited"
+
+type AuthApiErrorResponse = {
+  reason?: AuthApiErrorReason
+  code?: AuthApiErrorCode
+}
+
+type AuthApiError = AxiosError<AuthApiErrorResponse>
+
+const isAuthApiError = (error: unknown): error is AuthApiError =>
+  axios.isAxiosError<AuthApiErrorResponse>(error)
+
+const DEFAULT_SERVER_ERROR = 'Ошибка сервера. Попробуйте позже.'
+const NETWORK_ERROR =
+  'Ошибка сети. Проверьте интернет и попробуйте снова.'
 
 onMounted(async () => {
 
-  const phone = auth.phone
+  const phone = authStore.phone
 
   if (!phone) {
-    router.push({ name: "login-phone" })
+    await router.push({name: ROUTE_NAMES.LOGIN_PHONE})
     return
   }
 
   loadingMethods.value = true
-  error.value = ''
+  errorMessage.value = ''
 
   try {
     const methods = await getLoginMethods(phone)
-    auth.setLoginMethods({
+    authStore.setLoginMethods({
       telegramSubscribed: methods.telegramSubscribed,
       hasPassword: methods.hasPassword,
     })
@@ -39,16 +65,16 @@ onMounted(async () => {
     const onlyEmail = !methods.telegramSubscribed && !methods.hasPassword
     if (onlyEmail) {
 
-      if (!auth.email) {
-        router.push({ name: "email-input" })
+      if (!authStore.email) {
+        await router.push({name: ROUTE_NAMES.EMAIL_INPUT})
         return
       }
 
       await sendEmailOtpAndNavigate()
       return
     }
-  } catch (e: any) {
-    error.value = 'Не удалось загрузить способы входа. Попробуйте снова.'
+  } catch (error: unknown) {
+    errorMessage.value = 'Не удалось загрузить способы входа. Попробуйте снова.'
   } finally {
     loadingMethods.value = false
   }
@@ -56,26 +82,25 @@ onMounted(async () => {
 
 const sendEmailOtpAndNavigate = async () => {
 
-  if (!auth.email) {
-    router.push({ name: "email-input" })
+  if (!authStore.email) {
+    await router.push({name: ROUTE_NAMES.EMAIL_INPUT})
     return
   }
 
   try {
 
-    const result = await sendEmailOtp(auth.phone, auth.email)
+    const result = await sendEmailOtp(authStore.phone, authStore.email)
 
-    auth.setOtpChannel('EMAIL')
-    auth.setResendAvailableAt(result.resendAfter)
+    authStore.setOtpChannel('EMAIL')
+    authStore.setResendAvailableAt(result.resendAfter)
 
     await router.push({
-      name: "otp",
+      name: ROUTE_NAMES.OTP,
       params: { channel: "EMAIL" }
     })
 
-  } catch (e: any) {
-
-    handleOtpError(e)
+  } catch (error: unknown) {
+    handleOtpError(error)
 
   }
 
@@ -85,42 +110,43 @@ const handleEmailOtp = async () => {
 
   if (loadingOtp.value) return
 
-  if (!auth.email) {
-    router.push({ name: "email-input" })
+  if (!authStore.email) {
+    await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
     return
   }
 
   activeMethod.value = 'EMAIL'
   loadingOtp.value = true
-  error.value = ''
+  errorMessage.value = ''
 
   try {
 
-    const result = await sendEmailOtp(auth.phone, auth.email)
+    const result = await sendEmailOtp(authStore.phone, authStore.email)
 
-    auth.setOtpChannel('EMAIL')
-    auth.setResendAvailableAt(result.resendAfter)
+    authStore.setOtpChannel('EMAIL')
+    authStore.setResendAvailableAt(result.resendAfter)
 
     await router.push({
-      name: "otp",
+      name: ROUTE_NAMES.OTP,
       params: { channel: "EMAIL" }
     })
 
-  } catch (e: any) {
+  } catch (error: unknown) {
+    if (isAuthApiError(error)) {
+      const reason = error.response?.data?.reason
 
-    const reason = e.response?.data?.reason
+      if (reason === "EMAIL_ALREADY_USED") {
+        errorMessage.value = "Этот email уже используется"
+        return
+      }
 
-    if (reason === "EMAIL_ALREADY_USED") {
-      error.value = "Этот email уже используется"
-      return
+      if (reason === "EMAIL_REQUIRED") {
+        await router.push({name: ROUTE_NAMES.EMAIL_INPUT})
+        return
+      }
     }
 
-    if (reason === "EMAIL_REQUIRED") {
-      router.push({ name: "email-input" })
-      return
-    }
-
-    handleOtpError(e)
+    handleOtpError(error)
 
   } finally {
 
@@ -137,30 +163,31 @@ const handleTelegramOtp = async () => {
 
   activeMethod.value = 'TELEGRAM'
   loadingOtp.value = true
-  error.value = ''
+  errorMessage.value = ''
 
   try {
 
-    const result = await sendTelegramOtp(auth.phone)
+    const result = await sendTelegramOtp(authStore.phone)
 
-    auth.setOtpChannel('TELEGRAM')
-    auth.setResendAvailableAt(result.resendAfter)
+    authStore.setOtpChannel('TELEGRAM')
+    authStore.setResendAvailableAt(result.resendAfter)
 
     await router.push({
-      name: "otp",
+      name: ROUTE_NAMES.OTP,
       params: { channel: "TELEGRAM" }
     })
 
-  } catch (e: any) {
+  } catch (error: unknown) {
+    if (isAuthApiError(error)) {
+      const reason = error.response?.data?.reason
 
-    const reason = e.response?.data?.reason
-
-    if (reason === "TELEGRAM_IS_NOT_LINKED") {
-      showTelegramLink.value = true
-      return
+      if (reason === "TELEGRAM_IS_NOT_LINKED") {
+        showTelegramLink.value = true
+        return
+      }
     }
 
-    error.value = "Ошибка отправки кода"
+    errorMessage.value = "Ошибка отправки кода"
 
   } finally {
 
@@ -172,28 +199,43 @@ const handleTelegramOtp = async () => {
 }
 
 const handlePassword = () => {
-  router.push({
-    name: "password"
-  })
+  router.push({ name: ROUTE_NAMES.PASSWORD })
 }
 
 const handleBack = () => {
-  router.push({ name: 'login-phone' })
+  router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
 }
 
-const handleOtpError = (e: any) => {
-  const code = e.response?.data?.code
-  if (code === 'delivery_failed') {
-    error.value = 'Не удалось доставить код. Проверьте канал или попробуйте позже.'
-  } else if (code === 'temporarily_unavailable') {
-    error.value = 'Сервис временно недоступен. Попробуйте позже.'
-  } else if (code === 'rate_limited') {
-    error.value = 'Слишком много попыток. Подождите и попробуйте снова.'
-  } else if (!e.response) {
-    error.value = 'Ошибка сети. Проверьте интернет и попробуйте снова.'
-  } else {
-    error.value = 'Ошибка сервера. Попробуйте позже.'
+const handleOtpError = (error: unknown) => {
+  if (!isAuthApiError(error)) {
+    errorMessage.value = DEFAULT_SERVER_ERROR
+    return
   }
+
+  if (!error.response) {
+    errorMessage.value = NETWORK_ERROR
+    return
+  }
+
+  const code = error.response.data?.code
+
+  if (code === 'delivery_failed') {
+    errorMessage.value =
+      'Не удалось доставить код. Проверьте канал или попробуйте позже.'
+    return
+  }
+
+  if (code === 'temporarily_unavailable') {
+    errorMessage.value = 'Сервис временно недоступен. Попробуйте позже.'
+    return
+  }
+
+  if (code === 'rate_limited') {
+    errorMessage.value = 'Слишком много попыток. Подождите и попробуйте снова.'
+    return
+  }
+
+  errorMessage.value = DEFAULT_SERVER_ERROR
 }
 </script>
 
@@ -207,7 +249,7 @@ const handleOtpError = (e: any) => {
       <h1>Выберите способ входа</h1>
       <p class="subtitle">Как вы хотите войти в систему?</p>
 
-      <div v-if="error" class="error-banner">{{ error }}</div>
+      <div v-if="errorMessage" class="error-banner">{{ errorMessage }}</div>
       <div v-if="showTelegramLink" class="telegram-link-box">
         <p class="telegram-text">
           Ваш Telegram ещё не привязан.

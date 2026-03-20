@@ -1,7 +1,6 @@
-import http from "../../services/http"
-import { useSessionStore } from "../../store/sessionStore"
 import { createRouter, createWebHistory } from 'vue-router'
 import { ROUTE_NAMES } from "./routeNames"
+import { requireAuthGuard } from "./guards"
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -41,27 +40,6 @@ const router = createRouter({
     ]
 })
 
-router.beforeEach(async (to) => {
-
-  if (!to.meta.requiresAuth) {
-    return true
-  }
-
-  const session = useSessionStore()
-
-  if (session.isAuthenticated) {
-    return true
-  }
-
-  try {
-    await http.get("/profile")
-    session.setAuthenticated(true)
-    return true
-  } catch {
-    session.logout()
-    return "/"
-  }
-
-})
+router.beforeEach(requireAuthGuard)
 
 export default router

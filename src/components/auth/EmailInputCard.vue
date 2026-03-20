@@ -114,7 +114,7 @@ const handleContinue = async () => {
       Это ваш первый вход. Пожалуйста, укажите ваш Email для получения кодов подтверждения
     </p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleContinue">
 
       <BaseInput
           label="Email адрес"
@@ -128,19 +128,12 @@ const handleContinue = async () => {
       <button
           class="submit-btn"
           :disabled="!valid || loading"
-          @click="handleContinue"
+          type="submit"
       >
-        <span v-if="loading">
-          Отправка...
-        </span>
-
-        <span v-else>
-          Продолжить
-        </span>
-
+        {{ loading ? 'Отправка...' : 'Продолжить' }}
       </button>
 
-    </div>
+    </form>
 
     <p class="info-text">
       Email будет использоваться для восстановления доступа и получения важных уведомлений
