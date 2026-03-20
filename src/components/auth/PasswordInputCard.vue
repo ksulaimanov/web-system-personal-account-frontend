@@ -5,38 +5,57 @@ import { Lock } from 'lucide-vue-next'
 import BaseInput from '../ui/BaseInput.vue'
 import { loginPassword } from "../../services/authApi"
 import { useAuthStore } from "../../store/authFlowStore"
+import { useSessionStore } from "../../store/sessionStore"
 
 const router = useRouter()
 const auth = useAuthStore()
+const session = useSessionStore()
+
 const password = ref('')
 const error = ref('')
 
 const handleSubmit = async () => {
-
   if (!password.value) {
     error.value = "Введите пароль"
     return
   }
 
   try {
-
     const result = await loginPassword(auth.phone, password.value)
 
     localStorage.setItem("session", result.accessToken)
+    session.setAuthenticated(true)
 
     await router.push({ name: "profile" })
+  } catch (exception: unknown) {
+      const response = (exception as {
+        response?: {
+          status?: number
+          data?: { code?: string }
+        }
+      }).response
 
-  } catch (e: any) {
+      const status = response?.status
+      const code = response?.data?.code
 
-    if (e.response?.status === 401) {
-      error.value = "Неверный пароль"
-    } else {
+      if (code === "invalid_password") {
+        error.value = "Неверный пароль"
+        return
+      }
+
+      if (status === 429) {
+        error.value = "Слишком много попыток"
+        return
+      }
+
+      if (!response) {
+        error.value = "Ошибка сети"
+        return
+      }
+
       error.value = "Ошибка сервера"
     }
-
   }
-
-}
 
 const goBack = () => {
   router.back()
@@ -54,11 +73,11 @@ const goBack = () => {
 
     <div class="form-container">
       <BaseInput
-        label="Пароль"
-        v-model="password"
-        type="password"
-        placeholder="Введите пароль"
-        :error="error"
+          label="Пароль"
+          v-model="password"
+          type="password"
+          placeholder="Введите пароль"
+          :error="error"
       />
 
       <button class="submit-btn" @click="handleSubmit">

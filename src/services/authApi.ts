@@ -1,69 +1,131 @@
 import http from "./http"
-import { useSessionStore } from "../store/sessionStore"
 
 const authBase = "/auth"
 
-export const startAuth = async (phone: string) => {
-  const res = await http.post(`${authBase}/start`, { phone })
-  return res.data
+export type OtpChannel = "EMAIL" | "TELEGRAM"
+
+export type StartAuthStatus =
+  | "NEED_EMAIL"
+  | "SELECT_METHOD"
+  | "OTP_SENT"
+
+export interface StartAuthResponse {
+  status: StartAuthStatus
+  channel?: OtpChannel
 }
 
-export const loginPassword = async (phone: string, password: string) => {
-  const res = await http.post(`${authBase}/login/password`, {
-    phone,
-    password
+export interface LoginPasswordResponse {
+  accessToken: string
+  refreshToken?: string
+}
+
+export interface SendOtpResponse {
+  resendAfter: number
+}
+
+export interface GetLoginMethodsResponse {
+  telegramSubscribed: boolean
+  hasPassword: boolean
+}
+
+export interface VerifyOtpResponse {
+  status: "SUCCESS" | "FAILED"
+  code?: "invalid_otp" | "otp_expired" | string
+  accessToken?: string
+  refreshToken?: string
+}
+
+interface VerifyOtpRequest {
+  phone: string
+  channel: OtpChannel
+  otp: string
+  email?: string
+}
+
+export const startAuth = async (
+    phone: string
+): Promise<StartAuthResponse> => {
+  const { data } = await http.post<StartAuthResponse>(`${authBase}/start`, {
+    phone
   })
-
-  const session = useSessionStore()
-  session.setAuthenticated(true)
-  
-  return res.data
+  return data
 }
 
-export const sendTelegramOtp = async (phone: string) => {
-  const res = await http.post(`${authBase}/otp/telegram`, { phone })
-  return res.data
+export const loginPassword = async (
+    phone: string,
+    password: string
+): Promise<LoginPasswordResponse> => {
+  const { data } = await http.post<LoginPasswordResponse>(
+      `${authBase}/login/password`,
+      {
+        phone,
+        password
+      }
+  )
+
+  return data
 }
 
-export const sendEmailOtp = async (phone: string, email: string) => {
-  const res = await http.post(`${authBase}/otp/email`, {
-    phone,
-    email
-  })
-  return res.data
+export const sendTelegramOtp = async (
+    phone: string
+): Promise<SendOtpResponse> => {
+  const { data } = await http.post<SendOtpResponse>(
+      `${authBase}/otp/telegram`,
+      { phone }
+  )
+  return data
 }
 
-export const getLoginMethods = async (phone: string) => {
-  console.log("getLoginMethods", { phone })
-  await new Promise((resolve) => setTimeout(resolve, 800))
-  return {
-    telegramSubscribed: true,
-    hasPassword: true
-  }
+export const sendEmailOtp = async (
+    phone: string,
+    email: string
+): Promise<SendOtpResponse> => {
+  const { data } = await http.post<SendOtpResponse>(
+      `${authBase}/otp/email`,
+      {
+        phone,
+        email
+      }
+  )
+  return data
+}
+
+export const getLoginMethods = async (
+    phone: string
+): Promise<GetLoginMethodsResponse> => {
+  const { data } = await http.get<GetLoginMethodsResponse>(
+      `${authBase}/login-methods`,
+      {
+        params: { phone }
+      }
+  )
+  return data
 }
 
 export const verifyOtp = async (
     phone: string,
-    channel: "EMAIL" | "TELEGRAM",
+    channel: OtpChannel,
     otp: string,
     email?: string
-) => {
-  const payload: Record<string, unknown> = {
+): Promise<VerifyOtpResponse> => {
+  const payload: VerifyOtpRequest = {
     phone,
     channel,
     otp
   }
-  if (channel === "EMAIL") {
+
+  if (channel === "EMAIL" && email) {
     payload.email = email
   }
-  const res = await http.post(`${authBase}/otp/verify`, payload)
 
-  const session = useSessionStore()
-  session.setAuthenticated(true)
+  const { data } = await http.post<VerifyOtpResponse>(
+      `${authBase}/otp/verify`,
+      payload
+  )
 
-  return res.data
+  return data
 }
 
-export const logout = async () => {
+export const logout = async (): Promise<void> => {
   await http.post(`${authBase}/logout`)
 }

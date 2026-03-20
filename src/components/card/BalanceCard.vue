@@ -1,20 +1,21 @@
 <script setup lang="ts">
-import { WifiOff } from "lucide-vue-next"
-import { useCardStore } from "../../store/cardStore"
-import SkeletonBlock from "./SkeletonBlock.vue"
+import { CreditCard, WifiOff } from 'lucide-vue-next'
+import { useDashboardStore } from '../../store/dashboardStore'
+import SkeletonBlock from './SkeletonBlock.vue'
 
-const store = useCardStore()
+const store = useDashboardStore()
 </script>
 
 <template>
-  <article class="card balance-card">
+  <article class="balance-card">
+
     <template v-if="store.profileState === 'loading'">
       <div class="card-head">
         <SkeletonBlock width="45px" height="45px" radius="12px" />
-        <SkeletonBlock width="80px" height="18px" />
+        <SkeletonBlock width="80px" height="18px" style="background:rgba(255,255,255,0.3)" />
       </div>
-      <SkeletonBlock width="140px" height="52px" radius="10px" style="margin-bottom:10px" />
-      <SkeletonBlock width="180px" height="14px" />
+      <SkeletonBlock width="150px" height="52px" radius="10px" style="margin-bottom:10px;background:rgba(255,255,255,0.3)" />
+      <SkeletonBlock width="190px" height="14px" style="background:rgba(255,255,255,0.3)" />
     </template>
 
     <div v-else-if="store.profileState === 'error'" class="block-error">
@@ -22,52 +23,52 @@ const store = useCardStore()
       <span>Баланс недоступен</span>
     </div>
 
-    <div v-else-if="!store.profile" class="block-empty">
+    <div v-else-if="!store.profile" class="block-error">
       Нет данных о балансе
     </div>
 
     <template v-else>
       <div class="card-head">
-        <div class="icon-box icon-box--purple">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-credit-card w-5 h-5 text-white"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+        <div class="icon-box">
+          <CreditCard :size="20" />
         </div>
-        <div class="card-head-title">Баланс</div>
+        <span class="card-label">Баланс</span>
       </div>
-      <div class="balance-value">
-        {{ store.profile.balance }}<span class="som"> ⃀</span>
-      </div>
-      <div class="balance-hint">Доступно для использования</div>
+      <div class="amount">{{ store.profile.balance }}&nbsp;<span class="currency">⃀</span></div>
+      <div class="hint">Доступно для использования</div>
     </template>
+
   </article>
 </template>
-
-
 
 <style scoped>
 .balance-card {
   background: linear-gradient(135deg, #c800de 0%, #c6005c 100%);
   border: 1px solid #d946ef;
   border-radius: 18px;
-  box-shadow: 0 10px 22px rgba(200, 0, 94, 0.25);
+  box-shadow: 0 10px 22px rgba(200, 0, 94, 0.28);
   padding: 24px;
   color: #fff;
   position: relative;
   overflow: hidden;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 .balance-card::before,
 .balance-card::after {
-  content: "";
+  content: '';
   position: absolute;
-  width: 128px;
-  height: 128px;
+  width: 160px;
+  height: 160px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.10);
   pointer-events: none;
 }
-.balance-card::before { top: -64px; right: -64px; }
-.balance-card::after  { bottom: -70px; left: -70px; }
-
+.balance-card::before { top: -70px;   right: -70px;  }
+.balance-card::after  { bottom: -100px; left: -100px;  }
 .balance-card > * { position: relative; z-index: 1; }
 
 .card-head {
@@ -77,44 +78,49 @@ const store = useCardStore()
   margin-bottom: 24px;
 }
 
-.card-head-title {
-  font-size: 18px;
+.icon-box {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.card-label {
+  font-size: 16px;
   font-weight: 600;
   color: #fff;
 }
 
-.icon-box--purple {
-  width: 45px;
-  height: 45px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255,255,255,0.18);
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.balance-value {
+.amount {
   font-size: 48px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
   margin-bottom: 10px;
+  color: #fff;
 }
-.som { font-weight: 700; opacity: 0.9; }
-.balance-hint { font-size: 16px; opacity: 0.88; }
+.currency { font-weight: 700; opacity: 0.95; }
 
-.block-error,
-.block-empty {
+.hint {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.block-error {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 120px;
-  opacity: 0.8;
-  font-size: 16px;
+  flex: 1;
+  opacity: 0.85;
+  font-size: 14px;
   font-weight: 500;
+  text-align: center;
 }
 </style>
