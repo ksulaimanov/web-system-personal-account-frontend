@@ -84,9 +84,9 @@ const handleContinue = async () => {
       return
     }
 
-    if (result.status === "SELECT_METHOD") {
-      router.push({ name: "login-method" })
-      return
+    if (result.status === 'SELECT_METHOD') {
+      auth.setLoginMethods({ telegramSubscribed: true, hasPassword: true })
+      router.push({ name: 'login-method' })
     }
 
     if (result.status === "OTP_SENT") {

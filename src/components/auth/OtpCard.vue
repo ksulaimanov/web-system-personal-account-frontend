@@ -95,14 +95,14 @@ const handleVerify = async () => {
         auth.email
     )
 
-    const reason = result?.reason
+    const code = result?.code
 
     if (result.status === "FAILED") {
-      switch (reason) {
-        case "INVALID_OTP":
+      switch (code) {
+        case "invalid_otp":
           verifyError.value = "Неверный код"
           break
-        case "OTP_EXPIRED":
+        case "otp_expired":
           verifyError.value = "Код истёк"
           break
         default:
@@ -118,12 +118,12 @@ const handleVerify = async () => {
     })
   } catch (exception: unknown) {
     const code = (
-        exception as { response?: { data?: { reason?: string } } }
-    ).response?.data?.reason
+        exception as { response?: { data?: { code?: string } } }
+    ).response?.data?.code
 
-    if (code === "INVALID_OTP") {
+    if (code === "invalid_otp") {
       verifyError.value = "Неверный код"
-    } else if (code === "OTP_EXPIRED") {
+    } else if (code === "otp_expired") {
       verifyError.value = "Код истёк"
     } else {
       verifyError.value = "Ошибка проверки"
