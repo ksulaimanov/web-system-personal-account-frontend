@@ -1,39 +1,40 @@
 import http from "../../services/http"
 import { useSessionStore } from "../../store/sessionStore"
 import { createRouter, createWebHistory } from 'vue-router'
+import { ROUTE_NAMES } from "./routeNames"
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
         {
             path: '/',
-            name: 'login-phone',
+            name: ROUTE_NAMES.LOGIN_PHONE,
             component: () => import('../../pages/auth/LoginPhonePage.vue')
         },
         {
             path: '/auth/method',
-            name: 'login-method',
+            name: ROUTE_NAMES.LOGIN_METHOD,
             component: () => import('../../pages/auth/LoginMethodPage.vue')
         },
         {
             path: '/auth/password',
-            name: 'password',
+            name: ROUTE_NAMES.PASSWORD,
             component: () => import('../../pages/auth/PasswordInputPage.vue')
         },
         {
             path: '/auth/email',
-            name: 'email-input',
+            name: ROUTE_NAMES.EMAIL_INPUT,
             component: () => import('../../pages/auth/EmailInputPage.vue')
         },
         {
             path: '/auth/otp/:channel',
-            name: 'otp',
+            name: ROUTE_NAMES.OTP,
             component: () => import('../../pages/auth/OtpPage.vue'),
             props: true
         },
         {
             path: '/profile',
-            name: 'profile',
+            name: ROUTE_NAMES.PROFILE,
             component: () => import('../../pages/profile/ProfilePage.vue'),
             meta: { requiresAuth: true }
         }
