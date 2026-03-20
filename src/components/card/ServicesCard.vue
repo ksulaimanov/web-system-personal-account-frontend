@@ -1,0 +1,170 @@
+<script setup lang="ts">
+import { ArrowRight, WifiOff, PackageOpen } from 'lucide-vue-next'
+import { useDashboardStore } from '../../store/dashboardStore'
+import SkeletonBlock from './SkeletonBlock.vue'
+
+const store = useDashboardStore()
+const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
+</script>
+
+<template>
+  <section class="card">
+
+    <div class="section-head">
+      <h2 class="section-title">Подключённые услуги</h2>
+      <button class="link-btn" type="button" @click="emit('go-to-services')">
+        Все услуги <ArrowRight :size="13" class="link-icon" />
+      </button>
+    </div>
+
+    <div v-if="store.servicesState === 'loading'" class="grid">
+      <div v-for="n in 4" :key="n" class="service-row">
+        <div class="service-text">
+          <SkeletonBlock width="140px" height="14px" style="margin-bottom:6px" />
+          <SkeletonBlock width="100px" height="12px" />
+        </div>
+        <SkeletonBlock width="46px" height="26px" radius="999px" />
+      </div>
+    </div>
+
+    <div v-else-if="store.servicesState === 'error'" class="block-msg block-msg--error">
+      <WifiOff :size="22" class="err-icon" />
+      <span>Услуги временно недоступны</span>
+    </div>
+
+    <div v-else-if="store.services.length === 0" class="block-msg">
+      <PackageOpen :size="28" />
+      <span>Нет подключённых услуг</span>
+    </div>
+
+    <div v-else class="grid">
+      <div v-for="svc in store.services" :key="svc.id" class="service-row">
+        <div class="service-text">
+          <div class="service-name">{{ svc.title }}</div>
+          <div class="service-desc">{{ svc.desc }}</div>
+        </div>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            :checked="svc.enabled"
+            @change="store.toggleService(svc.id)"
+          />
+          <span class="slider" aria-hidden="true" />
+        </label>
+      </div>
+    </div>
+
+  </section>
+</template>
+
+<style scoped>
+.card {
+  background: #fff;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
+  box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
+  padding: 22px 24px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.15s;
+}
+.link-btn:hover { opacity: 0.75; }
+.link-icon { flex-shrink: 0; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.service-row {
+  border: 1px solid #eef2f7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+}
+.service-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 3px;
+}
+.service-desc {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.toggle {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  display: inline-block;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute;
+  inset: 0;
+  background: #d1d9e6;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+.slider::after {
+  content: '';
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 20px; height: 20px;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.14);
+  transition: transform 0.2s;
+}
+.toggle input:checked + .slider { background: #22c55e; }
+.toggle input:checked + .slider::after { transform: translateX(20px); }
+
+.block-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 0;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 500;
+}
+.block-msg--error .err-icon { color: #f97316; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+}
+</style>

@@ -1,103 +1,139 @@
-<script setup lang="ts">
-import { logout } from "../../services/authApi"
-import { ref, computed } from "vue"
-import { useAuthStore } from "../../store/authFlowStore"
-import { useRouter } from "vue-router"
-
-interface Tab {
-  key: string
-  label: string
-  icon: any
-}
-
-const router = useRouter()
-
-const auth = useAuthStore()
-
-const contractNumber = computed(() => auth.phone)
-
-const activeTab = ref("home")
-
-const tabs: Tab[] = [
-  { key: "home", label: "Главная", icon: ["far", "house"] },
-  { key: "services", label: "Услуги", icon: "sliders" },
-  { key: "tickets", label: "Заявки", icon: "file-lines" },
-  { key: "details", label: "Детализация", icon: "dollar-sign" },
-  { key: "settings", label: "Настройки", icon: "gear" }
-]
-
-const onLogout = async () => {
-  try {
-    await logout()
-  } catch {
-    // Сессия уже недействительна - тоже выход
-  } finally {
-    auth.resetSession()
-    router.replace("/")
-  }
-}
-</script>
-
 <template>
   <div class="lk">
-    
-      <div class="headerShell">
-        <div class="container">
-          <header class="topbar">
-            <div class="brand">
-              <div class="logo" aria-hidden="true"></div>
-              <div class="brandTitle">Личный кабинет</div>
+
+    <div class="header-shell">
+      <div class="container">
+        <header class="topbar">
+
+          <div class="brand">
+            <div class="logo" aria-hidden="true" />
+            <span class="brand-title">Личный кабинет</span>
+          </div>
+
+          <div class="top-right">
+            <div class="contract">
+              <span v-if="store.profileState === 'loading'" class="contract-skeleton" />
+              <template v-else>
+                {{ store.profile?.contractNumber ?? '—' }}
+              </template>
             </div>
 
-            <div class="topRight">
-              <div class="contract">{{ contractNumber }}</div>
-              <button class="logout" type="button" @click="onLogout">
-                <font-awesome-icon icon="right-from-bracket" class="logoutFa" />
-                Выход
-              </button>
-            </div>
-          </header>
-        </div>
-      </div>
-      <div class="headerShell">
-        <div class="container">
-          <nav class="tabs" aria-label="Навигация">
-            <button
-              v-for="t in tabs"
-              :key="t.key"
-              type="button"
-              class="tab"
-              :class="{ active: activeTab === t.key }"
-              @click="activeTab = t.key"
-            >
-              <font-awesome-icon :icon="t.icon" class="tabFa" />
-              <span class="tabText">{{ t.label }}</span>
+            <button class="logout-btn" type="button" :disabled="logoutPending" @click="onLogout">
+              <LogOut :size="15" />
+              <span class="logout-text">Выход</span>
             </button>
-          </nav>
-        </div>
+          </div>
+
+        </header>
       </div>
-  
+    </div>
+
+    <div class="header-shell">
+      <div class="container">
+        <nav class="tabs" role="tablist" aria-label="Навигация по разделам">
+          <button
+            v-for="tab in TABS"
+            :key="tab.key"
+            type="button"
+            role="tab"
+            class="tab"
+            :class="{ 'tab--active': activeTab === tab.key }"
+            :aria-selected="activeTab === tab.key"
+            @click="activeTab = tab.key"
+          >
+            <component :is="tab.icon" :size="15" aria-hidden="true" />
+            <span class="tab-text">{{ tab.label }}</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
     <div class="container">
-      
+
+      <DashboardPage
+        v-if="activeTab === 'home'"
+        @tab="activeTab = $event"
+      />
+
+      <div v-else class="stub" role="tabpanel">
+        <component :is="currentTab.icon" :size="38" class="stub-icon" />
+        <p class="stub-title">{{ currentTab.label }}</p>
+        <p class="stub-sub">Раздел находится в разработке</p>
+      </div>
+
     </div>
   </div>
 </template>
 
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  House, Sliders, FileText, DollarSign, Settings, LogOut,
+} from 'lucide-vue-next'
+import type { Component } from 'vue'
+import { useDashboardStore } from '../../store/dashboardStore'
+import { useSessionStore }   from '../../store/sessionStore'
+import { logout as apiLogout } from '../../services/authApi'
+import DashboardPage from './DashboardPage.vue'
+
+const router  = useRouter()
+const store   = useDashboardStore()
+const session = useSessionStore()
+
+interface Tab { key: string; label: string; icon: Component }
+
+const TABS: Tab[] = [
+  { key: 'home',     label: 'Главная',     icon: House      },
+  { key: 'services', label: 'Услуги',      icon: Sliders    },
+  { key: 'tickets',  label: 'Заявки',      icon: FileText   },
+  { key: 'details',  label: 'Детализация', icon: DollarSign },
+  { key: 'settings', label: 'Настройки',   icon: Settings   },
+]
+
+const activeTab  = ref<string>('home')
+const currentTab = computed(() => TABS.find(t => t.key === activeTab.value) ?? TABS[0])
+
+const logoutPending = ref(false)
+
+async function onLogout() {
+  if (logoutPending.value) return
+  logoutPending.value = true
+  try {
+    await apiLogout()
+  } catch {
+    //редиректим
+  }
+  session.logout()
+  router.push('/')
+}
+</script>
+
 <style scoped>
 .lk {
   min-height: 100vh;
-  background: #f5f7fb;
+  background: #f0f2f7;
   color: #0f172a;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.header-shell {
+  background: #fff;
+  border-bottom: 1px solid #e6eaf2;
+  width: 100%;
 }
 
 .topbar {
   height: 64px;
-  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
 }
 
 .brand {
@@ -110,105 +146,120 @@ const onLogout = async () => {
   height: 34px;
   border-radius: 8px;
   background: #2563eb;
+  flex-shrink: 0;
 }
-.brandTitle {
+.brand-title {
   font-weight: 600;
-  font-size: 18px;
-}
-
-.topRight {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: #475569;
-}
-.contract {
-  font-size: 13px;
-}
-.logout {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-weight: 600;
+  font-size: 17px;
   color: #0f172a;
 }
-.logoutIcon {
-  font-size: 14px;
-}
 
-.headerShell {
-  width: 100%;
-  background: #ffffff;
-  border-bottom: 1px solid #e6eaf2;
-}
-
-.tabs {
-  background: #ffffff;
+.top-right {
   display: flex;
-  justify-content: left;
-  gap: 7px;
-  padding: 0 16px;
+  align-items: center;
+  gap: 20px;
 }
-.tab {
+
+.contract {
+  font-size: 13px;
+  color: #64748b;
+  min-width: 100px;
+  display: flex;
+  align-items: center;
+}
+.contract-skeleton {
+  display: inline-block;
+  width: 130px;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f2f5 25%, #e4e8ee 50%, #f0f2f5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   border: none;
   background: transparent;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+.logout-btn:hover:not(:disabled) { background: #f1f5f9; }
+.logout-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.tabs {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 2px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px 18px;
-  border-radius: 10px;
-  color: #475569;
-  font-weight: 600;
-  position: relative;
-}
-
-.tabText {
-  font-size: 14px;
-}
-
-.tab::after {
-  content: "";
-  position: absolute;
-  left: 1px;
-  right: 1px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
+  gap: 7px;
+  padding: 16px 18px 14px;
+  border: none;
   background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+  position: relative;
+  flex-shrink: 0;
+  transition: color 0.15s;
 }
-
-.tab:hover::after {
-  background: #cbd5e1;
+.tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 4px; right: 4px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  transition: background 0.15s;
 }
+.tab:hover { color: #2563eb; }
+.tab:hover::after { background: #bfdbfe; }
+.tab--active { color: #2563eb; }
+.tab--active::after { background: #2563eb; }
 
-.tab.active::after {
-  background: #155dfc;
+.stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 380px;
+  gap: 12px;
+  text-align: center;
+  color: #94a3b8;
 }
+.stub-icon  { opacity: 0.35; }
+.stub-title { font-size: 20px; font-weight: 700; color: #64748b; margin: 0; }
+.stub-sub   { font-size: 14px; color: #94a3b8; margin: 0; }
 
-.tabFa {
-  width: 16px;
-  height: 16px;
-  color: inherit;
+@media (max-width: 768px) {
+  .brand-title { display: none; }
+  .tab { padding: 14px 14px 12px; gap: 5px; font-size: 13px; }
+  .container { padding: 0 16px; }
 }
-
-.tab.active {
-  color: #155dfc;
-}
-
-
-@media (max-width: 980px) {
-  .gridTop {
-    grid-template-columns: 1fr;
-  }
-  .services {
-    grid-template-columns: 1fr;
-  }
-  .row {
-    grid-template-columns: 120px 1fr 120px;
-  }
+@media (max-width: 480px) {
+  .logout-text { display: none; }
+  .contract    { min-width: auto; }
+  .tab-text    { display: none; }
+  .tab         { padding: 14px 16px 12px; }
 }
 </style>
