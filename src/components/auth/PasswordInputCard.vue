@@ -28,17 +28,34 @@ const handleSubmit = async () => {
 
     await router.push({ name: "profile" })
   } catch (exception: unknown) {
-    const status = (
-        exception as { response?: { status?: number } }
-    ).response?.status
+      const response = (exception as {
+        response?: {
+          status?: number
+          data?: { code?: string }
+        }
+      }).response
 
-    if (status === 401) {
-      error.value = "Неверный пароль"
-    } else {
+      const status = response?.status
+      const code = response?.data?.code
+
+      if (code === "invalid_password") {
+        error.value = "Неверный пароль"
+        return
+      }
+
+      if (status === 429) {
+        error.value = "Слишком много попыток"
+        return
+      }
+
+      if (!response) {
+        error.value = "Ошибка сети"
+        return
+      }
+
       error.value = "Ошибка сервера"
     }
   }
-}
 
 const goBack = () => {
   router.back()

@@ -4,8 +4,14 @@ const authBase = "/auth"
 
 export type OtpChannel = "EMAIL" | "TELEGRAM"
 
+export type StartAuthStatus =
+  | "NEED_EMAIL"
+  | "SELECT_METHOD"
+  | "OTP_SENT"
+
 export interface StartAuthResponse {
-  emailRequired: boolean
+  status: StartAuthStatus
+  channel?: OtpChannel
 }
 
 export interface LoginPasswordResponse {
@@ -24,7 +30,7 @@ export interface GetLoginMethodsResponse {
 
 export interface VerifyOtpResponse {
   status: "SUCCESS" | "FAILED"
-  reason?: "INVALID_OTP" | "OTP_EXPIRED" | string
+  code?: "invalid_otp" | "otp_expired" | string
   accessToken?: string
   refreshToken?: string
 }
