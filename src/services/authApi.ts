@@ -120,6 +120,6 @@ export const verifyOtp = async (
   return data
 }
 
-export const logout = (): Promise<void> => {
-  return http.post(`${authBase}/logout`)
+export const logout = async (): Promise<void> => {
+  await http.post(`${authBase}/logout`)
 }
