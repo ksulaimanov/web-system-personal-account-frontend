@@ -9,12 +9,12 @@ export interface StartAuthResponse {
 }
 
 export interface LoginPasswordResponse {
-  accessToken?: string
+  accessToken: string
   refreshToken?: string
 }
 
 export interface SendOtpResponse {
-  message?: string
+  resendAfter: number
 }
 
 export interface GetLoginMethodsResponse {
@@ -22,16 +22,18 @@ export interface GetLoginMethodsResponse {
   hasPassword: boolean
 }
 
-export interface VerifyOtpRequest {
+export interface VerifyOtpResponse {
+  status: "SUCCESS" | "FAILED"
+  reason?: "INVALID_OTP" | "OTP_EXPIRED" | string
+  accessToken?: string
+  refreshToken?: string
+}
+
+interface VerifyOtpRequest {
   phone: string
   channel: OtpChannel
   otp: string
   email?: string
-}
-
-export interface VerifyOtpResponse {
-  accessToken?: string
-  refreshToken?: string
 }
 
 export const startAuth = async (
@@ -54,6 +56,7 @@ export const loginPassword = async (
         password
       }
   )
+
   return data
 }
 
