@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { Mail, Send } from 'lucide-vue-next'
 import { useAuthStore } from '../../store/authFlowStore'
 import { sendTelegramOtp, sendEmailOtp, verifyOtp } from '../../services/authApi'
+import { useSessionStore } from '../../store/sessionStore'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
@@ -11,6 +12,7 @@ const props = defineProps<{
 
 const router = useRouter()
 const auth = useAuthStore()
+const session = useSessionStore()
 const otp = ref("")
 const verifyLoading = ref(false)
 const verifyError = ref("")
@@ -82,35 +84,29 @@ const handleResend = async () => {
 }
 
 const handleVerify = async () => {
-
   if (!isOtpValid.value || verifyLoading.value) return
 
   verifyLoading.value = true
   verifyError.value = ""
 
   try {
-
     const result = await verifyOtp(
-      auth.phone,
-      props.channel,
-      otp.value,
-      auth.email
+        auth.phone,
+        props.channel,
+        otp.value,
+        auth.email
     )
 
     const reason = result?.reason
 
     if (result.status === "FAILED") {
-
       switch (reason) {
-
         case "INVALID_OTP":
           verifyError.value = "Неверный код"
           break
-
         case "OTP_EXPIRED":
           verifyError.value = "Код истёк"
           break
-
         default:
           verifyError.value = "Ошибка проверки"
       }
@@ -118,24 +114,20 @@ const handleVerify = async () => {
       return
     }
 
-    router.push({
+    session.setAuthenticated(true)
+    await router.push({
       name: "profile"
     })
-
   } catch (e: any) {
-
     const code = e.response?.data?.reason
 
     if (code === "INVALID_OTP") {
       verifyError.value = "Неверный код"
-    } 
-    else if (code === "OTP_EXPIRED") {
+    } else if (code === "OTP_EXPIRED") {
       verifyError.value = "Код истёк"
-    } 
-    else {
+    } else {
       verifyError.value = "Ошибка проверки"
     }
-
   } finally {
     verifyLoading.value = false
   }
