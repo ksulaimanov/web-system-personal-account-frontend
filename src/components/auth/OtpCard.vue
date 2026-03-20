@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { Mail, Send } from 'lucide-vue-next'
 import { useAuthStore } from '../../store/authFlowStore'
 import { sendTelegramOtp, sendEmailOtp, verifyOtp } from '../../services/authApi'
+import { useSessionStore } from '../../store/sessionStore'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
@@ -11,6 +12,7 @@ const props = defineProps<{
 
 const router = useRouter()
 const auth = useAuthStore()
+const session = useSessionStore()
 const otp = ref("")
 const verifyLoading = ref(false)
 const verifyError = ref("")
@@ -69,10 +71,8 @@ const handleResend = async () => {
     auth.setResendAvailableAt(result.resendAfter)
     startTimer()
 
-  } catch (e: any) {
-
+  } catch (_exception: unknown) {
     resendError.value = "Ошибка отправки"
-
   } finally {
 
     resendLoading.value = false
@@ -82,35 +82,29 @@ const handleResend = async () => {
 }
 
 const handleVerify = async () => {
-
   if (!isOtpValid.value || verifyLoading.value) return
 
   verifyLoading.value = true
   verifyError.value = ""
 
   try {
-
     const result = await verifyOtp(
-      auth.phone,
-      props.channel,
-      otp.value,
-      auth.email
+        auth.phone,
+        props.channel,
+        otp.value,
+        auth.email
     )
 
     const reason = result?.reason
 
     if (result.status === "FAILED") {
-
       switch (reason) {
-
         case "INVALID_OTP":
           verifyError.value = "Неверный код"
           break
-
         case "OTP_EXPIRED":
           verifyError.value = "Код истёк"
           break
-
         default:
           verifyError.value = "Ошибка проверки"
       }
@@ -118,41 +112,42 @@ const handleVerify = async () => {
       return
     }
 
-    router.push({
+    session.setAuthenticated(true)
+    await router.push({
       name: "profile"
     })
-
-  } catch (e: any) {
-
-    const code = e.response?.data?.reason
+  } catch (exception: unknown) {
+    const code = (
+        exception as { response?: { data?: { reason?: string } } }
+    ).response?.data?.reason
 
     if (code === "INVALID_OTP") {
       verifyError.value = "Неверный код"
-    } 
-    else if (code === "OTP_EXPIRED") {
+    } else if (code === "OTP_EXPIRED") {
       verifyError.value = "Код истёк"
-    } 
-    else {
+    } else {
       verifyError.value = "Ошибка проверки"
     }
-
   } finally {
     verifyLoading.value = false
   }
 }
 
-const handleBack = () => {
+const handleBack = async () => {
   auth.clearResendTimer()
-  router.push({ name: 'login-method' })
+  await router.push({ name: 'login-method' })
 }
 
 const title = computed(() =>
-    props.channel === 'TELEGRAM' ? 'Код отправлен в Telegram' : 'Код отправлен на Email'
+    props.channel === "TELEGRAM"
+        ? "Код отправлен в Telegram"
+        : "Код отправлен на Email"
 )
+
 const description = computed(() =>
-    props.channel === 'TELEGRAM'
-        ? 'Проверьте сообщения в Telegram боте'
-        : 'Проверьте почту и введите код подтверждения'
+    props.channel === "TELEGRAM"
+        ? "Проверьте сообщения в Telegram боте"
+        : "Проверьте почту и введите код подтверждения"
 )
 </script>
 
