@@ -14,9 +14,7 @@ const MOCK_PROFILE: Profile = {
 
 const MOCK_SERVICES: Service[] = [
   { id: 1, title: 'Интернет 100 Мбит',  desc: 'Базовый доступ',    enabled: true  },
-  { id: 2, title: 'Мобильный интернет', desc: '20 ГБ в месяц',     enabled: true  },
-  { id: 3, title: 'Облачное хранилище', desc: '50 ГБ в облаке',    enabled: false },
-  { id: 4, title: 'Антивирус Pro',      desc: 'Защита устройств',  enabled: true  },
+  { id: 2, title: 'Мобильный интернет', desc: '20 ГБ в месяц',     enabled: false  },
 ]
 
 function mapProfile(dto: ProfileDTO): Profile {
