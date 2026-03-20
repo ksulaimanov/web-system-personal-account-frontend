@@ -27,8 +27,12 @@ const handleSubmit = async () => {
     session.setAuthenticated(true)
 
     await router.push({ name: "profile" })
-  } catch (e: any) {
-    if (e.response?.status === 401) {
+  } catch (exception: unknown) {
+    const status = (
+        exception as { response?: { status?: number } }
+    ).response?.status
+
+    if (status === 401) {
       error.value = "Неверный пароль"
     } else {
       error.value = "Ошибка сервера"

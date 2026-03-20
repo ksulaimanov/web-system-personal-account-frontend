@@ -71,10 +71,8 @@ const handleResend = async () => {
     auth.setResendAvailableAt(result.resendAfter)
     startTimer()
 
-  } catch (e: any) {
-
+  } catch (_exception: unknown) {
     resendError.value = "Ошибка отправки"
-
   } finally {
 
     resendLoading.value = false
@@ -118,8 +116,10 @@ const handleVerify = async () => {
     await router.push({
       name: "profile"
     })
-  } catch (e: any) {
-    const code = e.response?.data?.reason
+  } catch (exception: unknown) {
+    const code = (
+        exception as { response?: { data?: { reason?: string } } }
+    ).response?.data?.reason
 
     if (code === "INVALID_OTP") {
       verifyError.value = "Неверный код"
@@ -133,18 +133,21 @@ const handleVerify = async () => {
   }
 }
 
-const handleBack = () => {
+const handleBack = async () => {
   auth.clearResendTimer()
-  router.push({ name: 'login-method' })
+  await router.push({ name: 'login-method' })
 }
 
 const title = computed(() =>
-    props.channel === 'TELEGRAM' ? 'Код отправлен в Telegram' : 'Код отправлен на Email'
+    props.channel === "TELEGRAM"
+        ? "Код отправлен в Telegram"
+        : "Код отправлен на Email"
 )
+
 const description = computed(() =>
-    props.channel === 'TELEGRAM'
-        ? 'Проверьте сообщения в Telegram боте'
-        : 'Проверьте почту и введите код подтверждения'
+    props.channel === "TELEGRAM"
+        ? "Проверьте сообщения в Telegram боте"
+        : "Проверьте почту и введите код подтверждения"
 )
 </script>
 
