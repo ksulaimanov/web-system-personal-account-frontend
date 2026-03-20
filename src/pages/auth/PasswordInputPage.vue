@@ -3,9 +3,9 @@ import PasswordInputCard from '../../components/auth/PasswordInputCard.vue'
 </script>
 
 <template>
-  <div class="page-wrapper">
+  <main class="page-wrapper">
     <PasswordInputCard />
-  </div>
+  </main>
 </template>
 
 <style scoped>
