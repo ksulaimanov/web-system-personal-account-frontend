@@ -11,6 +11,11 @@ export interface ServiceDTO {
   enabled: boolean
 }
 
+export interface ApiErrorResponse {
+  code?: string
+  message?: string
+}
+
 export interface ToggleServiceDTO {
   enabled: boolean
 }
