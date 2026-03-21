@@ -163,7 +163,7 @@ const description = computed(() =>
     <h1>{{ title }}</h1>
     <p class="subtitle">{{ description }}</p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleVerify">
 
       <label class="input-label">Код подтверждения</label>
 
@@ -192,6 +192,7 @@ const description = computed(() =>
         </span>
         <button
             v-else
+            type="button"
             class="resend-btn"
             :disabled="resendLoading"
             @click="handleResend"
@@ -201,14 +202,14 @@ const description = computed(() =>
       </div>
 
       <button
+          type="submit"
           class="submit-btn"
           :disabled="!isOtpValid || verifyLoading"
-          @click="handleVerify"
         >
           {{ verifyLoading ? "Проверка..." : "Войти" }}
         </button>
 
-    </div>
+    </form>
 
     <button class="back-link" @click="handleBack">Назад</button>
 
