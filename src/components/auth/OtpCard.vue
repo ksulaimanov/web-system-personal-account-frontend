@@ -22,10 +22,11 @@ let timerInterval: ReturnType<typeof setInterval> | null = null
 
 const startTimer = () => {
   if (timerInterval) clearInterval(timerInterval)
-  if (!auth.resendAvailableAt) return
+  const until = auth.resendAvailableAt
+  if (!until) return
 
   const tick = () => {
-    const diff = Math.ceil((auth.resendAvailableAt! - Date.now()) / 1000)
+    const diff = Math.ceil((until - Date.now()) / 1000)
     secondsLeft.value = diff > 0 ? diff : 0
     if (secondsLeft.value === 0 && timerInterval) {
       clearInterval(timerInterval)
