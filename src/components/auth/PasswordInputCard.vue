@@ -13,12 +13,16 @@ const session = useSessionStore()
 
 const password = ref('')
 const error = ref('')
+const submitting = ref(false)
 
 const handleSubmit = async () => {
-  if (!password.value) {
+  if (!password.value.trim()) {
     error.value = "Введите пароль"
     return
   }
+
+  submitting.value = true
+  error.value = ''
 
   try {
     const result = await loginPassword(auth.phone, password.value)
@@ -28,34 +32,36 @@ const handleSubmit = async () => {
 
     await router.push({ name: "profile" })
   } catch (exception: unknown) {
-      const response = (exception as {
-        response?: {
-          status?: number
-          data?: { code?: string }
-        }
-      }).response
-
-      const status = response?.status
-      const code = response?.data?.code
-
-      if (code === "invalid_password") {
-        error.value = "Неверный пароль"
-        return
+    const response = (exception as {
+      response?: {
+        status?: number
+        data?: { code?: string }
       }
+    }).response
 
-      if (status === 429) {
-        error.value = "Слишком много попыток"
-        return
-      }
+    const status = response?.status
+    const code = response?.data?.code
 
-      if (!response) {
-        error.value = "Ошибка сети"
-        return
-      }
-
-      error.value = "Ошибка сервера"
+    if (code === "invalid_password") {
+      error.value = "Неверный пароль"
+      return
     }
+
+    if (status === 429) {
+      error.value = "Слишком много попыток"
+      return
+    }
+
+    if (!response) {
+      error.value = "Ошибка сети"
+      return
+    }
+
+    error.value = "Ошибка сервера"
+  } finally {
+    submitting.value = false
   }
+}
 
 const goBack = () => {
   router.back()
@@ -71,7 +77,7 @@ const goBack = () => {
     <h1>Введите пароль</h1>
     <p class="subtitle">Введите пароль от личного кабинета</p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleSubmit">
       <BaseInput
           label="Пароль"
           v-model="password"
@@ -80,14 +86,18 @@ const goBack = () => {
           :error="error"
       />
 
-      <button class="submit-btn" @click="handleSubmit">
-        Войти
+      <button
+          type="submit"
+          class="submit-btn"
+          :disabled="submitting || !password.trim()"
+      >
+        {{ submitting ? 'Вход...' : 'Войти' }}
       </button>
 
-      <button class="back-link" @click="goBack">
+      <button type="button" class="back-link" @click="goBack">
         Назад
       </button>
-    </div>
+    </form>
   </div>
 </template>
 
