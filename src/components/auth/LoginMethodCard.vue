@@ -71,7 +71,7 @@ async function handleTelegramOtp() {
     auth.setResendAvailableAt(result.resendAfter)
     router.push({ name: 'otp', params: { channel: 'TELEGRAM' } })
   } catch (e: unknown) {
-    const data = (e as { response?: { data?: any } }).response?.data
+    const data = (e as { response?: { data?: { code?: string } } }).response?.data
     if (data?.code === 'telegram_not_linked') {
       showTelegramLink.value = true
       return
