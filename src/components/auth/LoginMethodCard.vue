@@ -24,26 +24,18 @@ onMounted(() => {
 
 })
 
-async function sendEmailOtpAndGo() {
-  if (!auth.email) {
-    auth.setEmailRequired(true)
-    router.push({ name: 'email-input' })
-    return
-  }
-  try {
-    const result = await sendEmailOtp(auth.phone, auth.email)
-    auth.setOtpChannel('EMAIL')
-    auth.setResendAvailableAt(result.resendAfter)
-    router.push({ name: 'otp', params: { channel: 'EMAIL' } })
-  } catch (e: unknown) {
-    handleOtpError(e)
-  }
+async function sendEmailOtpAndNavigate(phone: string, email: string) {
+  const result = await sendEmailOtp(phone, email)
+  auth.setOtpChannel('EMAIL')
+  auth.setResendAvailableAt(result.resendAfter)
+  router.push({ name: 'otp', params: { channel: 'EMAIL' } })
 }
 
 async function handleEmailOtp() {
   if (loadingOtp.value) return
 
-  if (!auth.email) {
+  const email = auth.email
+  if (!email) {
     auth.setEmailRequired(true)
     router.push({ name: 'email-input' })
     return
@@ -54,10 +46,7 @@ async function handleEmailOtp() {
   error.value         = ''
 
   try {
-    const result = await sendEmailOtp(auth.phone, auth.email)
-    auth.setOtpChannel('EMAIL')
-    auth.setResendAvailableAt(result.resendAfter)
-    router.push({ name: 'otp', params: { channel: 'EMAIL' } })
+    await sendEmailOtpAndNavigate(auth.phone, email)
   } catch (e: unknown) {
     const code = (e as { response?: { data?: { code?: string } } }).response?.data?.code
     if (code === 'email_already_used') { error.value = 'Этот email уже используется'; return }
