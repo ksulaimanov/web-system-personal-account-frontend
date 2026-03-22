@@ -2,11 +2,11 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Phone, Info } from 'lucide-vue-next'
-import { useAuthStore } from "../../store/authFlowStore"
-import { startAuth, sendTelegramOtp, sendEmailOtp } from "../../services/authApi"
 
 import BaseInput from '../ui/BaseInput.vue'
 
+import { useAuthStore } from '../../store/authFlowStore'
+import { startAuth, sendTelegramOtp, sendEmailOtp } from '../../services/authApi'
 import {
   extractLocalKgPhone,
   formatLocalKgPhone,
