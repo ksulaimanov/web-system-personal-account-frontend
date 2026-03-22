@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 
@@ -8,13 +8,7 @@ import BaseInput from '../ui/BaseInput.vue'
 import { useAuthStore } from '../../store/authFlowStore'
 import { useSessionStore } from '../../store/sessionStore'
 import { loginPassword } from '../../services/authApi'
-
-interface AuthErrorResponse {
-  response?: {
-    status?: number
-    data?: { code?: string }
-  }
-}
+import type { ApiError } from '../../types/api'
 
 const MIN_PASSWORD_LENGTH = 6
 
@@ -58,7 +52,7 @@ const handleSubmit = async () => {
 
     await router.push({ name: 'profile' })
   } catch (exception: unknown) {
-    const { response } = exception as AuthErrorResponse
+    const { response } = exception as ApiError
 
     const status = response?.status
     const code = response?.data?.code

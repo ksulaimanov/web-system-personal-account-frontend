@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Phone, Info } from 'lucide-vue-next'
+import { Info, Phone } from 'lucide-vue-next'
 
 import BaseInput from '../ui/BaseInput.vue'
 
 import { useAuthStore } from '../../store/authFlowStore'
-import { startAuth, sendTelegramOtp, sendEmailOtp } from '../../services/authApi'
+import { sendEmailOtp, sendTelegramOtp, startAuth } from '../../services/authApi'
+import { normalizeEmail } from '../../utils/email'
 import {
   extractLocalKgPhone,
   formatLocalKgPhone,
-  normalizeKgPhone,
-  isValidKgPhone
+  isValidKgPhone,
+  normalizeKgPhone
 } from '../../utils/phone'
-import { normalizeEmail } from '../../utils/email'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -91,6 +91,11 @@ const handleContinue = async () => {
 
     if (result.status === "OTP_SENT") {
 
+      if (!result.channel) {
+        error.value = "Не удалось определить канал отправки"
+        return
+      }
+
       auth.setOtpChannel(result.channel)
 
 
@@ -102,14 +107,14 @@ const handleContinue = async () => {
         await sendEmailOtp(normalizedPhone.value, normalizedEmail.value)
       }
 
-      router.push({
+      await router.push({
         name: "otp",
         params: { channel: result.channel }
       })
 
     }
 
-  } catch (e) {
+  } catch (_exception: unknown) {
     error.value = "Ошибка сервера"
   }
 }

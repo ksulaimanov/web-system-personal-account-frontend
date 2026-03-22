@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Mail, Lock, Send } from 'lucide-vue-next'
+import { Lock, Mail, Send } from 'lucide-vue-next'
+
 import { useAuthStore } from '../../store/authFlowStore'
-import { sendTelegramOtp, sendEmailOtp } from '../../services/authApi'
+import { sendEmailOtp, sendTelegramOtp } from '../../services/authApi'
+import type { ApiError } from '../../types/api'
 
 const auth   = useAuthStore()
 const router = useRouter()
@@ -11,7 +13,7 @@ const router = useRouter()
 const loadingOtp      = ref(false)
 const activeMethod    = ref<'EMAIL' | 'TELEGRAM' | null>(null)
 const error           = ref('')
-const showTelegramLink = ref()
+const showTelegramLink = ref(false)
 
 const showTelegram = computed(() => auth.telegramSubscribed)
 const showPassword = computed(() => auth.hasPassword)
@@ -23,22 +25,6 @@ onMounted(() => {
   }
 
 })
-
-async function sendEmailOtpAndGo() {
-  if (!auth.email) {
-    auth.setEmailRequired(true)
-    router.push({ name: 'email-input' })
-    return
-  }
-  try {
-    const result = await sendEmailOtp(auth.phone, auth.email)
-    auth.setOtpChannel('EMAIL')
-    auth.setResendAvailableAt(result.resendAfter)
-    router.push({ name: 'otp', params: { channel: 'EMAIL' } })
-  } catch (e: unknown) {
-    handleOtpError(e)
-  }
-}
 
 async function handleEmailOtp() {
   if (loadingOtp.value) return
@@ -58,11 +44,11 @@ async function handleEmailOtp() {
     auth.setOtpChannel('EMAIL')
     auth.setResendAvailableAt(result.resendAfter)
     router.push({ name: 'otp', params: { channel: 'EMAIL' } })
-  } catch (e: unknown) {
-    const code = (e as { response?: { data?: { code?: string } } }).response?.data?.code
+  } catch (exception: unknown) {
+    const code = (exception as ApiError).response?.data?.code
     if (code === 'email_already_used') { error.value = 'Этот email уже используется'; return }
     if (code === 'email_required')     { auth.setEmailRequired(true); router.push({ name: 'email-input' }); return }
-    handleOtpError(e)
+    handleOtpError(exception)
   } finally {
     loadingOtp.value  = false
     activeMethod.value = null
@@ -81,13 +67,13 @@ async function handleTelegramOtp() {
     auth.setOtpChannel('TELEGRAM')
     auth.setResendAvailableAt(result.resendAfter)
     router.push({ name: 'otp', params: { channel: 'TELEGRAM' } })
-  } catch (e: unknown) {
-    const data = (e as { response?: { data?: any } }).response?.data
-    if (data?.code === 'telegram_not_linked') {
+  } catch (exception: unknown) {
+    const code = (exception as ApiError).response?.data?.code
+    if (code === 'telegram_not_linked') {
       showTelegramLink.value = true
       return
     }
-    handleOtpError(e)
+    handleOtpError(exception)
   } finally {
     loadingOtp.value  = false
     activeMethod.value = null
@@ -102,13 +88,21 @@ function handleBack() {
   router.replace({ name: 'login-phone' })
 }
 
-function handleOtpError(e: unknown) {
-  const code = (e as { response?: { data?: { code?: string } } }).response?.data?.code
-  if (code === 'delivery_failed')         error.value = 'Не удалось доставить код. Попробуйте позже.'
-  else if (code === 'temporarily_unavailable') error.value = 'Сервис временно недоступен.'
-  else if (code === 'rate_limited')       error.value = 'Слишком много попыток. Подождите.'
-  else if (!(e as { response?: unknown }).response) error.value = 'Ошибка сети. Проверьте интернет.'
-  else error.value = 'Ошибка сервера. Попробуйте позже.'
+function handleOtpError(exception: unknown) {
+  const response = (exception as ApiError).response
+  const code = response?.data?.code
+
+  if (code === 'delivery_failed') {
+    error.value = 'Не удалось доставить код. Попробуйте позже.'
+  } else if (code === 'temporarily_unavailable') {
+    error.value = 'Сервис временно недоступен.'
+  } else if (code === 'rate_limited') {
+    error.value = 'Слишком много попыток. Подождите.'
+  } else if (!response) {
+    error.value = 'Ошибка сети. Проверьте интернет.'
+  } else {
+    error.value = 'Ошибка сервера. Попробуйте позже.'
+  }
 }
 </script>
 
