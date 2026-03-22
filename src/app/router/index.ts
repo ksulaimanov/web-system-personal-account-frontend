@@ -1,8 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import http from '@/services/http'
-import { useSessionStore } from '@/store/sessionStore'
-import { ROUTE_NAMES } from "./routeNames"
-import { requireAuthGuard } from "./guards"
+import { ROUTE_NAMES } from "@/app/router/routeNames"
+import { requireAuthGuard } from "@/app/router/guards"
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),

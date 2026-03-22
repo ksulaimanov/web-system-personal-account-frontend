@@ -1,8 +1,8 @@
 import type { NavigationGuardWithThis } from 'vue-router'
 
-import http from '../../services/http'
-import { useSessionStore } from '../../store/sessionStore'
-import { ROUTE_NAMES } from './routeNames'
+import http from '@/services/http'
+import { useSessionStore } from '@/store/sessionStore'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 export const requireAuthGuard: NavigationGuardWithThis<undefined> = async (to) => {
   if (!to.meta.requiresAuth) {

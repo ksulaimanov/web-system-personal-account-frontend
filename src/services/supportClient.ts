@@ -1,6 +1,6 @@
-import http from './http'
-import type { TicketDTO, CreateTicketRequestDTO } from '../types/api/dto'
-import type { Ticket, TicketStatus } from '../types/domain/profile'
+import http from '@/services/http'
+import type { TicketDTO, CreateTicketRequestDTO } from '@/types/api/dto'
+import type { Ticket, TicketStatus } from '@/types/domain/profile'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms))

@@ -1,19 +1,19 @@
 import { defineStore } from "pinia"
 import { ref, computed } from "vue"
-import { profileClient, type ProfileData, type ServiceItem } from "../services/profileClient"
-import { billingClient, type TariffData, type Transaction } from "../services/billingClient"
-import { supportClient, type Ticket } from "../services/supportClient"
+import { profileClient, type Profile, type Service } from "@/services/profileClient"
+import { billingClient, type Tariff, type Transaction } from "@/services/billingClient"
+import { supportClient, type Ticket } from "@/services/supportClient"
 
 type LoadState = "idle" | "loading" | "success" | "error"
 
 export const useCardStore = defineStore("card", () => {
   const profileState = ref<LoadState>("idle")
-  const profile = ref<ProfileData | null>(null)
-  const services = ref<ServiceItem[]>([])
+  const profile = ref<Profile | null>(null)
+  const services = ref<Service[]>([])
   const servicesState = ref<LoadState>("idle")
 
   const tariffState = ref<LoadState>("idle")
-  const tariff = ref<TariffData | null>(null)
+  const tariff = ref<Tariff | null>(null)
   const transactionsState = ref<LoadState>("idle")
   const transactions = ref<Transaction[]>([])
 
