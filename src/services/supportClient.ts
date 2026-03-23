@@ -1,5 +1,5 @@
 import http from './http'
-import type { ProfileResponseDTO } from '../types/api/dto'
+import { profileClient } from './profileClient'
 import type { Ticket, TicketStatus } from '../types/domain/profile'
 
 interface SupportTicketResponseDTO {
@@ -41,8 +41,12 @@ function mapTicket(dto: SupportTicketResponseDTO): Ticket {
 
 export const supportClient = {
   async getTickets(): Promise<Ticket[]> {
-    const res = await http.get<ProfileResponseDTO>('/profile')
-    return (res.data.openTickets ?? []).map(mapTicket)
+    const result = await profileClient.getTickets()
+    if (result.ok || result.status === 'not_found') {
+      return result.data
+    }
+
+    throw new Error('tickets_unavailable')
   },
 
   async createTicket(title: string, category: string): Promise<Ticket> {

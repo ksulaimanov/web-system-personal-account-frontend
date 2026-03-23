@@ -28,22 +28,28 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   async function loadProfile() {
     profileState.value = 'loading'
-    try {
-      profile.value = await profileClient.getProfile()
+    const result = await profileClient.getProfile()
+    profile.value = result.data
+
+    if (result.ok || result.status === 'not_found') {
       profileState.value = 'success'
-    } catch {
-      profileState.value = 'error'
+      return
     }
+
+    profileState.value = 'error'
   }
 
   async function loadServices() {
     servicesState.value = 'loading'
-    try {
-      services.value     = await profileClient.getServices()
+    const result = await profileClient.getServices()
+    services.value = result.data
+
+    if (result.ok || result.status === 'not_found') {
       servicesState.value = 'success'
-    } catch {
-      servicesState.value = 'error'
+      return
     }
+
+    servicesState.value = 'error'
   }
 
   async function loadTariff() {
@@ -83,9 +89,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
     const previousState = service.enabled
     service.enabled = !previousState
 
-    try {
-      await profileClient.toggleService(id, service.enabled)
-    } catch {
+    const result = await profileClient.toggleService(id, service.enabled)
+    if (!result.ok) {
       service.enabled = previousState
     }
   }
