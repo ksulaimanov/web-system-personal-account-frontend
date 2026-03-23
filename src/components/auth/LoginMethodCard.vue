@@ -66,6 +66,7 @@ onMounted(async () => {
 
     if (onlyEmail) {
       if (!authStore.email) {
+        authStore.setEmailRequired(true)
         await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
         return
       }
@@ -81,6 +82,7 @@ onMounted(async () => {
 
 const sendEmailOtpAndNavigate = async () => {
   if (!authStore.email) {
+    authStore.setEmailRequired(true)
     await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
     return
   }
@@ -104,6 +106,7 @@ const handleEmailOtp = async () => {
   if (loadingOtp.value) return
 
   if (!authStore.email) {
+    authStore.setEmailRequired(true)
     await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
     return
   }
@@ -132,6 +135,7 @@ const handleEmailOtp = async () => {
       }
 
       if (reason === 'EMAIL_REQUIRED') {
+        authStore.setEmailRequired(true)
         await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
         return
       }

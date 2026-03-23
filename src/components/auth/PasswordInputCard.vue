@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Lock } from 'lucide-vue-next'
+import { Eye, EyeOff, Lock } from 'lucide-vue-next'
+
 import BaseInput from '../ui/BaseInput.vue'
-import { loginPassword } from "../../services/authApi"
-import { useAuthStore } from "../../store/authFlowStore"
-import { useSessionStore } from "../../store/sessionStore"
+
+import { useAuthStore } from '../../store/authFlowStore'
+import { useSessionStore } from '../../store/sessionStore'
+import { loginPassword } from '../../services/authApi'
+import type { ApiError } from '../../types/api'
+
+const MIN_PASSWORD_LENGTH = 6
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -13,13 +18,32 @@ const session = useSessionStore()
 
 const password = ref('')
 const error = ref('')
+const showPassword = ref(false)
+
+const inputType = computed(() => showPassword.value ? 'text' : 'password')
 const submitting = ref(false)
 
-const handleSubmit = async () => {
+const togglePasswordVisibility = () => {
+  showPassword.value = !showPassword.value
+}
+
+const validatePassword = (): boolean => {
   if (!password.value.trim()) {
-    error.value = "Введите пароль"
-    return
+    error.value = 'Введите пароль'
+    return false
   }
+
+  if (password.value.length < MIN_PASSWORD_LENGTH) {
+    error.value = `Пароль должен содержать минимум ${MIN_PASSWORD_LENGTH} символов`
+    return false
+  }
+
+  error.value = ''
+  return true
+}
+
+const handleSubmit = async () => {
+  if (!validatePassword()) return
 
   submitting.value = true
   error.value = ''
@@ -27,37 +51,29 @@ const handleSubmit = async () => {
   try {
     const result = await loginPassword(auth.phone, password.value)
 
-    localStorage.setItem("session", result.accessToken)
+    localStorage.setItem('session', result.accessToken)
     session.setAuthenticated(true)
 
-    await router.push({ name: "profile" })
+    await router.push({ name: 'profile' })
   } catch (exception: unknown) {
-    const response = (exception as {
-      response?: {
-        status?: number
-        data?: { code?: string }
-      }
-    }).response
+    const { response } = exception as ApiError
 
     const status = response?.status
     const code = response?.data?.code
 
-    if (code === "invalid_password") {
-      error.value = "Неверный пароль"
+    if (code === 'invalid_password') {
+      error.value = 'Неверный пароль'
       return
     }
 
     if (status === 429) {
-      error.value = "Слишком много попыток"
+      error.value = 'Слишком много попыток'
       return
     }
 
-    if (!response) {
-      error.value = "Ошибка сети"
-      return
-    }
 
-    error.value = "Ошибка сервера"
+
+    error.value = response ? 'Ошибка сервера' : 'Ошибка сети'
   } finally {
     submitting.value = false
   }
@@ -69,7 +85,7 @@ const goBack = () => {
 </script>
 
 <template>
-  <div class="auth-card">
+  <main class="auth-card">
     <div class="icon-circle">
       <Lock :size="32" />
     </div>
@@ -81,10 +97,21 @@ const goBack = () => {
       <BaseInput
           label="Пароль"
           v-model="password"
-          type="password"
+          :type="inputType"
           placeholder="Введите пароль"
           :error="error"
-      />
+      >
+        <template #suffix>
+          <button
+              type="button"
+              class="toggle-password-btn"
+              @click="togglePasswordVisibility"
+          >
+            <EyeOff v-if="showPassword" :size="20" />
+            <Eye v-else :size="20" />
+          </button>
+        </template>
+      </BaseInput>
 
       <button
           type="submit"
@@ -98,7 +125,7 @@ const goBack = () => {
         Назад
       </button>
     </form>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -218,6 +245,22 @@ h1 {
 
 .back-link:hover {
   background-color: #e2e8f0;
+}
+
+.toggle-password-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: #94a3b8;
+  transition: color 0.2s ease;
+}
+
+.toggle-password-btn:hover {
+  color: #64748b;
 }
 
 .support-text a {
