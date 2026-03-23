@@ -24,22 +24,6 @@ onMounted(() => {
 
 })
 
-async function sendEmailOtpAndGo() {
-  if (!auth.email) {
-    auth.setEmailRequired(true)
-    router.push({ name: 'email-input' })
-    return
-  }
-  try {
-    const result = await sendEmailOtp(auth.phone, auth.email)
-    auth.setOtpChannel('EMAIL')
-    auth.setResendAvailableAt(result.resendAfter)
-    router.push({ name: 'otp', params: { channel: 'EMAIL' } })
-  } catch (e: unknown) {
-    handleOtpError(e)
-  }
-}
-
 async function handleEmailOtp() {
   if (loadingOtp.value) return
 

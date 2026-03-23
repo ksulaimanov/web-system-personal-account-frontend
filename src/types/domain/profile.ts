@@ -5,10 +5,11 @@ export interface Profile {
 }
 
 export interface Service {
-  id: number
+  id: string
   title: string
   desc: string
-  enabled: boolean
+  price: number | null
+  currency: string | null
 }
 
 export interface Tariff {
@@ -18,16 +19,17 @@ export interface Tariff {
 }
 
 export interface Transaction {
-  id: number
+  id: string
   date: string
   desc: string
   amount: number
+  currency: string
 }
 
 export type TicketStatus = 'open' | 'in_progress' | 'closed'
 
 export interface Ticket {
-  id: number
+  id: string
   title: string
   createdAt: string
   status: TicketStatus

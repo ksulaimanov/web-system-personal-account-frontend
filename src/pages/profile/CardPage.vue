@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue"
+import { onMounted } from "vue"
 import { useCardStore } from "../../store/cardStore"
 import BalanceCard from "../../components/card/BalanceCard.vue"
 import TariffCard from "../../components/card/TariffCard.vue"
@@ -11,23 +11,7 @@ import TransactionsCard from "../../components/card/TransactionsCard.vue"
 const store = useCardStore()
 const emit = defineEmits<{ (e: "tab", tab: string): void }>()
 
-const showTicketModal = ref(false)
-const ticketTitle = ref("")
-const ticketCategory = ref("Технический вопрос")
-const submitting = ref(false)
-
 function onCreateTicket() {
-  ticketTitle.value = ""
-  ticketCategory.value = "Технический вопрос"
-  showTicketModal.value = true
-}
-
-async function submitTicket() {
-  if (!ticketTitle.value.trim()) return
-  submitting.value = true
-  await store.createTicket(ticketTitle.value.trim(), ticketCategory.value)
-  submitting.value = false
-  showTicketModal.value = false
 }
 
 function onChangeTariff() {

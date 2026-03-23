@@ -1,19 +1,20 @@
 import { defineStore } from "pinia"
 import { ref, computed } from "vue"
-import { profileClient, type ProfileData, type ServiceItem } from "../services/profileClient"
-import { billingClient, type TariffData, type Transaction } from "../services/billingClient"
+import { profileClient } from "../services/profileClient"
+import { billingClient } from "../services/billingClient"
 import { supportClient, type Ticket } from "../services/supportClient"
+import type { Profile, Service, Tariff, Transaction } from "../types/domain/profile"
 
 type LoadState = "idle" | "loading" | "success" | "error"
 
 export const useCardStore = defineStore("card", () => {
   const profileState = ref<LoadState>("idle")
-  const profile = ref<ProfileData | null>(null)
-  const services = ref<ServiceItem[]>([])
+  const profile = ref<Profile | null>(null)
+  const services = ref<Service[]>([])
   const servicesState = ref<LoadState>("idle")
 
   const tariffState = ref<LoadState>("idle")
-  const tariff = ref<TariffData | null>(null)
+  const tariff = ref<Tariff | null>(null)
   const transactionsState = ref<LoadState>("idle")
   const transactions = ref<Transaction[]>([])
 
@@ -43,13 +44,6 @@ export const useCardStore = defineStore("card", () => {
     } catch {
       servicesState.value = "error"
     }
-  }
-
-  async function toggleService(id: number) {
-    const svc = services.value.find((s) => s.id === id)
-    if (!svc) return
-    svc.enabled = !svc.enabled
-    await profileClient.toggleService(id, svc.enabled)
   }
 
   async function loadTariff() {
@@ -108,7 +102,6 @@ export const useCardStore = defineStore("card", () => {
     tickets,
     activeTicketsCount,
     initCard,
-    toggleService,
     createTicket,
     loadTickets,
   }

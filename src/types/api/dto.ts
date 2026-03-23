@@ -1,49 +1,61 @@
-export interface ProfileDTO {
-  contract_number: string
-  balance_amount: number | null
-  full_name: string | null
-}
-
-export interface ServiceDTO {
-  id: number
-  title: string
-  description: string | null
-  enabled: boolean
-}
-
 export interface ApiErrorResponse {
   code?: string
   message?: string
 }
 
-export interface ToggleServiceDTO {
-  enabled: boolean
+export type ProfileCurrencyDTO = 'KGS' | string
+
+export interface BalanceDTO {
+  amount: number
+  currency: ProfileCurrencyDTO
 }
 
 export interface TariffDTO {
+  id: string
   name: string
-  valid_until: string
-  price: number
+  description: string | null
+  cost: number
+  nextChargeDate: string | null
+}
+
+export interface ServiceDTO {
+  id: string
+  name: string
+  description: string | null
+  price: number | null
+  currency: ProfileCurrencyDTO | null
 }
 
 export interface TransactionDTO {
-  id: number
+  id: string
   date: string
   description: string
   amount: number
+  currency: ProfileCurrencyDTO
+  status: string
 }
 
-export type TicketStatusDTO = 'open' | 'in_progress' | 'closed'
-
-export interface TicketDTO {
-  id: number
-  title: string
-  created_at: string
-  status: TicketStatusDTO
-  category: string
+export interface PageResponseDTO<T> {
+  items: T[]
+  totalElements: number
+  totalPages: number
+  currentPage: number
+  pageSize: number
+  isLastPage: boolean
 }
 
-export interface CreateTicketRequestDTO {
-  title: string
-  category: string
+export interface OpenTicketDTO {
+  id: string
+  subject: string
+  status: string
+  createdAt: string
+}
+
+export interface ProfileResponseDTO {
+  balance: BalanceDTO | null
+  tariff: TariffDTO | null
+  activeServices: ServiceDTO[] | null
+  recentTransactions: TransactionDTO[] | null
+  openTickets: OpenTicketDTO[] | null
+  tariffChange: unknown | null
 }

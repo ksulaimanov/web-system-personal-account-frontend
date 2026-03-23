@@ -1,55 +1,34 @@
 import http from './http'
-import type { ProfileDTO, ServiceDTO } from '../types/api/dto'
+import type { BalanceDTO, ServiceDTO } from '../types/api/dto'
 import type { Profile, Service } from '../types/domain/profile'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
-
-const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
-
-const MOCK_PROFILE: Profile = {
-  contractNumber: '+996 700 100 200',
-  balance: 451,
-  fullName: 'Иванов Иван Иванович',
-}
-
-const MOCK_SERVICES: Service[] = [
-  { id: 1, title: 'Интернет 100 Мбит',  desc: 'Базовый доступ',    enabled: true  },
-  { id: 2, title: 'Мобильный интернет', desc: '20 ГБ в месяц',     enabled: false  },
-]
-
-function mapProfile(dto: ProfileDTO): Profile {
+function mapProfile(dto: BalanceDTO): Profile {
   return {
-    contractNumber: dto.contract_number,
-    balance:        dto.balance_amount ?? 0,
-    fullName:       dto.full_name ?? '',
+    contractNumber: '—',
+    balance:        dto.amount ?? 0,
+    fullName:       '',
   }
 }
 
 function mapService(dto: ServiceDTO): Service {
   return {
     id:      dto.id,
-    title:   dto.title,
+    title:   dto.name,
     desc:    dto.description ?? '',
-    enabled: dto.enabled,
+    price:   dto.price ?? null,
+    currency: dto.currency ?? null,
   }
 }
 
 export const profileClient = {
   async getProfile(): Promise<Profile> {
-    if (USE_MOCK) { await delay(600); return MOCK_PROFILE }
-    const res = await http.get<ProfileDTO>('/profile')
+    const res = await http.get<BalanceDTO>('/profile/balance')
     return mapProfile(res.data)
   },
 
   async getServices(): Promise<Service[]> {
-    if (USE_MOCK) { await delay(500); return MOCK_SERVICES }
     const res = await http.get<ServiceDTO[]>('/profile/services')
     return res.data.map(mapService)
-  },
-
-  async toggleService(id: number, enabled: boolean): Promise<void> {
-    if (USE_MOCK) { await delay(200); return }
-    await http.patch(`/profile/services/${id}`, { enabled })
   },
 }
 

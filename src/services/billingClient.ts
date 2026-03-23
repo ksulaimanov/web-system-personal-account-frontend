@@ -1,52 +1,59 @@
 import http from './http'
-import type { TariffDTO, TransactionDTO } from '../types/api/dto'
+import type { PageResponseDTO, TariffDTO, TransactionDTO } from '../types/api/dto'
 import type { Tariff, Transaction } from '../types/domain/profile'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
-const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
+const dateFormatter = new Intl.DateTimeFormat('ru-RU')
 
-const MOCK_TARIFF: Tariff = {
-  name:  'Безлимит PRO',
-  until: '15.12.2026',
-  price: 500,
+function formatDate(value: string): string {
+  const parsed = new Date(value)
+
+  if (Number.isNaN(parsed.getTime())) {
+    return value
+  }
+
+  return dateFormatter.format(parsed)
 }
-
-const MOCK_TRANSACTIONS: Transaction[] = [
-  { id: 1, date: '15.01.2026', desc: 'Пополнение баланса',                   amount:  500 },
-  { id: 2, date: '13.01.2026', desc: 'Списание за тариф «Безлимит PRO»',    amount: -500 },
-  { id: 3, date: '13.01.2026', desc: 'Облачное хранилище',                   amount: -100 },
-  { id: 4, date: '10.01.2026', desc: 'Доп. пакет интернета',                 amount: -150 },
-  { id: 5, date: '05.01.2026', desc: 'Пополнение баланса',                   amount: 1000 },
-]
 
 function mapTariff(dto: TariffDTO): Tariff {
   return {
     name:  dto.name,
-    until: dto.valid_until,
-    price: dto.price,
+    until: dto.nextChargeDate ? formatDate(dto.nextChargeDate) : '—',
+    price: dto.cost,
   }
 }
 
 function mapTransaction(dto: TransactionDTO): Transaction {
   return {
     id:     dto.id,
-    date:   dto.date,
+    date:   formatDate(dto.date),
     desc:   dto.description,
     amount: dto.amount,
+    currency: dto.currency,
   }
 }
 
 export const billingClient = {
-  async getTariff(): Promise<Tariff> {
-    if (USE_MOCK) { await delay(700); return MOCK_TARIFF }
-    const res = await http.get<TariffDTO>('/billing/tariff')
+  async getTariff(): Promise<Tariff | null> {
+    const res = await http.get<TariffDTO | null>('/profile/tariff', {
+      validateStatus: (status) => status === 200 || status === 204,
+    })
+
+    if (res.status === 204 || !res.data) {
+      return null
+    }
+
     return mapTariff(res.data)
   },
 
   async getTransactions(): Promise<Transaction[]> {
-    if (USE_MOCK) { await delay(650); return MOCK_TRANSACTIONS }
-    const res = await http.get<TransactionDTO[]>('/billing/transactions')
-    return res.data.map(mapTransaction)
+    const res = await http.get<PageResponseDTO<TransactionDTO>>('/profile/transactions', {
+      params: {
+        page: 0,
+        size: 5,
+      },
+    })
+
+    return res.data.items.map(mapTransaction)
   },
 }
 

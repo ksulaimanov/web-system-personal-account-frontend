@@ -91,6 +91,11 @@ const handleContinue = async () => {
 
     if (result.status === "OTP_SENT") {
 
+      if (!result.channel) {
+        error.value = "Ошибка сервера"
+        return
+      }
+
       auth.setOtpChannel(result.channel)
 
 

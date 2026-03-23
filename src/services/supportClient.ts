@@ -1,46 +1,52 @@
 import http from './http'
-import type { TicketDTO, CreateTicketRequestDTO } from '../types/api/dto'
+import type { ProfileResponseDTO } from '../types/api/dto'
 import type { Ticket, TicketStatus } from '../types/domain/profile'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
-const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
+interface SupportTicketResponseDTO {
+  id: string | number
+  subject?: string
+  title?: string
+  createdAt?: string
+  created_at?: string
+  status?: string
+  category?: string
+}
 
-const MOCK_TICKETS: Ticket[] = [
-  { id: 1, title: 'Нет подключения к интернету',  createdAt: '2026-01-10', status: 'open',        category: 'Технический вопрос' },
-  { id: 2, title: 'Вопрос по тарифному плану',    createdAt: '2026-01-08', status: 'in_progress', category: 'Тарифы и услуги'    },
-  { id: 3, title: 'Запрос на смену тарифа',       createdAt: '2026-01-02', status: 'closed',      category: 'Тарифы и услуги'    },
-]
+function mapTicketStatus(status: string): TicketStatus {
+  const normalized = status.toLowerCase()
 
-function mapTicket(dto: TicketDTO): Ticket {
+  if (normalized.includes('close') || normalized.includes('done') || normalized.includes('resolved')) {
+    return 'closed'
+  }
+
+  if (normalized.includes('progress') || normalized.includes('process') || normalized.includes('work')) {
+    return 'in_progress'
+  }
+
+  return 'open'
+}
+
+function mapTicket(dto: SupportTicketResponseDTO): Ticket {
+  const rawDate = dto.createdAt ?? dto.created_at ?? ''
+  const createdAt = rawDate.includes('T') ? rawDate.split('T')[0] : rawDate
+
   return {
-    id:        dto.id,
-    title:     dto.title,
-    createdAt: dto.created_at,
-    status:    dto.status as TicketStatus,
-    category:  dto.category,
+    id:        String(dto.id),
+    title:     dto.subject ?? dto.title ?? 'Без темы',
+    createdAt,
+    status:    mapTicketStatus(dto.status ?? 'open'),
+    category:  dto.category ?? 'Поддержка',
   }
 }
 
 export const supportClient = {
   async getTickets(): Promise<Ticket[]> {
-    if (USE_MOCK) { await delay(550); return MOCK_TICKETS }
-    const res = await http.get<TicketDTO[]>('/support/tickets')
-    return res.data.map(mapTicket)
+    const res = await http.get<ProfileResponseDTO>('/profile')
+    return (res.data.openTickets ?? []).map(mapTicket)
   },
 
   async createTicket(title: string, category: string): Promise<Ticket> {
-    if (USE_MOCK) {
-      await delay(400)
-      return {
-        id:        Date.now(),
-        title,
-        createdAt: new Date().toISOString().split('T')[0],
-        status:    'open',
-        category,
-      }
-    }
-    const body: CreateTicketRequestDTO = { title, category }
-    const res = await http.post<TicketDTO>('/support/tickets', body)
+    const res = await http.post<SupportTicketResponseDTO>('/support/tickets', { title, category })
     return mapTicket(res.data)
   },
 }
