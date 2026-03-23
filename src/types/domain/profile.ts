@@ -8,6 +8,7 @@ export interface Service {
   id: string
   title: string
   desc: string
+  enabled: boolean
   price: number | null
   currency: string | null
 }
@@ -34,4 +35,11 @@ export interface Ticket {
   createdAt: string
   status: TicketStatus
   category: string
+}
+
+export interface TariffPlan {
+  id: string
+  name: string
+  description: string
+  cost: number
 }

@@ -18,6 +18,13 @@ export interface TariffDTO {
   nextChargeDate: string | null
 }
 
+export interface TariffPlanDTO {
+  id: number
+  name: string
+  description: string | null
+  cost: number
+}
+
 export interface ServiceDTO {
   id: string
   name: string

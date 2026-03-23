@@ -76,6 +76,20 @@ export const useDashboardStore = defineStore('dashboard', () => {
     }
   }
 
+  async function toggleService(id: string) {
+    const service = services.value.find(item => item.id === id)
+    if (!service) return
+
+    const previousState = service.enabled
+    service.enabled = !previousState
+
+    try {
+      await profileClient.toggleService(id, service.enabled)
+    } catch {
+      service.enabled = previousState
+    }
+  }
+
   async function createTicket(title: string, category: string): Promise<void> {
     const ticket = await supportClient.createTicket(title, category)
     tickets.value.unshift(ticket)
@@ -96,6 +110,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     transactionsState, transactions,
     ticketsState, tickets,
     activeTicketsCount,
-    initDashboard, createTicket, loadTickets,
+    initDashboard, createTicket, loadTickets, toggleService, loadTariff,
   }
 })

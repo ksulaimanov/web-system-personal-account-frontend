@@ -15,6 +15,7 @@ function mapService(dto: ServiceDTO): Service {
     id:      dto.id,
     title:   dto.name,
     desc:    dto.description ?? '',
+    enabled: true,
     price:   dto.price ?? null,
     currency: dto.currency ?? null,
   }
@@ -29,6 +30,10 @@ export const profileClient = {
   async getServices(): Promise<Service[]> {
     const res = await http.get<ServiceDTO[]>('/profile/services')
     return res.data.map(mapService)
+  },
+
+  async toggleService(id: string, enabled: boolean): Promise<void> {
+    await http.patch(`/profile/services/${id}`, { enabled })
   },
 }
 

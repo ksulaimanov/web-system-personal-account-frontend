@@ -1,6 +1,6 @@
 import http from './http'
-import type { PageResponseDTO, TariffDTO, TransactionDTO } from '../types/api/dto'
-import type { Tariff, Transaction } from '../types/domain/profile'
+import type { PageResponseDTO, TariffDTO, TariffPlanDTO, TransactionDTO } from '../types/api/dto'
+import type { Tariff, TariffPlan, Transaction } from '../types/domain/profile'
 
 const dateFormatter = new Intl.DateTimeFormat('ru-RU')
 
@@ -32,6 +32,15 @@ function mapTransaction(dto: TransactionDTO): Transaction {
   }
 }
 
+function mapTariffPlan(dto: TariffPlanDTO): TariffPlan {
+  return {
+    id: String(dto.id),
+    name: dto.name,
+    description: dto.description ?? '',
+    cost: dto.cost,
+  }
+}
+
 export const billingClient = {
   async getTariff(): Promise<Tariff | null> {
     const res = await http.get<TariffDTO | null>('/profile/tariff', {
@@ -55,6 +64,15 @@ export const billingClient = {
 
     return res.data.items.map(mapTransaction)
   },
+
+  async getAvailableTariffs(): Promise<TariffPlan[]> {
+    const res = await http.get<TariffPlanDTO[]>('/profile/tariff/available')
+    return res.data.map(mapTariffPlan)
+  },
+
+  async changeTariff(tariffId: string): Promise<void> {
+    await http.post('/profile/tariff-change-requests', { tariffId })
+  },
 }
 
-export type { Tariff, Transaction }
+export type { Tariff, TariffPlan, Transaction }

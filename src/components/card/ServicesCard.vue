@@ -46,7 +46,14 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
             {{ svc.price }} {{ svc.currency === 'KGS' ? 'сом' : svc.currency }}
           </div>
         </div>
-        <span class="status-chip">Подключена</span>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            :checked="svc.enabled"
+            @change="store.toggleService(svc.id)"
+          />
+          <span class="slider" aria-hidden="true" />
+        </label>
       </div>
     </div>
 
@@ -123,17 +130,34 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   margin-top: 4px;
   font-weight: 600;
 }
-
-.status-chip {
-  font-size: 12px;
-  font-weight: 600;
-  color: #16a34a;
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  border-radius: 999px;
-  padding: 6px 10px;
-  white-space: nowrap;
+.toggle {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  display: inline-block;
+  flex-shrink: 0;
+  cursor: pointer;
 }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute;
+  inset: 0;
+  background: #d1d9e6;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+.slider::after {
+  content: '';
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 20px; height: 20px;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.14);
+  transition: transform 0.2s;
+}
+.toggle input:checked + .slider { background: #22c55e; }
+.toggle input:checked + .slider::after { transform: translateX(20px); }
 
 .block-msg {
   display: flex;
