@@ -1,5 +1,12 @@
 import { defineStore } from 'pinia'
 
+const PHONE_STORAGE_KEY = 'wspa.auth.phone'
+
+function readStoredPhone(): string {
+    if (typeof window === 'undefined') return ''
+    return window.localStorage.getItem(PHONE_STORAGE_KEY) ?? ''
+}
+
 interface AuthState {
     phone: string
     email: string
@@ -13,7 +20,7 @@ interface AuthState {
 
 export const useAuthStore = defineStore('auth', {
     state: (): AuthState => ({
-        phone: '',
+        phone: readStoredPhone(),
         email: '',
         channel: '',
         emailRequired: false,
@@ -26,6 +33,9 @@ export const useAuthStore = defineStore('auth', {
     actions: {
         setPhone(phone: string) {
             this.phone = phone
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem(PHONE_STORAGE_KEY, phone)
+            }
         },
         setEmail(email: string) {
             this.email = email
@@ -55,6 +65,9 @@ export const useAuthStore = defineStore('auth', {
             this.hasPassword = false
             this.otpChannel = null
             this.resendAvailableAt = null
+            if (typeof window !== 'undefined') {
+                window.localStorage.removeItem(PHONE_STORAGE_KEY)
+            }
         }
     }
 })

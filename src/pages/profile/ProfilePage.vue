@@ -115,6 +115,7 @@ async function onLogout() {
   } catch {
     //редиректим
   }
+  auth.resetSession()
   session.logout()
   router.push('/')
 }
