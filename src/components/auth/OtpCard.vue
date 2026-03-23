@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Send } from 'lucide-vue-next'
+
 import { useAuthStore } from '../../store/authFlowStore'
-import { sendTelegramOtp, sendEmailOtp, verifyOtp } from '../../services/authApi'
 import { useSessionStore } from '../../store/sessionStore'
+import { sendEmailOtp, sendTelegramOtp, verifyOtp } from '../../services/authApi'
+import type { ApiError } from '../../types/api'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
@@ -117,9 +119,7 @@ const handleVerify = async () => {
       name: "profile"
     })
   } catch (exception: unknown) {
-    const code = (
-        exception as { response?: { data?: { code?: string } } }
-    ).response?.data?.code
+    const code = (exception as ApiError).response?.data?.code
 
     if (code === "invalid_otp") {
       verifyError.value = "Неверный код"

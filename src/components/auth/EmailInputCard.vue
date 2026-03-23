@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail } from 'lucide-vue-next'
 
 import BaseInput from '../ui/BaseInput.vue'
 
 import { useAuthStore } from '../../store/authFlowStore'
-import { normalizeEmail, isValidEmail } from '../../utils/email'
 import { sendEmailOtp } from '../../services/authApi'
+import { isValidEmail, normalizeEmail } from '../../utils/email'
+import type { ApiError } from '../../types/api'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -47,8 +48,8 @@ const handleContinue = async () => {
     auth.setEmail(normalized)
 
     const result = await sendEmailOtp(
-      auth.phone,
-      normalized
+        auth.phone,
+        normalized
     )
 
     auth.setOtpChannel("EMAIL")
@@ -61,10 +62,11 @@ const handleContinue = async () => {
       }
     })
 
-  } catch (e: any) {
-    const code = e?.response?.data?.code
+  } catch (exception: unknown) {
+    const response = (exception as ApiError).response
+    const code = response?.data?.code
 
-    if (!e.response) {
+    if (!response) {
       error.value = "Ошибка сети. Проверьте интернет."
     }
 
