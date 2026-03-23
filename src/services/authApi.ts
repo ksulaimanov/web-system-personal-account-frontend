@@ -1,4 +1,4 @@
-import http from "./http"
+import http from "@/services/http"
 
 const authBase = "/auth"
 

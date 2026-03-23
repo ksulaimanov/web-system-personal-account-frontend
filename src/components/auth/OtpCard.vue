@@ -7,6 +7,7 @@ import { useAuthStore } from '../../store/authFlowStore'
 import { useSessionStore } from '../../store/sessionStore'
 import { sendEmailOtp, sendTelegramOtp, verifyOtp } from '../../services/authApi'
 import type { ApiError } from '../../types/api'
+import { ROUTE_NAMES } from '../../app/router/routeNames'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
@@ -24,10 +25,11 @@ let timerInterval: ReturnType<typeof setInterval> | null = null
 
 const startTimer = () => {
   if (timerInterval) clearInterval(timerInterval)
-  if (!auth.resendAvailableAt) return
+  const until = auth.resendAvailableAt
+  if (!until) return
 
   const tick = () => {
-    const diff = Math.ceil((auth.resendAvailableAt! - Date.now()) / 1000)
+    const diff = Math.ceil((until - Date.now()) / 1000)
     secondsLeft.value = diff > 0 ? diff : 0
     if (secondsLeft.value === 0 && timerInterval) {
       clearInterval(timerInterval)
@@ -116,7 +118,7 @@ const handleVerify = async () => {
 
     session.setAuthenticated(true)
     await router.push({
-      name: "profile"
+      name: ROUTE_NAMES.PROFILE
     })
   } catch (exception: unknown) {
     const code = (exception as ApiError).response?.data?.code
@@ -135,7 +137,7 @@ const handleVerify = async () => {
 
 const handleBack = async () => {
   auth.clearResendTimer()
-  await router.push({ name: 'login-method' })
+  await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
 }
 
 const title = computed(() =>
@@ -162,7 +164,7 @@ const description = computed(() =>
     <h1>{{ title }}</h1>
     <p class="subtitle">{{ description }}</p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleVerify">
 
       <label class="input-label">Код подтверждения</label>
 
@@ -191,6 +193,7 @@ const description = computed(() =>
         </span>
         <button
             v-else
+            type="button"
             class="resend-btn"
             :disabled="resendLoading"
             @click="handleResend"
@@ -200,14 +203,14 @@ const description = computed(() =>
       </div>
 
       <button
+          type="submit"
           class="submit-btn"
           :disabled="!isOtpValid || verifyLoading"
-          @click="handleVerify"
         >
           {{ verifyLoading ? "Проверка..." : "Войти" }}
         </button>
 
-    </div>
+    </form>
 
     <button class="back-link" @click="handleBack">Назад</button>
 

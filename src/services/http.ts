@@ -1,7 +1,7 @@
 import axios, { AxiosError, AxiosResponse } from "axios"
-import router from "../app/router"
-import { useAuthStore } from "../store/authFlowStore"
-import { useSessionStore } from "../store/sessionStore"
+import router from "@/app/router"
+import { useAuthStore } from "@/store/authFlowStore"
+import { useSessionStore } from "@/store/sessionStore"
 
 const http = axios.create({
   baseURL: "/api",

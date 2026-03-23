@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { profileClient } from '../services/profileClient'
-import { billingClient } from '../services/billingClient'
-import { supportClient } from '../services/supportClient'
-import type { Profile, Service, Tariff, Transaction, Ticket } from '../types/domain/profile'
+import { profileClient } from '@/services/profileClient'
+import { billingClient } from '@/services/billingClient'
+import { supportClient } from '@/services/supportClient'
+import type { Profile, Service, Tariff, Transaction, Ticket } from '@/types/domain/profile'
 
 export type LoadState = 'idle' | 'loading' | 'success' | 'error'
 

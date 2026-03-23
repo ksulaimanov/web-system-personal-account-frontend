@@ -21,13 +21,14 @@ const error = ref('')
 const showPassword = ref(false)
 
 const inputType = computed(() => showPassword.value ? 'text' : 'password')
+const submitting = ref(false)
 
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value
 }
 
 const validatePassword = (): boolean => {
-  if (!password.value) {
+  if (!password.value.trim()) {
     error.value = 'Введите пароль'
     return false
   }
@@ -43,6 +44,9 @@ const validatePassword = (): boolean => {
 
 const handleSubmit = async () => {
   if (!validatePassword()) return
+
+  submitting.value = true
+  error.value = ''
 
   try {
     const result = await loginPassword(auth.phone, password.value)
@@ -67,7 +71,11 @@ const handleSubmit = async () => {
       return
     }
 
+
+
     error.value = response ? 'Ошибка сервера' : 'Ошибка сети'
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -105,8 +113,12 @@ const goBack = () => {
         </template>
       </BaseInput>
 
-      <button type="submit" class="submit-btn">
-        Войти
+      <button
+          type="submit"
+          class="submit-btn"
+          :disabled="submitting || !password.trim()"
+      >
+        {{ submitting ? 'Вход...' : 'Войти' }}
       </button>
 
       <button type="button" class="back-link" @click="goBack">

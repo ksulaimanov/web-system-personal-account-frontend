@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { Mail } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import {useRouter} from 'vue-router'
+import {Mail} from 'lucide-vue-next'
 
 import BaseInput from '../ui/BaseInput.vue'
 
-import { useAuthStore } from '../../store/authFlowStore'
-import { sendEmailOtp } from '../../services/authApi'
+import {useAuthStore} from '../../store/authFlowStore'
+import {sendEmailOtp } from '../../services/authApi'
 import { isValidEmail, normalizeEmail } from '../../utils/email'
-import type { ApiError } from '../../types/api'
+import axios from "axios"
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -19,6 +19,42 @@ const loading = ref(false)
 
 const normalizedEmail = computed(() => normalizeEmail(email.value))
 const valid = computed(() => isValidEmail(email.value))
+
+type ApiErrorReason =
+    | "EMAIL_ALREADY_USED"
+    | "INVALID_DOMAIN"
+    | "BLOCKED_DOMAIN"
+    | "RATE_LIMIT"
+    | "TEMPORARILY_UNAVAILABLE"
+
+type ApiErrorResponse = {
+  reason?: ApiErrorReason
+}
+
+const ERROR_MAP: Record<ApiErrorReason, string> = {
+  EMAIL_ALREADY_USED: "Этот email уже используется",
+  INVALID_DOMAIN: "Этот домен не поддерживается",
+  BLOCKED_DOMAIN: "Регистрация с этого домена запрещена",
+  RATE_LIMIT: "Слишком много попыток. Попробуйте позже",
+  TEMPORARILY_UNAVAILABLE: "Сервис временно недоступен",
+}
+
+function resolveEmailOtpError(e: unknown): string {
+  if (axios.isAxiosError<ApiErrorResponse>(e)) {
+    if (!e.response) {
+      return "Ошибка сети. Проверьте интернет."
+    }
+
+    const reason = e.response.data?.reason
+    if (!reason) {
+      return "Ошибка сервера. Попробуйте позже"
+    }
+
+    return ERROR_MAP[reason]??  "Ошибка сервера. Попробуйте позже"
+  }
+
+  return "Неизвестная ошибка. Попробуйте позже"
+}
 
 const validate = () => {
   if (!email.value) {
@@ -34,23 +70,23 @@ const validate = () => {
   error.value = ''
 }
 
-const handleContinue = async () => {
+watch(email, () => {
+  error.value = ''
+})
 
+const handleContinue = async () => {
+  validate()
   if (!valid.value || loading.value) return
 
   loading.value = true
   error.value = ""
 
   try {
-
     const normalized = normalizedEmail.value.trim().toLowerCase()
 
-    auth.setEmail(normalized)
 
-    const result = await sendEmailOtp(
-        auth.phone,
-        normalized
-    )
+    const result = await sendEmailOtp(auth.phone, normalized)
+    auth.setEmail(normalized)
 
     auth.setOtpChannel("EMAIL")
     auth.setResendAvailableAt(result?.resendAfter ?? 60)
@@ -61,38 +97,8 @@ const handleContinue = async () => {
         channel: "EMAIL"
       }
     })
-
-  } catch (exception: unknown) {
-    const response = (exception as ApiError).response
-    const code = response?.data?.code
-
-    if (!response) {
-      error.value = "Ошибка сети. Проверьте интернет."
-    }
-
-    else if (code === "email_already_used") {
-      error.value = "Этот email уже используется"
-    }
-
-    else if (code === "invalid_domain") {
-      error.value = "Этот домен не поддерживается"
-    }
-
-    else if (code === "blocked_domain") {
-      error.value = "Регистрация с этого домена запрещена"
-    }
-
-    else if (code === "rate_limit") {
-      error.value = "Слишком много попыток. Попробуйте позже"
-    }
-
-    else if (code === "temporarily_unavailable") {
-      error.value = "Сервис временно недоступен"
-    }
-
-    else {
-      error.value = "Ошибка сервера. Попробуйте позже"
-    }
+  } catch (e: unknown) {
+      error.value = resolveEmailOtpError(e)
   } finally {
     loading.value = false
   }
@@ -113,7 +119,7 @@ const handleContinue = async () => {
       Это ваш первый вход. Пожалуйста, укажите ваш Email для получения кодов подтверждения
     </p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleContinue">
 
       <BaseInput
           label="Email адрес"
@@ -127,19 +133,12 @@ const handleContinue = async () => {
       <button
           class="submit-btn"
           :disabled="!valid || loading"
-          @click="handleContinue"
+          type="submit"
       >
-        <span v-if="loading">
-          Отправка...
-        </span>
-
-        <span v-else>
-          Продолжить
-        </span>
-
+        {{ loading ? 'Отправка...' : 'Продолжить' }}
       </button>
 
-    </div>
+    </form>
 
     <p class="info-text">
       Email будет использоваться для восстановления доступа и получения важных уведомлений
