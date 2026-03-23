@@ -13,43 +13,11 @@ import TransactionsCard from '../../components/card/TransactionsCard.vue'
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'tab', tab: string): void }>()
 
-const showTicketModal = ref(false)
-const ticketTitle = ref('')
-const ticketCategory = ref('Технический вопрос')
-const submittingTicket = ref(false)
-const ticketSubmitError = ref('')
-
 const showTariffModal = ref(false)
 const availableTariffs = ref<TariffPlan[]>([])
 const tariffLoading = ref(false)
 const tariffSubmitId = ref<string | null>(null)
 const tariffError = ref('')
-
-function openTicketModal() {
-  ticketTitle.value = ''
-  ticketCategory.value = 'Технический вопрос'
-  ticketSubmitError.value = ''
-  showTicketModal.value = true
-}
-
-function closeTicketModal() {
-  if (submittingTicket.value) return
-  showTicketModal.value = false
-}
-
-async function submitTicket() {
-  if (!ticketTitle.value.trim() || submittingTicket.value) return
-  submittingTicket.value = true
-  ticketSubmitError.value = ''
-  try {
-    await store.createTicket(ticketTitle.value.trim(), ticketCategory.value)
-    showTicketModal.value = false
-  } catch {
-    ticketSubmitError.value = 'Не удалось создать заявку. Попробуйте ещё раз.'
-  } finally {
-    submittingTicket.value = false
-  }
-}
 
 function formatTariffCost(cost: number): string {
   return Number.isInteger(cost) ? String(cost) : cost.toFixed(2)
@@ -111,60 +79,13 @@ onMounted(() => {
     <ServicesCard @go-to-services="emit('tab', 'services')" />
 
     <SupportCard
-      @create-ticket="openTicketModal"
+      @create-ticket="emit('tab', 'tickets')"
       @go-to-support="emit('tab', 'tickets')"
     />
 
     <TransactionsCard @go-to-details="emit('tab', 'details')" />
 
     <Teleport to="body">
-      <Transition name="modal">
-        <div
-          v-if="showTicketModal"
-          class="overlay"
-          @click.self="closeTicketModal"
-        >
-          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-
-            <div class="modal-head">
-              <h3 id="modal-title" class="modal-title">Новая заявка</h3>
-              <button class="modal-close" type="button" @click="closeTicketModal" aria-label="Закрыть">
-                <X :size="18" />
-              </button>
-            </div>
-
-            <label class="field-label" for="ticket-title">Тема обращения</label>
-            <input
-              id="ticket-title"
-              v-model="ticketTitle"
-              class="field-input"
-              placeholder="Кратко опишите проблему..."
-              maxlength="120"
-            />
-
-            <label class="field-label" for="ticket-category" style="margin-top:14px">Категория</label>
-            <select id="ticket-category" v-model="ticketCategory" class="field-input">
-              <option>Технический вопрос</option>
-              <option>Тарифы и услуги</option>
-              <option>Оплата</option>
-              <option>Другое</option>
-            </select>
-
-            <div v-if="ticketSubmitError" class="error-msg">{{ ticketSubmitError }}</div>
-
-            <button
-              class="btn-submit"
-              type="button"
-              :disabled="!ticketTitle.trim() || submittingTicket"
-              @click="submitTicket"
-            >
-              {{ submittingTicket ? 'Отправляем...' : 'Отправить заявку' }}
-            </button>
-
-          </div>
-        </div>
-      </Transition>
-
       <Transition name="modal">
         <div
           v-if="showTariffModal"
