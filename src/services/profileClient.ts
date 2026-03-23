@@ -1,6 +1,6 @@
-import http from './http'
-import type { ProfileDTO, ServiceDTO } from '../types/api/dto'
-import type { Profile, Service } from '../types/domain/profile'
+import http from '@/services/http'
+import type { ProfileDTO, ServiceDTO } from '@/types/api/dto'
+import type { Profile, Service } from '@/types/domain/profile'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 

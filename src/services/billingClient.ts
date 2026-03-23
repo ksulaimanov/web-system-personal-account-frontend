@@ -1,6 +1,6 @@
-import http from './http'
-import type { TariffDTO, TransactionDTO } from '../types/api/dto'
-import type { Tariff, Transaction } from '../types/domain/profile'
+import http from '@/services/http'
+import type { TariffDTO, TransactionDTO } from '@/types/api/dto'
+import type { Tariff, Transaction } from '@/types/domain/profile'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms))

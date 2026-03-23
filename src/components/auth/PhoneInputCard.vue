@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { Phone, Info } from 'lucide-vue-next'
 import { useAuthStore } from "../../store/authFlowStore"
 import { startAuth, sendTelegramOtp, sendEmailOtp } from "../../services/authApi"
+import { ROUTE_NAMES } from '../../app/router/routeNames'
 
 import BaseInput from '../ui/BaseInput.vue'
 
@@ -80,13 +81,13 @@ const handleContinue = async () => {
     if (result.status === "NEED_EMAIL") {
       auth.setEmailRequired(true)
 
-      router.push({ name: "email-input"})
+      router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
       return
     }
 
-    if (result.status === 'SELECT_METHOD') {
+    if (result.status === "SELECT_METHOD") {
       auth.setLoginMethods({ telegramSubscribed: true, hasPassword: true })
-      router.push({ name: 'login-method' })
+      router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
     }
 
     if (result.status === "OTP_SENT") {
