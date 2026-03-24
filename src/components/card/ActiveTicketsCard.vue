@@ -1,0 +1,134 @@
+<script setup lang="ts">
+import { CircleAlert, WifiOff } from 'lucide-vue-next'
+import { useDashboardStore } from '../../store/dashboardStore'
+import SkeletonBlock from './SkeletonBlock.vue'
+
+const store = useDashboardStore()
+const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
+</script>
+
+<template>
+  <article class="card">
+
+    <template v-if="store.ticketsState === 'loading'">
+      <div class="card-head">
+        <SkeletonBlock width="45px" height="45px" radius="12px" />
+        <SkeletonBlock width="140px" height="16px" />
+      </div>
+      <SkeletonBlock width="60px"  height="44px" radius="8px" style="margin-bottom:8px" />
+      <SkeletonBlock width="120px" height="13px"              style="margin-bottom:24px" />
+      <SkeletonBlock width="100%"  height="48px" radius="12px" />
+    </template>
+
+    <div v-else-if="store.ticketsState === 'error'" class="block-error">
+      <WifiOff :size="22" class="err-icon" />
+      <span>Заявки недоступны</span>
+    </div>
+
+    <template v-else>
+      <div class="card-head">
+        <div class="icon-box icon-box--orange">
+          <CircleAlert :size="20" />
+        </div>
+        <span class="card-label">Активные заявки</span>
+      </div>
+
+      <div class="count" :class="store.activeTicketsCount === 0 ? 'count--zero' : 'count--active'">
+        {{ store.activeTicketsCount }}
+      </div>
+      <div class="card-sub">
+        {{ store.activeTicketsCount === 0 ? 'Нет активных заявок' : 'Требуют внимания' }}
+      </div>
+
+      <button class="action-btn" type="button" @click="emit('go-to-support')">
+        Перейти в поддержку
+      </button>
+    </template>
+
+  </article>
+</template>
+
+<style scoped>
+.card {
+  background: #fff;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
+  box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.icon-box {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon-box--orange { background: #fff3e8; color: #f97316; }
+
+.card-label {
+  font-size: 15px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.count {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+.count--active { color: #f97316; }
+.count--zero   { color: #22c55e; }
+
+.card-sub {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.action-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid #d1d9e6;
+  background: #f6f8fa;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  margin-top: auto;
+}
+.action-btn:hover {
+  background: #edf0f7;
+  border-color: #2563eb;
+}
+
+.block-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 120px;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+.err-icon { color: #f97316; }
+</style>

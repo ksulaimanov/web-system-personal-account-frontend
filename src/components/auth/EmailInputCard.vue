@@ -62,29 +62,29 @@ const handleContinue = async () => {
     })
 
   } catch (e: any) {
-    const reason = e?.response?.data?.reason
+    const code = e?.response?.data?.code
 
     if (!e.response) {
       error.value = "Ошибка сети. Проверьте интернет."
     }
 
-    else if (reason === "EMAIL_ALREADY_USED") {
+    else if (code === "email_already_used") {
       error.value = "Этот email уже используется"
     }
 
-    else if (reason === "INVALID_DOMAIN") {
+    else if (code === "invalid_domain") {
       error.value = "Этот домен не поддерживается"
     }
 
-    else if (reason === "BLOCKED_DOMAIN") {
+    else if (code === "blocked_domain") {
       error.value = "Регистрация с этого домена запрещена"
     }
 
-    else if (reason === "RATE_LIMIT") {
+    else if (code === "rate_limit") {
       error.value = "Слишком много попыток. Попробуйте позже"
     }
 
-    else if (reason === "TEMPORARILY_UNAVAILABLE") {
+    else if (code === "temporarily_unavailable") {
       error.value = "Сервис временно недоступен"
     }
 

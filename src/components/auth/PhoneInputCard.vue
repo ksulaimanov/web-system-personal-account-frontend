@@ -84,12 +84,17 @@ const handleContinue = async () => {
       return
     }
 
-    if (result.status === "SELECT_METHOD") {
-      router.push({ name: "login-method" })
-      return
+    if (result.status === 'SELECT_METHOD') {
+      auth.setLoginMethods({ telegramSubscribed: true, hasPassword: true })
+      router.push({ name: 'login-method' })
     }
 
     if (result.status === "OTP_SENT") {
+
+      if (!result.channel) {
+        error.value = "Ошибка сервера"
+        return
+      }
 
       auth.setOtpChannel(result.channel)
 
@@ -211,10 +216,14 @@ h1 {
 }
 
 .prefix {
-  font-weight: 500;
-  margin-right: 8px;
-  color: #64748b;
+  display: flex;
+  align-items: center;
+  font-weight: 400;
+  line-height: inherit;
+  margin-right: 0;
+  color: #94a3b8;
   white-space: nowrap;
+  font-family: inherit;
   font-size: 16px;
 }
 

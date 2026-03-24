@@ -1,4 +1,4 @@
-import http from "../../services/http"
+import { profileClient } from "../../services/profileClient"
 import { useSessionStore } from "../../store/sessionStore"
 import { createRouter, createWebHistory } from 'vue-router'
 
@@ -40,26 +40,27 @@ const router = createRouter({
     ]
 })
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to) => {
 
   if (!to.meta.requiresAuth) {
-    return next()
+    return true
   }
 
   const session = useSessionStore()
 
   if (session.isAuthenticated) {
-    return next()
+    return true
   }
 
-  try {
-    await http.get("/profile")
+  const accessResult = await profileClient.probeAccess()
+
+  if (accessResult.ok) {
     session.setAuthenticated(true)
-    next()
-  } catch {
-    session.logout()
-    next("/")
+    return true
   }
+
+  session.logout()
+  return "/"
 
 })
 

@@ -64,11 +64,15 @@ const onInput = (event: Event) => {
 .input-container {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 56px;
   padding: 0 16px;
   border: 1px solid #dbe3f0;
   border-radius: 12px;
   background: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -84,16 +88,22 @@ const onInput = (event: Event) => {
 .base-input {
   width: 100%;
   min-width: 0;
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
   border: none;
   outline: none;
   background: transparent;
+  font: inherit;
+  line-height: inherit;
   color: #0f172a;
-  font-size: 16px;
   padding: 0;
 }
 
 .base-input::placeholder {
   color: #94a3b8;
+  opacity: 1;
+  line-height: inherit;
 }
 
 .error-text {

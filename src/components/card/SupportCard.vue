@@ -1,0 +1,167 @@
+<script setup lang="ts">
+import { Plus, WifiOff, TicketCheck } from 'lucide-vue-next'
+import { useDashboardStore } from '../../store/dashboardStore'
+import type { TicketStatus } from '../../types/domain/profile'
+import SkeletonBlock from './SkeletonBlock.vue'
+
+const store = useDashboardStore()
+const emit  = defineEmits<{ (e: 'create-ticket'): void }>()
+
+function badgeText(s: TicketStatus): string {
+  if (s === 'open')        return 'Открыта'
+  if (s === 'in_progress') return 'В обработке'
+  return 'Закрыта'
+}
+
+function badgeClass(s: TicketStatus): string {
+  if (s === 'open')        return 'badge--open'
+  if (s === 'in_progress') return 'badge--progress'
+  return 'badge--closed'
+}
+
+function formatDate(iso: string): string {
+  const parts = iso.split('-')
+  if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`
+  return iso
+}
+</script>
+
+<template>
+  <section class="card">
+
+    <div class="section-head">
+      <h2 class="section-title">Поддержка</h2>
+      <button class="btn-primary" type="button" @click="emit('create-ticket')">
+        <Plus :size="15" />
+        Подать заявку
+      </button>
+    </div>
+
+    <div v-if="store.ticketsState === 'loading'" class="list">
+      <div v-for="n in 3" :key="n" class="ticket-row">
+        <div style="flex:1">
+          <SkeletonBlock width="200px" height="14px" style="margin-bottom:6px" />
+          <SkeletonBlock width="120px" height="12px" />
+        </div>
+        <SkeletonBlock width="80px" height="28px" radius="999px" />
+      </div>
+    </div>
+
+    <div v-else-if="store.ticketsState === 'error'" class="block-msg block-msg--error">
+      <WifiOff :size="22" class="err-icon" />
+      <span>Поддержка временно недоступна</span>
+    </div>
+
+    <div v-else-if="store.tickets.length === 0" class="block-msg">
+      <TicketCheck :size="28" />
+      <span>Активных заявок нет</span>
+    </div>
+
+    <div v-else class="list">
+      <div v-for="ticket in store.tickets" :key="ticket.id" class="ticket-row">
+        <div class="ticket-info">
+          <div class="ticket-title">{{ ticket.title }}</div>
+          <div class="ticket-date">Создана: {{ formatDate(ticket.createdAt) }}</div>
+        </div>
+        <span class="badge" :class="badgeClass(ticket.status)">
+          {{ badgeText(ticket.status) }}
+        </span>
+      </div>
+    </div>
+
+  </section>
+</template>
+
+<style scoped>
+.card {
+  background: #fff;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
+  box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
+  padding: 22px 24px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.btn-primary:hover { background: #1d4ed8; }
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+
+.ticket-row {
+  border: 1px solid #eef2f7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fff;
+}
+
+.ticket-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+.ticket-date {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+.badge--open     { background: #fff7ed; color: #f59e0b; border-color: #fde68a; }
+.badge--progress { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.badge--closed   { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+.block-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 0;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.block-msg--error .err-icon { color: #f97316; }
+</style>
