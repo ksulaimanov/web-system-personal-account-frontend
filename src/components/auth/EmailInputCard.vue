@@ -6,6 +6,7 @@ import axios from 'axios'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import BaseInput from '@/components/ui/BaseInput.vue'
+import type { AuthApiErrorResponse } from '@/services/authApi'
 import { sendEmailOtp } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { isValidEmail, normalizeEmail } from '@/utils/email'
@@ -20,37 +21,33 @@ const loading = ref(false)
 const normalizedEmail = computed(() => normalizeEmail(email.value))
 const valid = computed(() => isValidEmail(email.value))
 
-type ApiErrorReason =
-    | "EMAIL_ALREADY_USED"
-    | "INVALID_DOMAIN"
-    | "BLOCKED_DOMAIN"
-    | "RATE_LIMIT"
-    | "TEMPORARILY_UNAVAILABLE"
+type ApiErrorCode =
+  | 'bad_request'
+  | 'email_already_used'
+  | 'service_unavailable'
+  | 'too_many_attempts'
+  | 'validation_error'
 
-type ApiErrorResponse = {
-  reason?: ApiErrorReason
-}
-
-const ERROR_MAP: Record<ApiErrorReason, string> = {
-  EMAIL_ALREADY_USED: "Этот email уже используется",
-  INVALID_DOMAIN: "Этот домен не поддерживается",
-  BLOCKED_DOMAIN: "Регистрация с этого домена запрещена",
-  RATE_LIMIT: "Слишком много попыток. Попробуйте позже",
-  TEMPORARILY_UNAVAILABLE: "Сервис временно недоступен",
+const ERROR_MAP: Record<ApiErrorCode, string> = {
+  bad_request: 'Введите корректный email',
+  email_already_used: 'Этот email уже используется',
+  service_unavailable: 'Сервис временно недоступен',
+  too_many_attempts: 'Слишком много попыток. Попробуйте позже',
+  validation_error: 'Введите корректный email',
 }
 
 function resolveEmailOtpError(e: unknown): string {
-  if (axios.isAxiosError<ApiErrorResponse>(e)) {
+  if (axios.isAxiosError<AuthApiErrorResponse>(e)) {
     if (!e.response) {
       return "Ошибка сети. Проверьте интернет."
     }
 
-    const reason = e.response.data?.reason
-    if (!reason) {
+    const code = e.response.data?.code as ApiErrorCode | undefined
+    if (!code) {
       return "Ошибка сервера. Попробуйте позже"
     }
 
-    return ERROR_MAP[reason] ?? "Ошибка сервера. Попробуйте позже"
+    return ERROR_MAP[code] ?? "Ошибка сервера. Попробуйте позже"
   }
 
   return "Неизвестная ошибка. Попробуйте позже"
@@ -87,7 +84,7 @@ const handleContinue = async () => {
     auth.setEmail(normalized)
     auth.setOtpChannel("EMAIL")
     auth.setOtpEntryRouteName(ROUTE_NAMES.EMAIL_INPUT)
-    auth.setResendAvailableAt(result.resendAfter)
+    auth.setResendAvailableAt(result.resendAfter ?? 60)
 
     await router.push({
       name: ROUTE_NAMES.OTP,
