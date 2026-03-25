@@ -4,9 +4,9 @@ import { useRouter } from 'vue-router'
 import { Mail, Lock, Send } from 'lucide-vue-next'
 import axios, { type AxiosError } from 'axios'
 
-import { useAuthStore } from '../../store/authFlowStore'
-import { getLoginMethods, sendTelegramOtp, sendEmailOtp } from '../../services/authApi'
-import { ROUTE_NAMES } from '../../app/router/routeNames'
+import { useAuthStore } from '@/store/authFlowStore'
+import { getLoginMethods, sendTelegramOtp, sendEmailOtp } from '@/services/authApi'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 const authStore = useAuthStore()
 const router = useRouter()

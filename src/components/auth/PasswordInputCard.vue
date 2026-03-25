@@ -3,12 +3,12 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 
-import BaseInput from '../ui/BaseInput.vue'
+import BaseInput from '@/components/ui/BaseInput.vue'
 
-import { useAuthStore } from '../../store/authFlowStore'
-import { useSessionStore } from '../../store/sessionStore'
-import { loginPassword } from '../../services/authApi'
-import type { ApiError } from '../../types/api'
+import { useAuthStore } from '@/store/authFlowStore'
+import { useSessionStore } from '@/store/sessionStore'
+import { loginPassword } from '@/services/authApi'
+import type { ApiError } from '@/types/api'
 
 const MIN_PASSWORD_LENGTH = 6
 

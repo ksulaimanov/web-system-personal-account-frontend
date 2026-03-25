@@ -3,11 +3,11 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Send } from 'lucide-vue-next'
 
-import { useAuthStore } from '../../store/authFlowStore'
-import { useSessionStore } from '../../store/sessionStore'
-import { sendEmailOtp, sendTelegramOtp, verifyOtp } from '../../services/authApi'
-import type { ApiError } from '../../types/api'
-import { ROUTE_NAMES } from '../../app/router/routeNames'
+import { useAuthStore } from '@/store/authFlowStore'
+import { useSessionStore } from '@/store/sessionStore'
+import { sendEmailOtp, sendTelegramOtp, verifyOtp } from '@/services/authApi'
+import type { ApiError } from '@/types/api'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'

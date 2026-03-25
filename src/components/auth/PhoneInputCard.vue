@@ -2,10 +2,10 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Info, Phone } from 'lucide-vue-next'
-import { useAuthStore } from "../../store/authFlowStore"
-import { ROUTE_NAMES } from '../../app/router/routeNames'
-import { sendEmailOtp, sendTelegramOtp, startAuth } from '../../services/authApi'
-import { normalizeEmail } from '../../utils/email'
+import { useAuthStore } from "@/store/authFlowStore"
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+import { sendEmailOtp, sendTelegramOtp, startAuth } from '@/services/authApi'
+import { normalizeEmail } from '@/utils/email'
 import BaseInput from '../ui/BaseInput.vue'
 
 import {
@@ -13,7 +13,7 @@ import {
   formatLocalKgPhone,
   isValidKgPhone,
   normalizeKgPhone
-} from '../../utils/phone'
+} from '@/utils/phone'
 
 const router = useRouter()
 const auth = useAuthStore()

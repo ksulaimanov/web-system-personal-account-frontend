@@ -1,5 +1,5 @@
-import { profileClient } from './profileClient'
-import type { Tariff, TariffPlan, Transaction } from '../types/domain/profile'
+import { profileClient } from '@/services/profileClient'
+import type { Tariff, TariffPlan, Transaction } from '@/types/domain/profile'
 
 export const billingClient = {
   async getTariff(): Promise<Tariff | null> {

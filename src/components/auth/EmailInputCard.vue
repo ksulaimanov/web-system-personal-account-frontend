@@ -5,9 +5,9 @@ import {Mail} from 'lucide-vue-next'
 
 import BaseInput from '../ui/BaseInput.vue'
 
-import {useAuthStore} from '../../store/authFlowStore'
-import {sendEmailOtp } from '../../services/authApi'
-import { isValidEmail, normalizeEmail } from '../../utils/email'
+import {useAuthStore} from '@/store/authFlowStore'
+import {sendEmailOtp } from '@/services/authApi'
+import { isValidEmail, normalizeEmail } from '@/utils/email'
 import axios from "axios"
 
 const router = useRouter()

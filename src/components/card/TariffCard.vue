@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Zap, WifiOff } from 'lucide-vue-next'
-import { useDashboardStore } from '../../store/dashboardStore'
+import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from './SkeletonBlock.vue'
 
 const store = useDashboardStore()

@@ -1,8 +1,7 @@
-import { profileClient } from "../../services/profileClient"
-import { useSessionStore } from "../../store/sessionStore"
+import { profileClient } from "@/services/profileClient"
+import { useSessionStore } from "@/store/sessionStore"
 import { createRouter, createWebHistory } from 'vue-router'
 import { ROUTE_NAMES } from "@/app/router/routeNames"
-import { requireAuthGuard } from "@/app/router/guards"
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),

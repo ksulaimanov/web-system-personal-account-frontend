@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Plus, WifiOff, TicketCheck } from 'lucide-vue-next'
-import { useDashboardStore } from '../../store/dashboardStore'
-import type { TicketStatus } from '../../types/domain/profile'
+import { useDashboardStore } from '@/store/dashboardStore'
+import type { TicketStatus } from '@/types/domain/profile'
 import SkeletonBlock from './SkeletonBlock.vue'
 
 const store = useDashboardStore()

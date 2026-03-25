@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LoginMethodCard from '../../components/auth/LoginMethodCard.vue'
+import LoginMethodCard from '@/components/auth/LoginMethodCard.vue'
 </script>
 
 <template>
