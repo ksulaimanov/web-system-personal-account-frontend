@@ -14,15 +14,21 @@ const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
 }>()
 
+const LOCAL_OTP_LOCK_AFTER_ATTEMPTS = 4
+const LOCAL_OTP_LOCK_SECONDS = 60
+
 const router = useRouter()
 const auth = useAuthStore()
 const session = useSessionStore()
 const otp = ref("")
 const verifyLoading = ref(false)
 const verifyError = ref("")
+const invalidOtpAttempts = ref(0)
+const verifyLockSecondsLeft = ref(0)
 
 const secondsLeft = ref(0)
 let timerInterval: ReturnType<typeof setInterval> | null = null
+let verifyLockInterval: ReturnType<typeof setInterval> | null = null
 
 type VerifyOtpErrorResponse = {
   code?: AuthApiErrorResponse['code']
@@ -65,6 +71,12 @@ const backRouteName = computed(() => {
   return ROUTE_NAMES.LOGIN_PHONE
 })
 
+const formatSeconds = (seconds: number): string => {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0')
+  const s = (seconds % 60).toString().padStart(2, '0')
+  return `${m}:${s}`
+}
+
 const startTimer = () => {
   if (timerInterval) clearInterval(timerInterval)
   const until = auth.resendAvailableAt
@@ -90,17 +102,21 @@ onMounted(() => {
 
   startTimer()
 })
-onUnmounted(() => { if (timerInterval) clearInterval(timerInterval) })
-
-const timerDisplay = computed(() => {
-  const m = Math.floor(secondsLeft.value / 60).toString().padStart(2, '0')
-  const s = (secondsLeft.value % 60).toString().padStart(2, '0')
-  return `${m}:${s}`
+onUnmounted(() => {
+  if (timerInterval) clearInterval(timerInterval)
+  if (verifyLockInterval) clearInterval(verifyLockInterval)
 })
+
+const timerDisplay = computed(() => formatSeconds(secondsLeft.value))
 
 const canResend = computed(() => secondsLeft.value === 0)
 const isOtpValid = computed(() => otp.value.length === 6)
-const showPasswordAlternative = computed(() => auth.hasPassword)
+const isVerifyLocked = computed(() => verifyLockSecondsLeft.value > 0)
+const verifyLockDisplay = computed(() => formatSeconds(verifyLockSecondsLeft.value))
+const showPasswordAlternative = computed(() =>
+  props.channel === 'EMAIL' && auth.hasPassword
+)
+const showAlternativeMethodsButton = computed(() => props.channel === 'TELEGRAM')
 
 const resendLoading = ref(false)
 const resendError = ref('')
@@ -134,7 +150,6 @@ const resolveResendErrorMessage = (code?: string): string => {
 }
 
 const handleResend = async () => {
-
   if (!canResend.value || resendLoading.value) return
 
   if (props.channel === 'EMAIL' && !auth.email) {
@@ -157,6 +172,13 @@ const handleResend = async () => {
     }
 
     auth.setResendAvailableAt(result.resendAfter ?? 60)
+    invalidOtpAttempts.value = 0
+    verifyError.value = ''
+    verifyLockSecondsLeft.value = 0
+    if (verifyLockInterval) {
+      clearInterval(verifyLockInterval)
+      verifyLockInterval = null
+    }
     startTimer()
   } catch (exception: unknown) {
     if (!isVerifyOtpError(exception)) {
@@ -175,8 +197,39 @@ const handleResend = async () => {
   }
 }
 
+const startVerifyLock = (seconds = LOCAL_OTP_LOCK_SECONDS) => {
+  if (verifyLockInterval) clearInterval(verifyLockInterval)
+
+  const until = Date.now() + seconds * 1000
+
+  const tick = () => {
+    const diff = Math.ceil((until - Date.now()) / 1000)
+    verifyLockSecondsLeft.value = diff > 0 ? diff : 0
+
+    if (verifyLockSecondsLeft.value === 0 && verifyLockInterval) {
+      clearInterval(verifyLockInterval)
+      verifyLockInterval = null
+    }
+  }
+
+  tick()
+  verifyLockInterval = setInterval(tick, 1000)
+}
+
+const registerInvalidOtpAttempt = () => {
+  invalidOtpAttempts.value += 1
+
+  if (invalidOtpAttempts.value < LOCAL_OTP_LOCK_AFTER_ATTEMPTS) {
+    return
+  }
+
+  invalidOtpAttempts.value = 0
+  verifyError.value = ''
+  startVerifyLock()
+}
+
 const handleVerify = async () => {
-  if (!isOtpValid.value || verifyLoading.value) return
+  if (!isOtpValid.value || verifyLoading.value || isVerifyLocked.value) return
 
   verifyLoading.value = true
   verifyError.value = ""
@@ -210,7 +263,17 @@ const handleVerify = async () => {
       return
     }
 
-    verifyError.value = resolveVerifyErrorMessage(exception.response.data?.code)
+    const code = exception.response.data?.code
+
+    if (code === 'invalid_otp') {
+      registerInvalidOtpAttempt()
+
+      if (isVerifyLocked.value) {
+        return
+      }
+    }
+
+    verifyError.value = resolveVerifyErrorMessage(code)
   } finally {
     verifyLoading.value = false
   }
@@ -227,6 +290,11 @@ const handleBack = async () => {
 
 const handlePasswordLogin = async () => {
   await router.push({ name: ROUTE_NAMES.PASSWORD })
+}
+
+const handleAlternativeMethods = async () => {
+  auth.clearOtpState()
+  await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
 }
 
 const title = computed(() =>
@@ -268,7 +336,11 @@ const description = computed(() =>
         />
       </div>
 
-      <p v-if="verifyError" class="resend-error">
+      <p v-if="isVerifyLocked" class="resend-error">
+        Слишком много неверных попыток. Кнопка будет доступна через {{ verifyLockDisplay }}
+      </p>
+
+      <p v-else-if="verifyError" class="resend-error">
         {{ verifyError }}
       </p>
 
@@ -294,9 +366,15 @@ const description = computed(() =>
       <button
           type="submit"
           class="submit-btn"
-          :disabled="!isOtpValid || verifyLoading"
+          :disabled="!isOtpValid || verifyLoading || isVerifyLocked"
         >
-          {{ verifyLoading ? "Проверка..." : "Войти" }}
+          {{
+            verifyLoading
+              ? "Проверка..."
+              : isVerifyLocked
+                ? `Подождите ${verifyLockDisplay}`
+                : "Войти"
+          }}
         </button>
 
       <button
@@ -307,6 +385,15 @@ const description = computed(() =>
       >
         <Lock :size="18" />
         Войти по паролю
+      </button>
+
+      <button
+          v-if="showAlternativeMethodsButton"
+          type="button"
+          class="password-link"
+          @click="handleAlternativeMethods"
+      >
+        Войти другим способом
       </button>
 
     </form>
