@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import axios from 'axios'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Send } from 'lucide-vue-next'
 
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { sendEmailOtp, sendTelegramOtp, verifyOtp } from '@/services/authApi'
-import type { ApiError } from '@/types/api'
-import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
@@ -22,6 +22,39 @@ const verifyError = ref("")
 
 const secondsLeft = ref(0)
 let timerInterval: ReturnType<typeof setInterval> | null = null
+
+type VerifyOtpErrorResponse = {
+  code?: 'invalid_otp' | 'otp_expired' | string
+}
+
+const isVerifyOtpError = (
+  exception: unknown
+): exception is import('axios').AxiosError<VerifyOtpErrorResponse> =>
+  axios.isAxiosError<VerifyOtpErrorResponse>(exception)
+
+const resolveVerifyErrorMessage = (code?: string): string => {
+  if (code === 'invalid_otp') {
+    return 'Неверный код'
+  }
+
+  if (code === 'otp_expired') {
+    return 'Код истёк'
+  }
+
+  return 'Ошибка проверки'
+}
+
+const backRouteName = computed(() => {
+  if (auth.otpEntryRouteName) {
+    return auth.otpEntryRouteName
+  }
+
+  if (props.channel === 'EMAIL' && !auth.email) {
+    return ROUTE_NAMES.EMAIL_INPUT
+  }
+
+  return ROUTE_NAMES.LOGIN_PHONE
+})
 
 const startTimer = () => {
   if (timerInterval) clearInterval(timerInterval)
@@ -40,7 +73,14 @@ const startTimer = () => {
   timerInterval = setInterval(tick, 1000)
 }
 
-onMounted(() => startTimer())
+onMounted(() => {
+  if (!auth.phone) {
+    void router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+    return
+  }
+
+  startTimer()
+})
 onUnmounted(() => { if (timerInterval) clearInterval(timerInterval) })
 
 const timerDisplay = computed(() => {
@@ -59,11 +99,17 @@ const handleResend = async () => {
 
   if (!canResend.value || resendLoading.value) return
 
+  if (props.channel === 'EMAIL' && !auth.email) {
+    auth.setEmailRequired(true)
+    auth.clearOtpState()
+    await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
+    return
+  }
+
   resendLoading.value = true
   resendError.value = ''
 
   try {
-
     let result
 
     if (props.channel === "EMAIL") {
@@ -74,15 +120,13 @@ const handleResend = async () => {
 
     auth.setResendAvailableAt(result.resendAfter)
     startTimer()
-
-  } catch (_exception: unknown) {
-    resendError.value = "Ошибка отправки"
+  } catch (exception: unknown) {
+    resendError.value = isVerifyOtpError(exception) && !exception.response
+      ? 'Ошибка сети. Проверьте интернет.'
+      : 'Ошибка отправки'
   } finally {
-
     resendLoading.value = false
-
   }
-
 }
 
 const handleVerify = async () => {
@@ -116,28 +160,35 @@ const handleVerify = async () => {
       return
     }
 
+    auth.clearOtpState()
     session.setAuthenticated(true)
     await router.push({
       name: ROUTE_NAMES.PROFILE
     })
   } catch (exception: unknown) {
-    const code = (exception as ApiError).response?.data?.code
-
-    if (code === "invalid_otp") {
-      verifyError.value = "Неверный код"
-    } else if (code === "otp_expired") {
-      verifyError.value = "Код истёк"
-    } else {
-      verifyError.value = "Ошибка проверки"
+    if (!isVerifyOtpError(exception)) {
+      verifyError.value = 'Ошибка проверки'
+      return
     }
+
+    if (!exception.response) {
+      verifyError.value = 'Ошибка сети. Проверьте интернет.'
+      return
+    }
+
+    verifyError.value = resolveVerifyErrorMessage(exception.response.data?.code)
   } finally {
     verifyLoading.value = false
   }
 }
 
 const handleBack = async () => {
-  auth.clearResendTimer()
-  await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
+  if (backRouteName.value === ROUTE_NAMES.EMAIL_INPUT) {
+    auth.setEmailRequired(true)
+  }
+
+  auth.clearOtpState()
+  await router.push({ name: backRouteName.value })
 }
 
 const title = computed(() =>
