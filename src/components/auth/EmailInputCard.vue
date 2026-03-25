@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import {useRouter} from 'vue-router'
-import {Mail} from 'lucide-vue-next'
+import { Mail } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import axios from 'axios'
 
-import BaseInput from '../ui/BaseInput.vue'
-
-import {useAuthStore} from '@/store/authFlowStore'
-import {sendEmailOtp } from '@/services/authApi'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+import BaseInput from '@/components/ui/BaseInput.vue'
+import { sendEmailOtp } from '@/services/authApi'
+import { useAuthStore } from '@/store/authFlowStore'
 import { isValidEmail, normalizeEmail } from '@/utils/email'
-import axios from "axios"
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -50,7 +50,7 @@ function resolveEmailOtpError(e: unknown): string {
       return "Ошибка сервера. Попробуйте позже"
     }
 
-    return ERROR_MAP[reason]??  "Ошибка сервера. Попробуйте позже"
+    return ERROR_MAP[reason] ?? "Ошибка сервера. Попробуйте позже"
   }
 
   return "Неизвестная ошибка. Попробуйте позже"
@@ -82,23 +82,21 @@ const handleContinue = async () => {
   error.value = ""
 
   try {
-    const normalized = normalizedEmail.value.trim().toLowerCase()
-
-
+    const normalized = normalizedEmail.value
     const result = await sendEmailOtp(auth.phone, normalized)
     auth.setEmail(normalized)
-
     auth.setOtpChannel("EMAIL")
-    auth.setResendAvailableAt(result?.resendAfter ?? 60)
+    auth.setOtpEntryRouteName(ROUTE_NAMES.EMAIL_INPUT)
+    auth.setResendAvailableAt(result.resendAfter)
 
     await router.push({
-      name: "otp",
+      name: ROUTE_NAMES.OTP,
       params: {
-        channel: "EMAIL"
-      }
+        channel: "EMAIL",
+      },
     })
   } catch (e: unknown) {
-      error.value = resolveEmailOtpError(e)
+    error.value = resolveEmailOtpError(e)
   } finally {
     loading.value = false
   }
