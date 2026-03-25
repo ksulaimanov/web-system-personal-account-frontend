@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import axios from 'axios'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 
@@ -35,6 +35,12 @@ const isPasswordLoginError = (
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value
 }
+
+onMounted(() => {
+  if (!auth.phone) {
+    void router.replace({ name: ROUTE_NAMES.LOGIN_PHONE })
+  }
+})
 
 const validatePassword = (): boolean => {
   if (!password.value.trim()) {
@@ -83,7 +89,7 @@ const handleSubmit = async () => {
       return
     }
 
-    if (status === 429) {
+    if (code === 'too_many_attempts' || status === 429) {
       error.value = 'Слишком много попыток'
       return
     }
@@ -95,7 +101,17 @@ const handleSubmit = async () => {
 }
 
 const goBack = () => {
-  router.back()
+  if (auth.otpChannel) {
+    void router.push({
+      name: ROUTE_NAMES.OTP,
+      params: { channel: auth.otpChannel }
+    })
+    return
+  }
+
+  void router.push({
+    name: auth.phone ? ROUTE_NAMES.LOGIN_METHOD : ROUTE_NAMES.LOGIN_PHONE
+  })
 }
 </script>
 
