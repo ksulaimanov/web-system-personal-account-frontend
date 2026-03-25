@@ -337,7 +337,7 @@ const description = computed(() =>
       </div>
 
       <p v-if="isVerifyLocked" class="resend-error">
-        Слишком много неверных попыток. Кнопка будет доступна через {{ verifyLockDisplay }}
+        Слишком много неверных попыток. {{ verifyLockDisplay }}
       </p>
 
       <p v-else-if="verifyError" class="resend-error">
