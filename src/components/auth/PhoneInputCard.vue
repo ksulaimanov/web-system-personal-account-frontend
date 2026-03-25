@@ -1,25 +1,25 @@
 <script setup lang="ts">
+import axios from 'axios'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Info, Phone } from 'lucide-vue-next'
-import { useAuthStore } from "@/store/authFlowStore"
+
 import { ROUTE_NAMES } from '@/app/router/routeNames'
-import { sendEmailOtp, sendTelegramOtp, startAuth } from '@/services/authApi'
-import { normalizeEmail } from '@/utils/email'
-import BaseInput from '../ui/BaseInput.vue'
+import BaseInput from '@/components/ui/BaseInput.vue'
+import { startAuth } from '@/services/authApi'
+import { useAuthStore } from '@/store/authFlowStore'
 
 import {
   extractLocalKgPhone,
   formatLocalKgPhone,
   isValidKgPhone,
-  normalizeKgPhone
+  normalizeKgPhone,
 } from '@/utils/phone'
 
 const router = useRouter()
 const auth = useAuthStore()
 
 const phone = ref('')
-const email = ref('')
 const error = ref('')
 const showTestNumbers = ref(false)
 const touched = ref(false)
@@ -41,7 +41,18 @@ const displayPhone = computed({
 const isValid = computed(() => isValidKgPhone(phone.value))
 
 const normalizedPhone = computed(() => normalizeKgPhone(phone.value))
-const normalizedEmail = computed(() => normalizeEmail(email.value))
+
+const resolveStartAuthError = (exception: unknown): string => {
+  if (!axios.isAxiosError(exception)) {
+    return 'Ошибка сервера'
+  }
+
+  if (!exception.response) {
+    return 'Ошибка сети. Проверьте интернет.'
+  }
+
+  return 'Ошибка сервера'
+}
 
 const validatePhone = () => {
 
@@ -72,50 +83,38 @@ const handleContinue = async () => {
   if (!isValid.value) return
 
   try {
-
     const result = await startAuth(normalizedPhone.value)
-
-    auth.setPhone(normalizedPhone.value)
+    auth.startFlow(normalizedPhone.value)
 
     if (result.status === "NEED_EMAIL") {
       auth.setEmailRequired(true)
 
-      router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
+      await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
       return
     }
 
     if (result.status === "SELECT_METHOD") {
-      auth.setLoginMethods({ telegramSubscribed: true, hasPassword: true })
-      router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
+      await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
+      return
     }
 
     if (result.status === "OTP_SENT") {
-
       if (!result.channel) {
         error.value = "Не удалось определить канал отправки"
         return
       }
 
       auth.setOtpChannel(result.channel)
-
-
-      if (result.channel === "TELEGRAM") {
-        await sendTelegramOtp(normalizedPhone.value)
-      }
-
-      if (result.channel === "EMAIL") {
-        await sendEmailOtp(normalizedPhone.value, normalizedEmail.value)
-      }
+      auth.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_PHONE)
+      auth.setResendAvailableAt(result.resendAfter ?? 60)
 
       await router.push({
-        name: "otp",
-        params: { channel: result.channel }
+        name: ROUTE_NAMES.OTP,
+        params: { channel: result.channel },
       })
-
     }
-
-  } catch (_exception: unknown) {
-    error.value = "Ошибка сервера"
+  } catch (exception: unknown) {
+    error.value = resolveStartAuthError(exception)
   }
 }
 </script>
@@ -129,7 +128,7 @@ const handleContinue = async () => {
     <h1>Вход в личный кабинет</h1>
     <p class="subtitle">Введите номер телефона для входа</p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleContinue">
       <BaseInput
           label="Номер телефона"
           v-model="displayPhone"
@@ -147,11 +146,11 @@ const handleContinue = async () => {
       <button
           class="submit-btn"
           :disabled="!isValid"
-          @click="handleContinue"
+          type="submit"
       >
         Продолжить
       </button>
-    </div>
+    </form>
 
     <button
         type="button"
