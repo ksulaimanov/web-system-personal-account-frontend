@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import axios from 'axios'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 import BaseInput from '@/components/ui/BaseInput.vue'
-
+import { loginPassword } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useSessionStore } from '@/store/sessionStore'
-import { loginPassword } from '@/services/authApi'
-import type { ApiError } from '@/types/api'
 
 const MIN_PASSWORD_LENGTH = 6
 
@@ -22,6 +22,15 @@ const showPassword = ref(false)
 
 const inputType = computed(() => showPassword.value ? 'text' : 'password')
 const submitting = ref(false)
+
+type PasswordLoginErrorResponse = {
+  code?: 'invalid_password' | string
+}
+
+const isPasswordLoginError = (
+  exception: unknown
+): exception is import('axios').AxiosError<PasswordLoginErrorResponse> =>
+  axios.isAxiosError<PasswordLoginErrorResponse>(exception)
 
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value
@@ -49,14 +58,22 @@ const handleSubmit = async () => {
   error.value = ''
 
   try {
-    const result = await loginPassword(auth.phone, password.value)
-
-    localStorage.setItem('session', result.accessToken)
+    await loginPassword(auth.phone, password.value)
     session.setAuthenticated(true)
 
-    await router.push({ name: 'profile' })
+    await router.push({ name: ROUTE_NAMES.PROFILE })
   } catch (exception: unknown) {
-    const { response } = exception as ApiError
+    if (!isPasswordLoginError(exception)) {
+      error.value = 'Ошибка сервера'
+      return
+    }
+
+    const { response } = exception
+
+    if (!response) {
+      error.value = 'Ошибка сети'
+      return
+    }
 
     const status = response?.status
     const code = response?.data?.code
@@ -71,9 +88,7 @@ const handleSubmit = async () => {
       return
     }
 
-
-
-    error.value = response ? 'Ошибка сервера' : 'Ошибка сети'
+    error.value = 'Ошибка сервера'
   } finally {
     submitting.value = false
   }
@@ -85,7 +100,7 @@ const goBack = () => {
 </script>
 
 <template>
-  <main class="auth-card">
+  <div class="auth-card">
     <div class="icon-circle">
       <Lock :size="32" />
     </div>
@@ -125,7 +140,7 @@ const goBack = () => {
         Назад
       </button>
     </form>
-  </main>
+  </div>
 </template>
 
 <style scoped>
