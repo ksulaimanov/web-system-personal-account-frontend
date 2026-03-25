@@ -2,9 +2,10 @@
 import axios from 'axios'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Mail, Send } from 'lucide-vue-next'
+import { Lock, Mail, Send } from 'lucide-vue-next'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
+import type { AuthApiErrorResponse } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { sendEmailOtp, sendTelegramOtp, verifyOtp } from '@/services/authApi'
@@ -24,7 +25,7 @@ const secondsLeft = ref(0)
 let timerInterval: ReturnType<typeof setInterval> | null = null
 
 type VerifyOtpErrorResponse = {
-  code?: 'invalid_otp' | 'otp_expired' | string
+  code?: AuthApiErrorResponse['code']
 }
 
 const isVerifyOtpError = (
@@ -39,6 +40,14 @@ const resolveVerifyErrorMessage = (code?: string): string => {
 
   if (code === 'otp_expired') {
     return 'Код истёк'
+  }
+
+  if (code === 'too_many_attempts') {
+    return 'Слишком много попыток. Попробуйте позже.'
+  }
+
+  if (code === 'service_unavailable') {
+    return 'Сервис временно недоступен. Попробуйте позже.'
   }
 
   return 'Ошибка проверки'
@@ -91,9 +100,38 @@ const timerDisplay = computed(() => {
 
 const canResend = computed(() => secondsLeft.value === 0)
 const isOtpValid = computed(() => otp.value.length === 6)
+const showPasswordAlternative = computed(() => auth.hasPassword)
 
 const resendLoading = ref(false)
 const resendError = ref('')
+
+const resolveResendErrorMessage = (code?: string): string => {
+  if (code === 'email_required') {
+    return 'Сначала укажите email'
+  }
+
+  if (code === 'email_already_used') {
+    return 'Этот email уже используется'
+  }
+
+  if (code === 'telegram_not_linked') {
+    return 'Telegram не привязан'
+  }
+
+  if (code === 'too_many_attempts') {
+    return 'Слишком много попыток. Попробуйте позже.'
+  }
+
+  if (code === 'service_unavailable') {
+    return 'Сервис временно недоступен. Попробуйте позже.'
+  }
+
+  if (code === 'validation_error' || code === 'bad_request') {
+    return 'Не удалось отправить код'
+  }
+
+  return 'Ошибка отправки'
+}
 
 const handleResend = async () => {
 
@@ -118,12 +156,20 @@ const handleResend = async () => {
       result = await sendTelegramOtp(auth.phone)
     }
 
-    auth.setResendAvailableAt(result.resendAfter)
+    auth.setResendAvailableAt(result.resendAfter ?? 60)
     startTimer()
   } catch (exception: unknown) {
-    resendError.value = isVerifyOtpError(exception) && !exception.response
-      ? 'Ошибка сети. Проверьте интернет.'
-      : 'Ошибка отправки'
+    if (!isVerifyOtpError(exception)) {
+      resendError.value = 'Ошибка отправки'
+      return
+    }
+
+    if (!exception.response) {
+      resendError.value = 'Ошибка сети. Проверьте интернет.'
+      return
+    }
+
+    resendError.value = resolveResendErrorMessage(exception.response.data?.code)
   } finally {
     resendLoading.value = false
   }
@@ -143,20 +189,8 @@ const handleVerify = async () => {
         auth.email
     )
 
-    const code = result?.code
-
-    if (result.status === "FAILED") {
-      switch (code) {
-        case "invalid_otp":
-          verifyError.value = "Неверный код"
-          break
-        case "otp_expired":
-          verifyError.value = "Код истёк"
-          break
-        default:
-          verifyError.value = "Ошибка проверки"
-      }
-
+    if (result.status !== 'SUCCESS') {
+      verifyError.value = 'Ошибка проверки'
       return
     }
 
@@ -189,6 +223,10 @@ const handleBack = async () => {
 
   auth.clearOtpState()
   await router.push({ name: backRouteName.value })
+}
+
+const handlePasswordLogin = async () => {
+  await router.push({ name: ROUTE_NAMES.PASSWORD })
 }
 
 const title = computed(() =>
@@ -260,6 +298,16 @@ const description = computed(() =>
         >
           {{ verifyLoading ? "Проверка..." : "Войти" }}
         </button>
+
+      <button
+          v-if="showPasswordAlternative"
+          type="button"
+          class="password-link"
+          @click="handlePasswordLogin"
+      >
+        <Lock :size="18" />
+        Войти по паролю
+      </button>
 
     </form>
 
@@ -394,6 +442,29 @@ h1 {
   background: #d9dee7;
   color: #6b7280;
   cursor: not-allowed;
+}
+
+.password-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  color: #1d4ed8;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.password-link:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
 }
 
 .back-link {
