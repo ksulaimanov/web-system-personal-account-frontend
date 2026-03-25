@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { Mail, Lock, Send } from 'lucide-vue-next'
 import axios, { type AxiosError } from 'axios'
+import { computed, onMounted, ref } from 'vue'
+import { Mail, Lock, Send } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
 
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useAuthStore } from '@/store/authFlowStore'
 import { getLoginMethods, sendTelegramOtp, sendEmailOtp } from '@/services/authApi'
-import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -38,12 +38,24 @@ type AuthApiErrorResponse = {
 type AuthApiError = AxiosError<AuthApiErrorResponse>
 
 const isAuthApiError = (error: unknown): error is AuthApiError =>
-    axios.isAxiosError<AuthApiErrorResponse>(error)
+  axios.isAxiosError<AuthApiErrorResponse>(error)
 
 const DEFAULT_SERVER_ERROR = 'Ошибка сервера. Попробуйте позже.'
 const NETWORK_ERROR = 'Ошибка сети. Проверьте интернет и попробуйте снова.'
 
-onMounted(async () => {
+const resolveRequestError = (error: unknown): string => {
+  if (!isAuthApiError(error)) {
+    return DEFAULT_SERVER_ERROR
+  }
+
+  if (!error.response) {
+    return NETWORK_ERROR
+  }
+
+  return DEFAULT_SERVER_ERROR
+}
+
+const loadLoginMethods = async () => {
   const phone = authStore.phone
 
   if (!phone) {
@@ -61,8 +73,18 @@ onMounted(async () => {
       telegramSubscribed: methods.telegramSubscribed,
       hasPassword: methods.hasPassword,
     })
+  } catch (error: unknown) {
+    errorMessage.value = resolveRequestError(error)
+  } finally {
+    loadingMethods.value = false
+  }
+}
 
-async function handleEmailOtp() {
+onMounted(() => {
+  void loadLoginMethods()
+})
+
+const handleEmailOtp = async () => {
   if (loadingOtp.value) return
 
   if (!authStore.email) {
@@ -79,6 +101,7 @@ async function handleEmailOtp() {
     const result = await sendEmailOtp(authStore.phone, authStore.email)
 
     authStore.setOtpChannel('EMAIL')
+    authStore.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_METHOD)
     authStore.setResendAvailableAt(result.resendAfter)
 
     await router.push({
@@ -107,7 +130,6 @@ async function handleEmailOtp() {
     activeMethod.value = null
   }
 }
-
 const handleTelegramOtp = async () => {
   if (loadingOtp.value) return
 
@@ -120,6 +142,7 @@ const handleTelegramOtp = async () => {
     const result = await sendTelegramOtp(authStore.phone)
 
     authStore.setOtpChannel('TELEGRAM')
+    authStore.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_METHOD)
     authStore.setResendAvailableAt(result.resendAfter)
 
     await router.push({
