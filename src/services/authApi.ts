@@ -12,6 +12,7 @@ export type StartAuthStatus =
 export interface StartAuthResponse {
   status: StartAuthStatus
   channel?: OtpChannel
+  resendAfter?: number
 }
 
 export interface LoginPasswordResponse {
