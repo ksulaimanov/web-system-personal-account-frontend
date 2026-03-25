@@ -8,11 +8,11 @@ import { ROUTE_NAMES } from '@/app/router/routeNames'
 const auth = useAuthStore()
 const router = useRouter()
 
-const shouldShowEmail = computed(() => auth.emailRequired)
+const shouldShowEmail = computed(() => auth.emailRequired && Boolean(auth.phone))
 
 onMounted(() => {
   if (!shouldShowEmail.value) {
-    router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+    void router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
   }
 })
 </script>
