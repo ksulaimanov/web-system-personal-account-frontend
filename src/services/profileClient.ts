@@ -1,6 +1,7 @@
 import axios, { type AxiosResponse } from 'axios'
 import http from '@/services/http'
 import type {
+  ApiErrorResponse,
   BalanceDTO,
   OpenTicketDTO,
   PageResponseDTO,
@@ -33,6 +34,7 @@ export interface ProfileClientResult<T> {
   httpStatus: number
   status: ProfileClientStatus
   ok: boolean
+  error: ApiErrorResponse | null
 }
 
 export interface ProfileCrudPayload {
@@ -72,11 +74,11 @@ function mapProfileFromBalance(balance: BalanceDTO | null | undefined): Profile 
 function mapService(dto: ServiceDTO): Service {
   return {
     id: dto.id,
-    title: dto.name,
-    desc: dto.description ?? '',
-    // Endpoint /profile/services возвращает только подключенные услуги.
+    title: dto.title ?? dto.name ?? '',
+    desc: dto.subTitle ?? dto.description ?? '',
+    // Endpoint /services возвращает только подключенные услуги.
     enabled: true,
-    price: dto.price ?? null,
+    price: dto.price ?? dto.cost ?? null,
     currency: dto.currency ?? null,
   }
 }
@@ -141,36 +143,41 @@ function success<T>(data: T, httpStatus: number): ProfileClientResult<T> {
     httpStatus,
     status: 'ok',
     ok: true,
+    error: null,
   }
 }
 
-function failureFromStatus<T>(httpStatus: number, fallback: T): ProfileClientResult<T> {
+function failureFromStatus<T>(
+  httpStatus: number,
+  fallback: T,
+  error: ApiErrorResponse | null = null,
+): ProfileClientResult<T> {
   if (httpStatus === 401) {
-    return { data: fallback, httpStatus, status: 'unauthorized', ok: false }
+    return { data: fallback, httpStatus, status: 'unauthorized', ok: false, error }
   }
 
   if (httpStatus === 404) {
-    return { data: fallback, httpStatus, status: 'not_found', ok: false }
+    return { data: fallback, httpStatus, status: 'not_found', ok: false, error }
   }
 
   if (httpStatus >= 500) {
-    return { data: fallback, httpStatus, status: 'server_error', ok: false }
+    return { data: fallback, httpStatus, status: 'server_error', ok: false, error }
   }
 
   if (httpStatus > 0) {
-    return { data: fallback, httpStatus, status: 'client_error', ok: false }
+    return { data: fallback, httpStatus, status: 'client_error', ok: false, error }
   }
 
-  return { data: fallback, httpStatus: 0, status: 'network_error', ok: false }
+  return { data: fallback, httpStatus: 0, status: 'network_error', ok: false, error }
 }
 
 function failureFromError<T>(error: unknown, fallback: T): ProfileClientResult<T> {
-  if (axios.isAxiosError(error)) {
+  if (axios.isAxiosError<ApiErrorResponse>(error)) {
     const httpStatus = error.response?.status ?? 0
-    return failureFromStatus(httpStatus, fallback)
+    return failureFromStatus(httpStatus, fallback, error.response?.data ?? null)
   }
 
-  return failureFromStatus(0, fallback)
+  return failureFromStatus(0, fallback, null)
 }
 
 async function runRequest<TResponse, TMapped>(
@@ -221,15 +228,17 @@ export const profileClient = {
 
   async getServices(): Promise<ProfileClientResult<Service[]>> {
     return runRequest(
-      () => http.get<ServiceDTO[]>('/profile/services'),
+      () => http.get<ServiceDTO[]>('/services'),
       (response) => response.data.map(mapService),
       [],
     )
   },
 
   async toggleService(id: string, enabled: boolean): Promise<ProfileClientResult<boolean>> {
+    const action = enabled ? 'enable' : 'disable'
+
     return runRequest(
-      () => http.patch(`/profile/services/${id}`, { enabled }),
+      () => http.post(`/subscriptions/services/${id}/${action}`),
       () => true,
       false,
     )

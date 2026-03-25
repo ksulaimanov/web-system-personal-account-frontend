@@ -38,6 +38,7 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
     </div>
 
     <div v-else class="grid">
+      <div v-if="store.serviceToggleError" class="error-banner">{{ store.serviceToggleError }}</div>
       <div v-for="svc in store.services" :key="svc.id" class="service-row">
         <div class="service-text">
           <div class="service-name">{{ svc.title }}</div>
@@ -102,6 +103,15 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+.error-banner {
+  grid-column: 1 / -1;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
 }
 
 .service-row {
