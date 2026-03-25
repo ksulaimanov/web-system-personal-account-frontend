@@ -1,8 +1,8 @@
 import type { NavigationGuardWithThis } from 'vue-router'
 
-import http from '@/services/http'
-import { useSessionStore } from '@/store/sessionStore'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
+import { profileClient } from '@/services/profileClient'
+import { useSessionStore } from '@/store/sessionStore'
 
 export const requireAuthGuard: NavigationGuardWithThis<undefined> = async (to) => {
   if (!to.meta.requiresAuth) {
@@ -15,12 +15,13 @@ export const requireAuthGuard: NavigationGuardWithThis<undefined> = async (to) =
     return true
   }
 
-  try {
-    await http.get('/profile')
+  const accessResult = await profileClient.probeAccess()
+
+  if (accessResult.ok) {
     session.setAuthenticated(true)
     return true
-  } catch {
-    session.logout()
-    return { name: ROUTE_NAMES.LOGIN_PHONE }
   }
+
+  session.logout()
+  return { name: ROUTE_NAMES.LOGIN_PHONE }
 }
