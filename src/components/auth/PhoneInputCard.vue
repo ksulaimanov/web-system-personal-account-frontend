@@ -6,12 +6,18 @@ import { Info, Phone } from 'lucide-vue-next'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import BaseInput from '@/components/ui/BaseInput.vue'
-import { getLoginMethods, startAuth, type GetLoginMethodsResponse } from '@/services/authApi'
+import {
+  getLoginMethods,
+  startAuth,
+  type AuthApiErrorResponse,
+  type GetLoginMethodsResponse
+} from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 
 import {
   extractLocalKgPhone,
   formatLocalKgPhone,
+  getKgPhoneValidationError,
   isValidKgPhone,
   normalizeKgPhone,
 } from '@/utils/phone'
@@ -42,6 +48,15 @@ const isValid = computed(() => isValidKgPhone(phone.value))
 
 const normalizedPhone = computed(() => normalizeKgPhone(phone.value))
 
+type StartAuthErrorCode =
+  | 'bad_request'
+  | 'conflict'
+  | 'internal_error'
+  | 'invalid_phone'
+  | 'not_found'
+  | 'service_unavailable'
+  | 'validation_error'
+
 const resolveLoginMethods = async (
   phoneValue: string,
   channel?: 'EMAIL' | 'TELEGRAM'
@@ -60,25 +75,44 @@ const resolveLoginMethods = async (
 
 const resolveStartAuthError = (exception: unknown): string => {
   if (!axios.isAxiosError(exception)) {
-    return 'Ошибка сервера'
+    return 'Ошибка сервера. Попробуйте позже.'
   }
 
   if (!exception.response) {
     return 'Ошибка сети. Проверьте интернет.'
   }
 
-  return 'Ошибка сервера'
+  const code = exception.response.data?.code as StartAuthErrorCode | undefined
+
+  if (code === 'invalid_phone') {
+    return 'Поддерживаются только номера NurTelecom с кодом 500-509 или 700-709'
+  }
+
+  if (code === 'validation_error' || code === 'bad_request') {
+    return 'Введите номер в формате +996 и проверьте код оператора'
+  }
+
+  if (code === 'not_found') {
+    return 'Номер не найден. Проверьте правильность ввода.'
+  }
+
+  if (code === 'service_unavailable') {
+    return 'Сервис временно недоступен. Попробуйте позже.'
+  }
+
+  const message = (exception.response.data as AuthApiErrorResponse | undefined)?.message?.trim()
+  return message || 'Ошибка сервера. Попробуйте позже.'
 }
 
 const validatePhone = () => {
-
   if (!phone.value) {
     error.value = ''
     return
   }
 
-  if (!isValid.value) {
-    error.value = 'Введите корректный номер телефона'
+  const validationError = getKgPhoneValidationError(phone.value)
+  if (validationError) {
+    error.value = validationError
     return
   }
 
