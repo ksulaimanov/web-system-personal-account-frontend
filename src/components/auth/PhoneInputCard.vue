@@ -6,7 +6,7 @@ import { Info, Phone } from 'lucide-vue-next'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import BaseInput from '@/components/ui/BaseInput.vue'
-import { startAuth } from '@/services/authApi'
+import { getLoginMethods, startAuth, type GetLoginMethodsResponse } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 
 import {
@@ -41,6 +41,22 @@ const displayPhone = computed({
 const isValid = computed(() => isValidKgPhone(phone.value))
 
 const normalizedPhone = computed(() => normalizeKgPhone(phone.value))
+
+const resolveLoginMethods = async (
+  phoneValue: string,
+  channel?: 'EMAIL' | 'TELEGRAM'
+): Promise<GetLoginMethodsResponse> => {
+  try {
+    return await getLoginMethods(phoneValue)
+  } catch {
+    return {
+      telegramSubscribed: channel === 'TELEGRAM',
+      emailOtpAvailable: true,
+      hasPassword: false,
+      requiresEmail: channel !== 'TELEGRAM',
+    }
+  }
+}
 
 const resolveStartAuthError = (exception: unknown): string => {
   if (!axios.isAxiosError(exception)) {
@@ -87,6 +103,10 @@ const handleContinue = async () => {
     auth.startFlow(normalizedPhone.value)
 
     if (result.status === "NEED_EMAIL") {
+      auth.setLoginMethods({
+        telegramSubscribed: false,
+        hasPassword: false,
+      })
       auth.setEmailRequired(true)
 
       await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
@@ -94,6 +114,10 @@ const handleContinue = async () => {
     }
 
     if (result.status === "SELECT_METHOD") {
+      auth.setLoginMethods({
+        telegramSubscribed: false,
+        hasPassword: true,
+      })
       await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
       return
     }
@@ -104,6 +128,11 @@ const handleContinue = async () => {
         return
       }
 
+      const methods = await resolveLoginMethods(normalizedPhone.value, result.channel)
+      auth.setLoginMethods({
+        telegramSubscribed: methods.telegramSubscribed,
+        hasPassword: methods.hasPassword,
+      })
       auth.setOtpChannel(result.channel)
       auth.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_PHONE)
       auth.setResendAvailableAt(result.resendAfter ?? 60)
