@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CircleAlert, WifiOff } from 'lucide-vue-next'
 import { useDashboardStore } from '@/store/dashboardStore'
-import SkeletonBlock from './SkeletonBlock.vue'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
