@@ -2,6 +2,10 @@ export const cleanPhone = (phone: string): string => {
     return phone.replace(/\D/g, '');
 };
 
+const isNurTelecomCode = (code: number): boolean => {
+    return (code >= 500 && code <= 509) || (code >= 700 && code <= 709);
+};
+
 export const extractLocalKgPhone = (phone: string): string => {
     const cleaned = cleanPhone(phone);
 
@@ -34,7 +38,36 @@ export const formatFullKgPhone = (digits: string): string => {
     return formattedLocal ? `+996 ${formattedLocal}` : '+996';
 };
 
+export const hasSupportedKgOperatorCode = (digits: string): boolean => {
+    const local = extractLocalKgPhone(digits);
+
+    if (local.length < 3) {
+        return false;
+    }
+
+    const operatorCode = Number(local.slice(0, 3));
+    return Number.isInteger(operatorCode) && isNurTelecomCode(operatorCode);
+};
+
+export const getKgPhoneValidationError = (digits: string): string => {
+    const local = extractLocalKgPhone(digits);
+
+    if (!local) {
+        return '';
+    }
+
+    if (local.length < 9) {
+        return 'Введите корректный номер телефона';
+    }
+
+    if (!hasSupportedKgOperatorCode(local)) {
+        return 'Поддерживаются только номера NurTelecom с кодом 500-509 или 700-709';
+    }
+
+    return '';
+};
+
 export const isValidKgPhone = (digits: string): boolean => {
     const local = extractLocalKgPhone(digits);
-    return local.length === 9;
+    return local.length === 9 && hasSupportedKgOperatorCode(local);
 };
