@@ -5,8 +5,9 @@ import { Mail, Lock, Send } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
+import type { AuthApiErrorResponse } from '@/services/authApi'
+import { getLoginMethods, sendEmailOtp, sendTelegramOtp } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
-import { getLoginMethods, sendTelegramOtp, sendEmailOtp } from '@/services/authApi'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -20,20 +21,14 @@ const showTelegramLink = ref(false)
 const showTelegram = computed(() => authStore.telegramSubscribed)
 const showPassword = computed(() => authStore.hasPassword)
 
-type AuthApiErrorReason =
-    | 'EMAIL_ALREADY_USED'
-    | 'EMAIL_REQUIRED'
-    | 'TELEGRAM_IS_NOT_LINKED'
-
 type AuthApiErrorCode =
-    | 'delivery_failed'
-    | 'temporarily_unavailable'
-    | 'rate_limited'
-
-type AuthApiErrorResponse = {
-  reason?: AuthApiErrorReason
-  code?: AuthApiErrorCode
-}
+  | 'bad_request'
+  | 'email_already_used'
+  | 'email_required'
+  | 'service_unavailable'
+  | 'telegram_not_linked'
+  | 'too_many_attempts'
+  | 'validation_error'
 
 type AuthApiError = AxiosError<AuthApiErrorResponse>
 
@@ -63,6 +58,10 @@ const loadLoginMethods = async () => {
     return
   }
 
+  if (authStore.telegramSubscribed || authStore.hasPassword) {
+    return
+  }
+
   loadingMethods.value = true
   errorMessage.value = ''
 
@@ -73,6 +72,11 @@ const loadLoginMethods = async () => {
       telegramSubscribed: methods.telegramSubscribed,
       hasPassword: methods.hasPassword,
     })
+
+    if (methods.requiresEmail || (!methods.telegramSubscribed && !methods.hasPassword)) {
+      authStore.setEmailRequired(true)
+      await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
+    }
   } catch (error: unknown) {
     errorMessage.value = resolveRequestError(error)
   } finally {
@@ -102,7 +106,7 @@ const handleEmailOtp = async () => {
 
     authStore.setOtpChannel('EMAIL')
     authStore.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_METHOD)
-    authStore.setResendAvailableAt(result.resendAfter)
+    authStore.setResendAvailableAt(result.resendAfter ?? 60)
 
     await router.push({
       name: ROUTE_NAMES.OTP,
@@ -110,14 +114,14 @@ const handleEmailOtp = async () => {
     })
   } catch (error: unknown) {
     if (isAuthApiError(error)) {
-      const reason = error.response?.data?.reason
+      const code = error.response?.data?.code as AuthApiErrorCode | undefined
 
-      if (reason === 'EMAIL_ALREADY_USED') {
+      if (code === 'email_already_used') {
         errorMessage.value = 'Этот email уже используется'
         return
       }
 
-      if (reason === 'EMAIL_REQUIRED') {
+      if (code === 'email_required') {
         authStore.setEmailRequired(true)
         await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
         return
@@ -143,7 +147,7 @@ const handleTelegramOtp = async () => {
 
     authStore.setOtpChannel('TELEGRAM')
     authStore.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_METHOD)
-    authStore.setResendAvailableAt(result.resendAfter)
+    authStore.setResendAvailableAt(result.resendAfter ?? 60)
 
     await router.push({
       name: ROUTE_NAMES.OTP,
@@ -151,9 +155,9 @@ const handleTelegramOtp = async () => {
     })
   } catch (error: unknown) {
     if (isAuthApiError(error)) {
-      const reason = error.response?.data?.reason
+      const code = error.response?.data?.code as AuthApiErrorCode | undefined
 
-      if (reason === 'TELEGRAM_IS_NOT_LINKED') {
+      if (code === 'telegram_not_linked') {
         showTelegramLink.value = true
         return
       }
@@ -185,20 +189,20 @@ const handleOtpError = (error: unknown) => {
     return
   }
 
-  const code = error.response.data?.code
+  const code = error.response.data?.code as AuthApiErrorCode | undefined
 
-  if (code === 'delivery_failed') {
-    errorMessage.value = 'Не удалось доставить код. Проверьте канал или попробуйте позже.'
-    return
-  }
-
-  if (code === 'temporarily_unavailable') {
+  if (code === 'service_unavailable') {
     errorMessage.value = 'Сервис временно недоступен. Попробуйте позже.'
     return
   }
 
-  if (code === 'rate_limited') {
+  if (code === 'too_many_attempts') {
     errorMessage.value = 'Слишком много попыток. Подождите и попробуйте снова.'
+    return
+  }
+
+  if (code === 'validation_error' || code === 'bad_request') {
+    errorMessage.value = 'Не удалось отправить код. Проверьте данные и попробуйте снова.'
     return
   }
 
