@@ -2,7 +2,7 @@
 import { Plus, WifiOff, TicketCheck } from 'lucide-vue-next'
 import { useDashboardStore } from '@/store/dashboardStore'
 import type { TicketStatus } from '@/types/domain/profile'
-import SkeletonBlock from './SkeletonBlock.vue'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'create-ticket'): void }>()
