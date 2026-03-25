@@ -62,47 +62,7 @@ onMounted(async () => {
       hasPassword: methods.hasPassword,
     })
 
-    const onlyEmail = !methods.telegramSubscribed && !methods.hasPassword
-
-    if (onlyEmail) {
-      if (!authStore.email) {
-        authStore.setEmailRequired(true)
-        await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
-        return
-      }
-
-      await sendEmailOtpAndNavigate()
-    }
-  } catch {
-    errorMessage.value = 'Не удалось загрузить способы входа. Попробуйте снова.'
-  } finally {
-    loadingMethods.value = false
-  }
-})
-
-const sendEmailOtpAndNavigate = async () => {
-  if (!authStore.email) {
-    authStore.setEmailRequired(true)
-    await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
-    return
-  }
-
-  try {
-    const result = await sendEmailOtp(authStore.phone, authStore.email)
-
-    authStore.setOtpChannel('EMAIL')
-    authStore.setResendAvailableAt(result.resendAfter)
-
-    await router.push({
-      name: ROUTE_NAMES.OTP,
-      params: { channel: 'EMAIL' },
-    })
-  } catch (error: unknown) {
-    handleOtpError(error)
-  }
-}
-
-const handleEmailOtp = async () => {
+async function handleEmailOtp() {
   if (loadingOtp.value) return
 
   if (!authStore.email) {

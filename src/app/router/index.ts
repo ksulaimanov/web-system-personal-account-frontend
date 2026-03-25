@@ -1,3 +1,5 @@
+import { profileClient } from "../../services/profileClient"
+import { useSessionStore } from "../../store/sessionStore"
 import { createRouter, createWebHistory } from 'vue-router'
 import { ROUTE_NAMES } from "@/app/router/routeNames"
 import { requireAuthGuard } from "@/app/router/guards"
@@ -40,6 +42,28 @@ const router = createRouter({
     ]
 })
 
-router.beforeEach(requireAuthGuard)
+router.beforeEach(async (to) => {
+
+  if (!to.meta.requiresAuth) {
+    return true
+  }
+
+  const session = useSessionStore()
+
+  if (session.isAuthenticated) {
+    return true
+  }
+
+  const accessResult = await profileClient.probeAccess()
+
+  if (accessResult.ok) {
+    session.setAuthenticated(true)
+    return true
+  }
+
+  session.logout()
+  return "/"
+
+})
 
 export default router

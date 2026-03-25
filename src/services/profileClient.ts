@@ -1,56 +1,301 @@
+import axios, { type AxiosResponse } from 'axios'
 import http from '@/services/http'
-import type { ProfileDTO, ServiceDTO } from '@/types/api/dto'
-import type { Profile, Service } from '@/types/domain/profile'
+import type {
+  BalanceDTO,
+  OpenTicketDTO,
+  PageResponseDTO,
+  ProfileResponseDTO,
+  ServiceDTO,
+  TariffDTO,
+  TariffPlanDTO,
+  TransactionDTO,
+} from '@/types/api/dto'
+import type {
+  Profile,
+  Service,
+  Tariff,
+  TariffPlan,
+  Ticket,
+  TicketStatus,
+  Transaction,
+} from '@/types/domain/profile'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+export type ProfileClientStatus =
+  | 'ok'
+  | 'unauthorized'
+  | 'not_found'
+  | 'client_error'
+  | 'server_error'
+  | 'network_error'
 
-const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
-
-const MOCK_PROFILE: Profile = {
-  contractNumber: '+996 700 100 200',
-  balance: 451,
-  fullName: 'Иванов Иван Иванович',
+export interface ProfileClientResult<T> {
+  data: T
+  httpStatus: number
+  status: ProfileClientStatus
+  ok: boolean
 }
 
-const MOCK_SERVICES: Service[] = [
-  { id: 1, title: 'Интернет 100 Мбит',  desc: 'Базовый доступ',    enabled: true  },
-  { id: 2, title: 'Мобильный интернет', desc: '20 ГБ в месяц',     enabled: false  },
-]
+export interface ProfileCrudPayload {
+  contractNumber?: string
+  fullName?: string
+}
 
-function mapProfile(dto: ProfileDTO): Profile {
+export interface TransactionQueryParams {
+  page?: number
+  size?: number
+  from?: string
+  to?: string
+}
+
+const dateFormatter = new Intl.DateTimeFormat('ru-RU')
+
+function formatDate(value: string): string {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) {
+    return value
+  }
+  return dateFormatter.format(parsed)
+}
+
+function mapProfileFromBalance(balance: BalanceDTO | null | undefined): Profile | null {
+  if (!balance) {
+    return null
+  }
+
   return {
-    contractNumber: dto.contract_number,
-    balance:        dto.balance_amount ?? 0,
-    fullName:       dto.full_name ?? '',
+    contractNumber: '—',
+    balance: balance.amount ?? 0,
+    fullName: '',
   }
 }
 
 function mapService(dto: ServiceDTO): Service {
   return {
-    id:      dto.id,
-    title:   dto.title,
-    desc:    dto.description ?? '',
-    enabled: dto.enabled,
+    id: dto.id,
+    title: dto.name,
+    desc: dto.description ?? '',
+    // Endpoint /profile/services возвращает только подключенные услуги.
+    enabled: true,
+    price: dto.price ?? null,
+    currency: dto.currency ?? null,
+  }
+}
+
+function mapTariff(dto: TariffDTO): Tariff {
+  return {
+    name: dto.name,
+    until: dto.nextChargeDate ? formatDate(dto.nextChargeDate) : '—',
+    price: dto.cost,
+  }
+}
+
+function mapTariffPlan(dto: TariffPlanDTO): TariffPlan {
+  return {
+    id: String(dto.id),
+    name: dto.name,
+    description: dto.description ?? '',
+    cost: dto.cost,
+  }
+}
+
+function mapTransaction(dto: TransactionDTO): Transaction {
+  return {
+    id: dto.id,
+    date: formatDate(dto.date),
+    desc: dto.description,
+    amount: dto.amount,
+    currency: dto.currency,
+  }
+}
+
+function mapTicketStatus(status: string): TicketStatus {
+  const normalized = status.toLowerCase()
+
+  if (normalized.includes('close') || normalized.includes('done') || normalized.includes('resolved')) {
+    return 'closed'
+  }
+
+  if (normalized.includes('progress') || normalized.includes('process') || normalized.includes('work')) {
+    return 'in_progress'
+  }
+
+  return 'open'
+}
+
+function mapTicket(dto: OpenTicketDTO): Ticket {
+  const rawDate = dto.createdAt ?? ''
+  const createdAt = rawDate.includes('T') ? rawDate.split('T')[0] : rawDate
+
+  return {
+    id: String(dto.id),
+    title: dto.subject ?? 'Без темы',
+    createdAt,
+    status: mapTicketStatus(dto.status ?? 'open'),
+    category: 'Поддержка',
+  }
+}
+
+function success<T>(data: T, httpStatus: number): ProfileClientResult<T> {
+  return {
+    data,
+    httpStatus,
+    status: 'ok',
+    ok: true,
+  }
+}
+
+function failureFromStatus<T>(httpStatus: number, fallback: T): ProfileClientResult<T> {
+  if (httpStatus === 401) {
+    return { data: fallback, httpStatus, status: 'unauthorized', ok: false }
+  }
+
+  if (httpStatus === 404) {
+    return { data: fallback, httpStatus, status: 'not_found', ok: false }
+  }
+
+  if (httpStatus >= 500) {
+    return { data: fallback, httpStatus, status: 'server_error', ok: false }
+  }
+
+  if (httpStatus > 0) {
+    return { data: fallback, httpStatus, status: 'client_error', ok: false }
+  }
+
+  return { data: fallback, httpStatus: 0, status: 'network_error', ok: false }
+}
+
+function failureFromError<T>(error: unknown, fallback: T): ProfileClientResult<T> {
+  if (axios.isAxiosError(error)) {
+    const httpStatus = error.response?.status ?? 0
+    return failureFromStatus(httpStatus, fallback)
+  }
+
+  return failureFromStatus(0, fallback)
+}
+
+async function runRequest<TResponse, TMapped>(
+  request: () => Promise<AxiosResponse<TResponse>>,
+  map: (response: AxiosResponse<TResponse>) => TMapped,
+  fallback: TMapped,
+): Promise<ProfileClientResult<TMapped>> {
+  try {
+    const response = await request()
+    return success(map(response), response.status)
+  } catch (error) {
+    return failureFromError(error, fallback)
   }
 }
 
 export const profileClient = {
-  async getProfile(): Promise<Profile> {
-    if (USE_MOCK) { await delay(600); return MOCK_PROFILE }
-    const res = await http.get<ProfileDTO>('/profile')
-    return mapProfile(res.data)
+  async getProfile(_userId?: string): Promise<ProfileClientResult<Profile | null>> {
+    return runRequest(
+      () => http.get<ProfileResponseDTO>('/profile'),
+      (response) => mapProfileFromBalance(response.data.balance),
+      null,
+    )
   },
 
-  async getServices(): Promise<Service[]> {
-    if (USE_MOCK) { await delay(500); return MOCK_SERVICES }
-    const res = await http.get<ServiceDTO[]>('/profile/services')
-    return res.data.map(mapService)
+  async createProfile(payload: ProfileCrudPayload): Promise<ProfileClientResult<Profile | null>> {
+    return runRequest(
+      () => http.post<ProfileResponseDTO>('/profile', payload),
+      (response) => mapProfileFromBalance(response.data.balance),
+      null,
+    )
   },
 
-  async toggleService(id: number, enabled: boolean): Promise<void> {
-    if (USE_MOCK) { await delay(200); return }
-    await http.patch(`/profile/services/${id}`, { enabled })
+  async updateProfile(payload: ProfileCrudPayload): Promise<ProfileClientResult<Profile | null>> {
+    return runRequest(
+      () => http.patch<ProfileResponseDTO>('/profile', payload),
+      (response) => mapProfileFromBalance(response.data.balance),
+      null,
+    )
+  },
+
+  async deleteProfile(): Promise<ProfileClientResult<boolean>> {
+    return runRequest(
+      () => http.delete('/profile'),
+      () => true,
+      false,
+    )
+  },
+
+  async getServices(): Promise<ProfileClientResult<Service[]>> {
+    return runRequest(
+      () => http.get<ServiceDTO[]>('/profile/services'),
+      (response) => response.data.map(mapService),
+      [],
+    )
+  },
+
+  async toggleService(id: string, enabled: boolean): Promise<ProfileClientResult<boolean>> {
+    return runRequest(
+      () => http.patch(`/profile/services/${id}`, { enabled }),
+      () => true,
+      false,
+    )
+  },
+
+  async getTariff(): Promise<ProfileClientResult<Tariff | null>> {
+    return runRequest(
+      () => http.get<TariffDTO | null>('/profile/tariff', {
+        validateStatus: (status) => status === 200 || status === 204,
+      }),
+      (response) => {
+        if (response.status === 204 || !response.data) {
+          return null
+        }
+        return mapTariff(response.data)
+      },
+      null,
+    )
+  },
+
+  async getAvailableTariffs(): Promise<ProfileClientResult<TariffPlan[]>> {
+    return runRequest(
+      () => http.get<TariffPlanDTO[]>('/profile/tariff/available'),
+      (response) => response.data.map(mapTariffPlan),
+      [],
+    )
+  },
+
+  async changeTariff(tariffId: string): Promise<ProfileClientResult<boolean>> {
+    return runRequest(
+      () => http.post('/profile/tariff-change-requests', { tariffId }),
+      () => true,
+      false,
+    )
+  },
+
+  async getTransactions(params: TransactionQueryParams = {}): Promise<ProfileClientResult<Transaction[]>> {
+    const query = {
+      page: params.page ?? 0,
+      size: params.size ?? 5,
+      ...(params.from ? { from: params.from } : {}),
+      ...(params.to ? { to: params.to } : {}),
+    }
+
+    return runRequest(
+      () => http.get<PageResponseDTO<TransactionDTO>>('/profile/transactions', { params: query }),
+      (response) => response.data.items.map(mapTransaction),
+      [],
+    )
+  },
+
+  async getTickets(): Promise<ProfileClientResult<Ticket[]>> {
+    return runRequest(
+      () => http.get<ProfileResponseDTO>('/profile'),
+      (response) => (response.data.openTickets ?? []).map(mapTicket),
+      [],
+    )
+  },
+
+  async probeAccess(): Promise<ProfileClientResult<boolean>> {
+    return runRequest(
+      () => http.get('/profile'),
+      () => true,
+      false,
+    )
   },
 }
 
-export type { Profile, Service }
+export type { Profile, Service, Tariff, TariffPlan, Ticket, TicketStatus, Transaction }

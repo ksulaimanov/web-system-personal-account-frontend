@@ -1,53 +1,40 @@
-import http from '@/services/http'
-import type { TariffDTO, TransactionDTO } from '@/types/api/dto'
-import type { Tariff, Transaction } from '@/types/domain/profile'
-
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
-const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
-
-const MOCK_TARIFF: Tariff = {
-  name:  'Безлимит PRO',
-  until: '15.12.2026',
-  price: 500,
-}
-
-const MOCK_TRANSACTIONS: Transaction[] = [
-  { id: 1, date: '15.01.2026', desc: 'Пополнение баланса',                   amount:  500 },
-  { id: 2, date: '13.01.2026', desc: 'Списание за тариф «Безлимит PRO»',    amount: -500 },
-  { id: 3, date: '13.01.2026', desc: 'Облачное хранилище',                   amount: -100 },
-  { id: 4, date: '10.01.2026', desc: 'Доп. пакет интернета',                 amount: -150 },
-  { id: 5, date: '05.01.2026', desc: 'Пополнение баланса',                   amount: 1000 },
-]
-
-function mapTariff(dto: TariffDTO): Tariff {
-  return {
-    name:  dto.name,
-    until: dto.valid_until,
-    price: dto.price,
-  }
-}
-
-function mapTransaction(dto: TransactionDTO): Transaction {
-  return {
-    id:     dto.id,
-    date:   dto.date,
-    desc:   dto.description,
-    amount: dto.amount,
-  }
-}
+import { profileClient } from './profileClient'
+import type { Tariff, TariffPlan, Transaction } from '../types/domain/profile'
 
 export const billingClient = {
-  async getTariff(): Promise<Tariff> {
-    if (USE_MOCK) { await delay(700); return MOCK_TARIFF }
-    const res = await http.get<TariffDTO>('/billing/tariff')
-    return mapTariff(res.data)
+  async getTariff(): Promise<Tariff | null> {
+    const result = await profileClient.getTariff()
+    if (result.ok || result.status === 'not_found') {
+      return result.data
+    }
+
+    throw new Error('tariff_unavailable')
   },
 
   async getTransactions(): Promise<Transaction[]> {
-    if (USE_MOCK) { await delay(650); return MOCK_TRANSACTIONS }
-    const res = await http.get<TransactionDTO[]>('/billing/transactions')
-    return res.data.map(mapTransaction)
+    const result = await profileClient.getTransactions({ page: 0, size: 5 })
+    if (result.ok || result.status === 'not_found') {
+      return result.data
+    }
+
+    throw new Error('transactions_unavailable')
+  },
+
+  async getAvailableTariffs(): Promise<TariffPlan[]> {
+    const result = await profileClient.getAvailableTariffs()
+    if (result.ok || result.status === 'not_found') {
+      return result.data
+    }
+
+    throw new Error('available_tariffs_unavailable')
+  },
+
+  async changeTariff(tariffId: string): Promise<void> {
+    const result = await profileClient.changeTariff(tariffId)
+    if (!result.ok) {
+      throw new Error('tariff_change_failed')
+    }
   },
 }
 
-export type { Tariff, Transaction }
+export type { Tariff, TariffPlan, Transaction }

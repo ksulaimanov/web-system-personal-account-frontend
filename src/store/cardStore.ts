@@ -3,6 +3,10 @@ import { ref, computed } from "vue"
 import { profileClient, type Profile, type Service } from "@/services/profileClient"
 import { billingClient, type Tariff, type Transaction } from "@/services/billingClient"
 import { supportClient, type Ticket } from "@/services/supportClient"
+import { profileClient } from "../services/profileClient"
+import { billingClient } from "../services/billingClient"
+import { supportClient, type Ticket } from "../services/supportClient"
+import type { Profile, Service, Tariff, Transaction } from "../types/domain/profile"
 
 type LoadState = "idle" | "loading" | "success" | "error"
 
@@ -27,29 +31,28 @@ export const useCardStore = defineStore("card", () => {
 
   async function loadProfile() {
     profileState.value = "loading"
-    try {
-      profile.value = await profileClient.getProfile()
+    const result = await profileClient.getProfile()
+    profile.value = result.data
+
+    if (result.ok || result.status === "not_found") {
       profileState.value = "success"
-    } catch {
-      profileState.value = "error"
+      return
     }
+
+    profileState.value = "error"
   }
 
   async function loadServices() {
     servicesState.value = "loading"
-    try {
-      services.value = await profileClient.getServices()
-      servicesState.value = "success"
-    } catch {
-      servicesState.value = "error"
-    }
-  }
+    const result = await profileClient.getServices()
+    services.value = result.data
 
-  async function toggleService(id: number) {
-    const svc = services.value.find((s) => s.id === id)
-    if (!svc) return
-    svc.enabled = !svc.enabled
-    await profileClient.toggleService(id, svc.enabled)
+    if (result.ok || result.status === "not_found") {
+      servicesState.value = "success"
+      return
+    }
+
+    servicesState.value = "error"
   }
 
   async function loadTariff() {
@@ -108,7 +111,6 @@ export const useCardStore = defineStore("card", () => {
     tickets,
     activeTicketsCount,
     initCard,
-    toggleService,
     createTicket,
     loadTickets,
   }

@@ -37,7 +37,8 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
         <span class="card-label">Тарифный план</span>
       </div>
       <div class="tariff-name">{{ store.tariff.name }}</div>
-      <div class="card-sub">Действует до {{ store.tariff.until }}</div>
+      <div class="card-price">Стоимость: {{ store.tariff.price }} сом/мес</div>
+      <div class="card-sub">Следующее списание: {{ store.tariff.until }}</div>
       <button class="action-btn" type="button" @click="emit('change-tariff')">
         Изменить тариф
       </button>
@@ -87,6 +88,11 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
   color: #0f172a;
   margin-bottom: 6px;
   line-height: 1.2;
+}
+.card-price {
+  font-size: 14px;
+  color: #0f172a;
+  margin-bottom: 6px;
 }
 
 .card-sub {

@@ -14,7 +14,7 @@
             <div class="contract">
               <span v-if="store.profileState === 'loading'" class="contract-skeleton" />
               <template v-else>
-                {{ store.profile?.contractNumber ?? '—' }}
+                {{ contractNumber }}
               </template>
             </div>
 
@@ -74,12 +74,14 @@ import {
 import type { Component } from 'vue'
 import { useDashboardStore } from '../../store/dashboardStore'
 import { useSessionStore }   from '../../store/sessionStore'
+import { useAuthStore } from '../../store/authFlowStore'
 import { logout as apiLogout } from '../../services/authApi'
 import DashboardPage from './DashboardPage.vue'
 
 const router  = useRouter()
 const store   = useDashboardStore()
 const session = useSessionStore()
+const auth    = useAuthStore()
 
 interface Tab { key: string; label: string; icon: Component }
 
@@ -93,6 +95,15 @@ const TABS: Tab[] = [
 
 const activeTab  = ref<string>('home')
 const currentTab = computed(() => TABS.find(t => t.key === activeTab.value) ?? TABS[0])
+const contractNumber = computed(() => {
+  const fromProfile = store.profile?.contractNumber?.trim()
+
+  if (fromProfile && fromProfile !== '—') {
+    return fromProfile
+  }
+
+  return auth.phone || '—'
+})
 
 const logoutPending = ref(false)
 
@@ -104,6 +115,7 @@ async function onLogout() {
   } catch {
     //редиректим
   }
+  auth.resetSession()
   session.logout()
   router.push('/')
 }

@@ -5,6 +5,14 @@ import SkeletonBlock from './SkeletonBlock.vue'
 
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'go-to-details'): void }>()
+
+function formatAmount(amount: number): string {
+  return Number.isInteger(amount) ? String(amount) : amount.toFixed(2)
+}
+
+function formatCurrency(currency: string): string {
+  return currency === 'KGS' ? 'сом' : currency
+}
 </script>
 
 <template>
@@ -47,7 +55,7 @@ const emit  = defineEmits<{ (e: 'go-to-details'): void }>()
         <div class="cell date-cell">{{ tr.date }}</div>
         <div class="cell desc-cell">{{ tr.desc }}</div>
         <div class="cell amount-cell right" :class="tr.amount > 0 ? 'pos' : 'neg'">
-          {{ tr.amount > 0 ? `+${tr.amount}` : tr.amount }}&nbsp;₽
+          {{ tr.amount > 0 ? `+${formatAmount(tr.amount)}` : formatAmount(tr.amount) }}&nbsp;{{ formatCurrency(tr.currency) }}
         </div>
       </div>
 

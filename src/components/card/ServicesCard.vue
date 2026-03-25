@@ -42,6 +42,9 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
         <div class="service-text">
           <div class="service-name">{{ svc.title }}</div>
           <div class="service-desc">{{ svc.desc }}</div>
+          <div v-if="svc.price !== null" class="service-price">
+            {{ svc.price }} {{ svc.currency === 'KGS' ? 'сом' : svc.currency }}
+          </div>
         </div>
         <label class="toggle">
           <input
@@ -121,7 +124,12 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   font-size: 12px;
   color: #64748b;
 }
-
+.service-price {
+  font-size: 12px;
+  color: #0f172a;
+  margin-top: 4px;
+  font-weight: 600;
+}
 .toggle {
   position: relative;
   width: 46px;
