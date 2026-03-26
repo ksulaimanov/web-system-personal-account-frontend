@@ -98,20 +98,30 @@ watch(
 
 <style scoped>
 .services-page {
-  padding: 16px;
+  margin-top: 22px;
+  background: #fff;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
+  box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
+  padding: 22px;
 }
 
 .services-head {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .services-title {
-  margin: 0;
-  font-size: 20px;
+  margin: 0 0 4px;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .services-subtitle {
-  margin: 4px 0 0;
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
 }
 
 .catalog {
@@ -121,19 +131,32 @@ watch(
 }
 
 .category {
-  border: 1px solid #d4d4d4;
-  border-radius: 8px;
+  border: 1px solid #eef2f7;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
 }
 
 .category-head {
   width: 100%;
-  border: 0;
-  background: transparent;
+  border: none;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 14px 16px;
   cursor: pointer;
+}
+
+.category-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.category-chevron {
+  color: #64748b;
+  transition: transform 0.2s;
 }
 
 .category-chevron--open {
@@ -141,21 +164,23 @@ watch(
 }
 
 .category-content {
-  border-top: 1px solid #ececec;
+  border-top: 1px solid #f1f5f9;
 }
 
 .empty-category {
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px 16px;
+  color: #94a3b8;
+  font-size: 13px;
 }
 
 .service-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-top: 1px solid #f2f2f2;
+  gap: 16px;
+  padding: 14px 16px;
+  border-top: 1px solid #f8fafc;
 }
 
 .service-main {
@@ -163,15 +188,21 @@ watch(
 }
 
 .service-title {
+  font-size: 14px;
   font-weight: 600;
+  color: #0f172a;
 }
 
 .service-price {
   margin-top: 2px;
+  font-size: 12px;
+  color: #334155;
 }
 
 .service-desc {
   margin-top: 2px;
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 .service-side {
@@ -182,50 +213,89 @@ watch(
 }
 
 .status-chip {
-  border: 1px solid #d4d4d4;
+  font-size: 11px;
+  font-weight: 700;
   border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 12px;
+  padding: 4px 8px;
 }
 
 .status-chip--connected {
-  border-color: #86efac;
+  background: #dcfce7;
+  color: #166534;
 }
 
 .status-chip--available {
-  border-color: #cbd5e1;
+  background: #e2e8f0;
+  color: #334155;
 }
 
 .toggle {
-  display: inline-flex;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  display: inline-block;
 }
 
 .toggle input {
-  width: 16px;
-  height: 16px;
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
 
 .slider {
-  display: none;
+  position: absolute;
+  inset: 0;
+  background: #d1d9e6;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.slider::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.14);
+  transition: transform 0.2s;
+}
+
+.toggle input:checked + .slider {
+  background: #22c55e;
+}
+
+.toggle input:checked + .slider::after {
+  transform: translateX(20px);
 }
 
 .summary {
-  border: 1px solid #d4d4d4;
-  border-radius: 8px;
-  padding: 10px 12px;
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  padding: 14px 16px;
 }
 
 .summary-title {
-  font-weight: 600;
+  font-size: 13px;
+  color: #64748b;
 }
 
 .summary-price {
   margin-top: 4px;
-  font-size: 20px;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #1d4ed8;
 }
 
 .summary-count {
   margin-top: 4px;
+  font-size: 13px;
+  color: #2563eb;
 }
 
 .block-msg {
@@ -234,6 +304,32 @@ watch(
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 16px 0;
+  padding: 32px 0;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .services-page {
+    padding: 16px;
+  }
+
+  .services-title {
+    font-size: 24px;
+  }
+
+  .service-row {
+    align-items: flex-start;
+  }
+
+  .service-side {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .summary-price {
+    font-size: 24px;
+  }
 }
 </style>
