@@ -13,6 +13,16 @@ export interface Service {
   currency: string | null
 }
 
+export interface ServiceCategory {
+  id: string
+  name: string
+}
+
+export interface ServiceCatalogItem extends Service {
+  categoryId: string | null
+  categoryName: string | null
+}
+
 export interface Tariff {
   name: string
   until: string

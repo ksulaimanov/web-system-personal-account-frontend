@@ -5,6 +5,7 @@ import type {
   OpenTicketDTO,
   PageResponseDTO,
   ProfileResponseDTO,
+  ServiceCategoryDTO,
   ServiceDTO,
   TariffDTO,
   TariffPlanDTO,
@@ -13,6 +14,8 @@ import type {
 import type {
   Profile,
   Service,
+  ServiceCatalogItem,
+  ServiceCategory,
   Tariff,
   TariffPlan,
   Ticket,
@@ -78,6 +81,26 @@ function mapService(dto: ServiceDTO): Service {
     enabled: true,
     price: dto.price ?? null,
     currency: dto.currency ?? null,
+  }
+}
+
+function mapServiceCatalogItem(dto: ServiceDTO, enabled: boolean): ServiceCatalogItem {
+  return {
+    id: dto.id,
+    title: dto.name,
+    desc: dto.description ?? '',
+    enabled,
+    price: dto.price ?? null,
+    currency: dto.currency ?? null,
+    categoryId: dto.categoryId ?? null,
+    categoryName: dto.categoryName ?? null,
+  }
+}
+
+function mapServiceCategory(dto: ServiceCategoryDTO): ServiceCategory {
+  return {
+    id: dto.id,
+    name: dto.name,
   }
 }
 
@@ -227,6 +250,30 @@ export const profileClient = {
     )
   },
 
+  async getConnectedServicesCatalog(): Promise<ProfileClientResult<ServiceCatalogItem[]>> {
+    return runRequest(
+      () => http.get<ServiceDTO[]>('/services'),
+      (response) => response.data.map((service) => mapServiceCatalogItem(service, true)),
+      [],
+    )
+  },
+
+  async getAvailableServices(): Promise<ProfileClientResult<ServiceCatalogItem[]>> {
+    return runRequest(
+      () => http.get<ServiceDTO[]>('/services/available'),
+      (response) => response.data.map((service) => mapServiceCatalogItem(service, false)),
+      [],
+    )
+  },
+
+  async getServiceCategories(): Promise<ProfileClientResult<ServiceCategory[]>> {
+    return runRequest(
+      () => http.get<ServiceCategoryDTO[]>('/services/categories'),
+      (response) => response.data.map(mapServiceCategory),
+      [],
+    )
+  },
+
   async toggleService(id: string, enabled: boolean): Promise<ProfileClientResult<boolean>> {
     return runRequest(
       () => http.patch(`/profile/services/${id}`, { enabled }),
@@ -298,4 +345,14 @@ export const profileClient = {
   },
 }
 
-export type { Profile, Service, Tariff, TariffPlan, Ticket, TicketStatus, Transaction }
+export type {
+  Profile,
+  Service,
+  ServiceCatalogItem,
+  ServiceCategory,
+  Tariff,
+  TariffPlan,
+  Ticket,
+  TicketStatus,
+  Transaction,
+}
