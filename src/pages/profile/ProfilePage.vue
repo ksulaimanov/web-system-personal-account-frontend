@@ -1,72 +1,5 @@
-<template>
-  <div class="lk">
-
-    <div class="header-shell">
-      <div class="container">
-        <header class="topbar">
-
-          <div class="brand">
-            <div class="logo" aria-hidden="true" />
-            <span class="brand-title">Личный кабинет</span>
-          </div>
-
-          <div class="top-right">
-            <div class="contract">
-              <span v-if="store.profileState === 'loading'" class="contract-skeleton" />
-              <template v-else>
-                {{ contractNumber }}
-              </template>
-            </div>
-
-            <button class="logout-btn" type="button" :disabled="logoutPending" @click="onLogout">
-              <LogOut :size="15" />
-              <span class="logout-text">Выход</span>
-            </button>
-          </div>
-
-        </header>
-      </div>
-    </div>
-
-    <div class="header-shell">
-      <div class="container">
-        <nav class="tabs" role="tablist" aria-label="Навигация по разделам">
-          <button
-            v-for="tab in TABS"
-            :key="tab.key"
-            type="button"
-            role="tab"
-            class="tab"
-            :class="{ 'tab--active': activeTab === tab.key }"
-            :aria-selected="activeTab === tab.key"
-            @click="activeTab = tab.key"
-          >
-            <component :is="tab.icon" :size="15" aria-hidden="true" />
-            <span class="tab-text">{{ tab.label }}</span>
-          </button>
-        </nav>
-      </div>
-    </div>
-
-    <div class="container">
-
-      <DashboardPage
-        v-if="activeTab === 'home'"
-        @tab="activeTab = $event"
-      />
-
-      <div v-else class="stub" role="tabpanel">
-        <component :is="currentTab.icon" :size="38" class="stub-icon" />
-        <p class="stub-title">{{ currentTab.label }}</p>
-        <p class="stub-sub">Раздел находится в разработке</p>
-      </div>
-
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   House, Sliders, FileText, DollarSign, Settings, LogOut,
@@ -75,6 +8,7 @@ import type { Component } from 'vue'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
+import ServicesPage from '@/pages/profile/ServicesPage.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useDashboardStore } from '@/store/dashboardStore'
@@ -84,6 +18,7 @@ const router  = useRouter()
 const store   = useDashboardStore()
 const session = useSessionStore()
 const auth    = useAuthStore()
+const isScrollingDown = ref(false)
 
 interface Tab { key: string; label: string; icon: Component }
 
@@ -107,6 +42,28 @@ const contractNumber = computed(() => {
   return auth.phone || '—'
 })
 
+let lastScroll = 0
+
+function handleScroll() {
+  const current = window.scrollY
+
+  if (current > lastScroll && current > 80) {
+    isScrollingDown.value = true
+  } else {
+    isScrollingDown.value = false
+  }
+
+  lastScroll = current
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
 const logoutPending = ref(false)
 
 async function onLogout() {
@@ -116,7 +73,6 @@ async function onLogout() {
   try {
     await apiLogout()
   } catch {
-    //редиректим
   } finally {
     auth.resetSession()
     session.logout()
@@ -127,10 +83,80 @@ async function onLogout() {
 }
 </script>
 
+<template>
+  <div class="lk">
+
+    <div class="header-wrapper">
+      <div class="header-top" :class="{ 'header-top--hidden': isScrollingDown }">
+        <div class="container">
+          <header class="topbar">
+
+            <div class="brand">
+              <div class="logo" aria-hidden="true" />
+              <span class="brand-title">Личный кабинет</span>
+            </div>
+
+            <div class="top-right">
+              <div class="contract">
+                <span v-if="store.profileState === 'loading'" class="contract-skeleton" />
+                <template v-else>
+                  {{ contractNumber }}
+                </template>
+              </div>
+
+              <button class="logout-btn" type="button" :disabled="logoutPending" @click="onLogout">
+                <LogOut :size="15" />
+                <span class="logout-text">Выход</span>
+              </button>
+            </div>
+
+          </header>
+        </div>
+      </div>
+</div>
+      <div class="header-tabs" :class="{ 'header-tabs--hidden': isScrollingDown }">
+        <div class="container">
+          <nav class="tabs" role="tablist" aria-label="Навигация по разделам">
+            <button
+              v-for="tab in TABS"
+              :key="tab.key"
+              type="button"
+              role="tab"
+              class="tab"
+              :class="{ 'tab--active': activeTab === tab.key }"
+              :aria-selected="activeTab === tab.key"
+              @click="activeTab = tab.key"
+            >
+              <component :is="tab.icon" :size="15" aria-hidden="true" />
+              <span class="tab-text">{{ tab.label }}</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    
+    <div class="container">
+
+      <DashboardPage
+        v-if="activeTab === 'home'"
+        @tab="activeTab = $event"
+      />
+      <ServicesPage v-else-if="activeTab === 'services'" />
+
+      <div v-else class="stub" role="tabpanel">
+        <component :is="currentTab.icon" :size="38" class="stub-icon" />
+        <p class="stub-title">{{ currentTab.label }}</p>
+        <p class="stub-sub">Раздел находится в разработке</p>
+      </div>
+
+    </div>
+  </div>
+</template>
+
 <style scoped>
 .lk {
   min-height: 100vh;
-  background: #f0f2f7;
+  padding-top: 70px;
+  background: #fff;
   color: #0f172a;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
@@ -145,6 +171,32 @@ async function onLogout() {
   background: #fff;
   border-bottom: 1px solid #e6eaf2;
   width: 100%;
+}
+
+.header-top {
+  height: 64px;
+  transition: transform 0.25s ease;
+}
+
+.header-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: #fff;
+}
+
+.header-tabs {
+  background: #fff;
+  height: 48px;
+  transition: transform 0.25s ease, opacity 0.2s;
+}
+
+.header-tabs--hidden {
+  transform: translateY(-48px);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .topbar {

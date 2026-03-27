@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ArrowRight, WifiOff, PackageOpen } from 'lucide-vue-next'
-import { useDashboardStore } from '@/store/dashboardStore'
+import { useServicesStore } from '@/store/servicesStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
-const store = useDashboardStore()
+const store = useServicesStore()
 const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 </script>
 
@@ -17,7 +17,7 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
       </button>
     </div>
 
-    <div v-if="store.servicesState === 'loading'" class="grid">
+    <div v-if="store.catalogState === 'loading'" class="grid">
       <div v-for="n in 4" :key="n" class="service-row">
         <div class="service-text">
           <SkeletonBlock width="140px" height="14px" style="margin-bottom:6px" />
@@ -27,30 +27,36 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
       </div>
     </div>
 
-    <div v-else-if="store.servicesState === 'error'" class="block-msg block-msg--error">
+    <div v-else-if="store.catalogState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="22" class="err-icon" />
       <span>Услуги временно недоступны</span>
     </div>
 
-    <div v-else-if="store.services.length === 0" class="block-msg">
+    <div v-else-if="store.enabledServices.length === 0" class="block-msg">
       <PackageOpen :size="28" />
       <span>Нет подключённых услуг</span>
     </div>
 
     <div v-else class="grid">
-      <div v-for="svc in store.services" :key="svc.id" class="service-row">
+      <div
+        v-for="svc in store.enabledServices"
+        :key="svc.id"
+        class="service-row"
+        :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
+      >
         <div class="service-text">
           <div class="service-name">{{ svc.title }}</div>
-          <div class="service-desc">{{ svc.desc }}</div>
-          <div v-if="svc.price !== null" class="service-price">
-            {{ svc.price }} {{ svc.currency === 'KGS' ? 'сом' : svc.currency }}
+          <div class="service-desc">{{ svc.subTitle }}</div>
+          <div class="service-price">
+            {{ svc.cost }} сом/мес
           </div>
         </div>
-        <label class="toggle">
+        <label class="toggle" :class="{ 'toggle--pending': store.isServicePending(svc.id) }">
           <input
             type="checkbox"
-            :checked="svc.enabled"
-            @change="store.toggleService(svc.id)"
+            :checked="store.getEffectiveEnabled(svc)"
+            :disabled="store.isServicePending(svc.id)"
+            @change="store.toggleService(svc)"
           />
           <span class="slider" aria-hidden="true" />
         </label>
@@ -103,6 +109,15 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+.error-banner {
+  grid-column: 1 / -1;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
 
 .service-row {
   border: 1px solid #eef2f7;
@@ -115,17 +130,17 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   background: #fff;
 }
 .service-name {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: #0f172a;
   margin-bottom: 3px;
 }
 .service-desc {
-  font-size: 12px;
+  font-size: 14px;
   color: #64748b;
 }
 .service-price {
-  font-size: 12px;
+  font-size: 16px;
   color: #0f172a;
   margin-top: 4px;
   font-weight: 600;
@@ -158,6 +173,22 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 }
 .toggle input:checked + .slider { background: #22c55e; }
 .toggle input:checked + .slider::after { transform: translateX(20px); }
+.toggle input:disabled { cursor: not-allowed; }
+.toggle--pending {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.toggle--pending .slider::after {
+  animation: pulse-dot 1s infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.service-row--pending {
+  opacity: 0.75;
+  pointer-events: none;
+}
 
 .block-msg {
   display: flex;

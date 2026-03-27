@@ -1,6 +1,7 @@
 export interface ApiErrorResponse {
   code?: string
   message?: string
+  traceId?: string
 }
 
 export type ProfileCurrencyDTO = 'KGS' | string
@@ -31,6 +32,13 @@ export interface ServiceDTO {
   description: string | null
   price: number | null
   currency: ProfileCurrencyDTO | null
+  categoryId?: string | null
+  categoryName?: string | null
+}
+
+export interface ServiceCategoryDTO {
+  id: string
+  name: string
 }
 
 export interface TransactionDTO {
