@@ -204,6 +204,7 @@ watch(() => store.catalogState, (state) => {
 
 .category-card {
   overflow: hidden;
+  margin-bottom: 20px;
 }
 
 .category-header {
@@ -222,13 +223,13 @@ watch(() => store.catalogState, (state) => {
   background: #f8fafc;
 }
 .category-title {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   color: #0f172a;
   flex: 1;
 }
 .category-badge {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   color: #64748b;
   background: #f1f5f9;
@@ -270,18 +271,18 @@ watch(() => store.catalogState, (state) => {
   min-width: 0;
 }
 .service-name {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   color: #0f172a;
   margin-bottom: 2px;
 }
 .service-desc {
-  font-size: 12px;
+  font-size: 14px;
   color: #64748b;
   margin-bottom: 2px;
 }
 .service-price {
-  font-size: 12px;
+  font-size: 16px;
   color: #0f172a;
   font-weight: 600;
 }

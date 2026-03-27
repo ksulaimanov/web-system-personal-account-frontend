@@ -130,17 +130,17 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   background: #fff;
 }
 .service-name {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: #0f172a;
   margin-bottom: 3px;
 }
 .service-desc {
-  font-size: 12px;
+  font-size: 14px;
   color: #64748b;
 }
 .service-price {
-  font-size: 12px;
+  font-size: 16px;
   color: #0f172a;
   margin-top: 4px;
   font-weight: 600;

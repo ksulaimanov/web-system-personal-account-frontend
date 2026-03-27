@@ -138,7 +138,7 @@ onMounted(() => {
 
 <style scoped>
 .dashboard {
-  padding: 22px 0 40px;
+  padding: 30px 0 40px;
   display: flex;
   flex-direction: column;
   gap: 20px;
