@@ -1,6 +1,7 @@
 export interface ApiErrorResponse {
   code?: string
   message?: string
+  traceId?: string
 }
 
 export type ProfileCurrencyDTO = 'KGS' | string

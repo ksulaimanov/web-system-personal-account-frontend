@@ -86,6 +86,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   async function loadServices() {
     servicesState.value = 'loading'
+    serviceToggleError.value = ''
     const result = await profileClient.getServices()
     services.value = result.data
 
@@ -168,12 +169,15 @@ export const useDashboardStore = defineStore('dashboard', () => {
     const service = services.value.find(item => item.id === id)
     if (!service) return
 
+    serviceToggleError.value = ''
     const previousState = service.enabled
     service.enabled = !previousState
 
     const result = await profileClient.toggleService(id, service.enabled)
     if (!result.ok) {
       service.enabled = previousState
+      serviceToggleError.value = result.error?.message?.trim()
+        || 'Не удалось изменить состояние услуги. Попробуйте позже.'
     }
   }
 
