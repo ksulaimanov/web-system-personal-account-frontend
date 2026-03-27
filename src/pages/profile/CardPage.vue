@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { onMounted } from "vue"
-import { useCardStore } from "../../store/cardStore"
-import BalanceCard from "../../components/card/BalanceCard.vue"
-import TariffCard from "../../components/card/TariffCard.vue"
-import ActiveTicketsCard from "../../components/card/ActiveTicketsCard.vue"
-import ServicesCard from "../../components/card/ServicesCard.vue"
-import SupportCard from "../../components/card/SupportCard.vue"
-import TransactionsCard from "../../components/card/TransactionsCard.vue"
+import { useCardStore } from "@/store/cardStore"
+import BalanceCard from "@/components/card/BalanceCard.vue"
+import TariffCard from "@/components/card/TariffCard.vue"
+import ActiveTicketsCard from "@/components/card/ActiveTicketsCard.vue"
+import ServicesCard from "@/components/card/ServicesCard.vue"
+import SupportCard from "@/components/card/SupportCard.vue"
+import TransactionsCard from "@/components/card/TransactionsCard.vue"
 
 const store = useCardStore()
 const emit = defineEmits<{ (e: "tab", tab: string): void }>()

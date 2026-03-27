@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import EmailInputCard from '../../components/auth/EmailInputCard.vue'
-import { useAuthStore } from '../../store/authFlowStore'
+import EmailInputCard from '@/components/auth/EmailInputCard.vue'
+import { useAuthStore } from '@/store/authFlowStore'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 const auth = useAuthStore()
 const router = useRouter()
 
-const shouldShowEmail = computed(() => auth.emailRequired)
+const shouldShowEmail = computed(() => auth.emailRequired && Boolean(auth.phone))
 
 onMounted(() => {
   if (!shouldShowEmail.value) {
-    router.push({ name: 'login-phone' })
+    void router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
   }
 })
 </script>

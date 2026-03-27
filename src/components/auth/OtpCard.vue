@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import axios from 'axios'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Mail, Send } from 'lucide-vue-next'
-import { useAuthStore } from '../../store/authFlowStore'
-import { sendTelegramOtp, sendEmailOtp, verifyOtp } from '../../services/authApi'
-import { useSessionStore } from '../../store/sessionStore'
+import { Lock, Mail, Send } from 'lucide-vue-next'
+
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+import type { AuthApiErrorResponse } from '@/services/authApi'
+import { useAuthStore } from '@/store/authFlowStore'
+import { useSessionStore } from '@/store/sessionStore'
+import { sendEmailOtp, sendTelegramOtp, verifyOtp } from '@/services/authApi'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'
 }>()
+
+const LOCAL_OTP_LOCK_AFTER_ATTEMPTS = 4
+const LOCAL_OTP_LOCK_SECONDS = 60
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -16,16 +23,67 @@ const session = useSessionStore()
 const otp = ref("")
 const verifyLoading = ref(false)
 const verifyError = ref("")
+const invalidOtpAttempts = ref(0)
+const verifyLockSecondsLeft = ref(0)
 
 const secondsLeft = ref(0)
 let timerInterval: ReturnType<typeof setInterval> | null = null
+let verifyLockInterval: ReturnType<typeof setInterval> | null = null
+
+type VerifyOtpErrorResponse = {
+  code?: AuthApiErrorResponse['code']
+}
+
+const isVerifyOtpError = (
+  exception: unknown
+): exception is import('axios').AxiosError<VerifyOtpErrorResponse> =>
+  axios.isAxiosError<VerifyOtpErrorResponse>(exception)
+
+const resolveVerifyErrorMessage = (code?: string): string => {
+  if (code === 'invalid_otp') {
+    return 'Неверный код'
+  }
+
+  if (code === 'otp_expired') {
+    return 'Код истёк'
+  }
+
+  if (code === 'too_many_attempts') {
+    return 'Слишком много попыток. Попробуйте позже.'
+  }
+
+  if (code === 'service_unavailable') {
+    return 'Сервис временно недоступен. Попробуйте позже.'
+  }
+
+  return 'Ошибка проверки'
+}
+
+const backRouteName = computed(() => {
+  if (auth.otpEntryRouteName) {
+    return auth.otpEntryRouteName
+  }
+
+  if (props.channel === 'EMAIL' && !auth.email) {
+    return ROUTE_NAMES.EMAIL_INPUT
+  }
+
+  return ROUTE_NAMES.LOGIN_PHONE
+})
+
+const formatSeconds = (seconds: number): string => {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0')
+  const s = (seconds % 60).toString().padStart(2, '0')
+  return `${m}:${s}`
+}
 
 const startTimer = () => {
   if (timerInterval) clearInterval(timerInterval)
-  if (!auth.resendAvailableAt) return
+  const until = auth.resendAvailableAt
+  if (!until) return
 
   const tick = () => {
-    const diff = Math.ceil((auth.resendAvailableAt! - Date.now()) / 1000)
+    const diff = Math.ceil((until - Date.now()) / 1000)
     secondsLeft.value = diff > 0 ? diff : 0
     if (secondsLeft.value === 0 && timerInterval) {
       clearInterval(timerInterval)
@@ -36,30 +94,75 @@ const startTimer = () => {
   timerInterval = setInterval(tick, 1000)
 }
 
-onMounted(() => startTimer())
-onUnmounted(() => { if (timerInterval) clearInterval(timerInterval) })
+onMounted(() => {
+  if (!auth.phone) {
+    void router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+    return
+  }
 
-const timerDisplay = computed(() => {
-  const m = Math.floor(secondsLeft.value / 60).toString().padStart(2, '0')
-  const s = (secondsLeft.value % 60).toString().padStart(2, '0')
-  return `${m}:${s}`
+  startTimer()
 })
+onUnmounted(() => {
+  if (timerInterval) clearInterval(timerInterval)
+  if (verifyLockInterval) clearInterval(verifyLockInterval)
+})
+
+const timerDisplay = computed(() => formatSeconds(secondsLeft.value))
 
 const canResend = computed(() => secondsLeft.value === 0)
 const isOtpValid = computed(() => otp.value.length === 6)
+const isVerifyLocked = computed(() => verifyLockSecondsLeft.value > 0)
+const verifyLockDisplay = computed(() => formatSeconds(verifyLockSecondsLeft.value))
+const showPasswordAlternative = computed(() =>
+  props.channel === 'EMAIL' && auth.hasPassword
+)
+const showAlternativeMethodsButton = computed(() => props.channel === 'TELEGRAM')
 
 const resendLoading = ref(false)
 const resendError = ref('')
 
-const handleResend = async () => {
+const resolveResendErrorMessage = (code?: string): string => {
+  if (code === 'email_required') {
+    return 'Сначала укажите email'
+  }
 
+  if (code === 'email_already_used') {
+    return 'Этот email уже используется'
+  }
+
+  if (code === 'telegram_not_linked') {
+    return 'Telegram не привязан'
+  }
+
+  if (code === 'too_many_attempts') {
+    return 'Слишком много попыток. Попробуйте позже.'
+  }
+
+  if (code === 'service_unavailable') {
+    return 'Сервис временно недоступен. Попробуйте позже.'
+  }
+
+  if (code === 'validation_error' || code === 'bad_request') {
+    return 'Не удалось отправить код'
+  }
+
+  return 'Ошибка отправки'
+}
+
+const handleResend = async () => {
   if (!canResend.value || resendLoading.value) return
+
+  if (props.channel === 'EMAIL' && !auth.email) {
+    auth.setEmailRequired(true)
+    auth.clearOtpState()
+    await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
+    return
+  }
 
   resendLoading.value = true
   resendError.value = ''
 
   try {
-
     let result
 
     if (props.channel === "EMAIL") {
@@ -68,21 +171,65 @@ const handleResend = async () => {
       result = await sendTelegramOtp(auth.phone)
     }
 
-    auth.setResendAvailableAt(result.resendAfter)
+    auth.setResendAvailableAt(result.resendAfter ?? 60)
+    invalidOtpAttempts.value = 0
+    verifyError.value = ''
+    verifyLockSecondsLeft.value = 0
+    if (verifyLockInterval) {
+      clearInterval(verifyLockInterval)
+      verifyLockInterval = null
+    }
     startTimer()
+  } catch (exception: unknown) {
+    if (!isVerifyOtpError(exception)) {
+      resendError.value = 'Ошибка отправки'
+      return
+    }
 
-  } catch (_exception: unknown) {
-    resendError.value = "Ошибка отправки"
+    if (!exception.response) {
+      resendError.value = 'Ошибка сети. Проверьте интернет.'
+      return
+    }
+
+    resendError.value = resolveResendErrorMessage(exception.response.data?.code)
   } finally {
-
     resendLoading.value = false
+  }
+}
 
+const startVerifyLock = (seconds = LOCAL_OTP_LOCK_SECONDS) => {
+  if (verifyLockInterval) clearInterval(verifyLockInterval)
+
+  const until = Date.now() + seconds * 1000
+
+  const tick = () => {
+    const diff = Math.ceil((until - Date.now()) / 1000)
+    verifyLockSecondsLeft.value = diff > 0 ? diff : 0
+
+    if (verifyLockSecondsLeft.value === 0 && verifyLockInterval) {
+      clearInterval(verifyLockInterval)
+      verifyLockInterval = null
+    }
   }
 
+  tick()
+  verifyLockInterval = setInterval(tick, 1000)
+}
+
+const registerInvalidOtpAttempt = () => {
+  invalidOtpAttempts.value += 1
+
+  if (invalidOtpAttempts.value < LOCAL_OTP_LOCK_AFTER_ATTEMPTS) {
+    return
+  }
+
+  invalidOtpAttempts.value = 0
+  verifyError.value = ''
+  startVerifyLock()
 }
 
 const handleVerify = async () => {
-  if (!isOtpValid.value || verifyLoading.value) return
+  if (!isOtpValid.value || verifyLoading.value || isVerifyLocked.value) return
 
   verifyLoading.value = true
   verifyError.value = ""
@@ -95,47 +242,59 @@ const handleVerify = async () => {
         auth.email
     )
 
-    const code = result?.code
-
-    if (result.status === "FAILED") {
-      switch (code) {
-        case "invalid_otp":
-          verifyError.value = "Неверный код"
-          break
-        case "otp_expired":
-          verifyError.value = "Код истёк"
-          break
-        default:
-          verifyError.value = "Ошибка проверки"
-      }
-
+    if (result.status !== 'SUCCESS') {
+      verifyError.value = 'Ошибка проверки'
       return
     }
 
+    auth.clearOtpState()
     session.setAuthenticated(true)
     await router.push({
-      name: "profile"
+      name: ROUTE_NAMES.PROFILE
     })
   } catch (exception: unknown) {
-    const code = (
-        exception as { response?: { data?: { code?: string } } }
-    ).response?.data?.code
-
-    if (code === "invalid_otp") {
-      verifyError.value = "Неверный код"
-    } else if (code === "otp_expired") {
-      verifyError.value = "Код истёк"
-    } else {
-      verifyError.value = "Ошибка проверки"
+    if (!isVerifyOtpError(exception)) {
+      verifyError.value = 'Ошибка проверки'
+      return
     }
+
+    if (!exception.response) {
+      verifyError.value = 'Ошибка сети. Проверьте интернет.'
+      return
+    }
+
+    const code = exception.response.data?.code
+
+    if (code === 'invalid_otp') {
+      registerInvalidOtpAttempt()
+
+      if (isVerifyLocked.value) {
+        return
+      }
+    }
+
+    verifyError.value = resolveVerifyErrorMessage(code)
   } finally {
     verifyLoading.value = false
   }
 }
 
 const handleBack = async () => {
-  auth.clearResendTimer()
-  await router.push({ name: 'login-method' })
+  if (backRouteName.value === ROUTE_NAMES.EMAIL_INPUT) {
+    auth.setEmailRequired(true)
+  }
+
+  auth.clearOtpState()
+  await router.push({ name: backRouteName.value })
+}
+
+const handlePasswordLogin = async () => {
+  await router.push({ name: ROUTE_NAMES.PASSWORD })
+}
+
+const handleAlternativeMethods = async () => {
+  auth.clearOtpState()
+  await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
 }
 
 const title = computed(() =>
@@ -162,7 +321,7 @@ const description = computed(() =>
     <h1>{{ title }}</h1>
     <p class="subtitle">{{ description }}</p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleVerify">
 
       <label class="input-label">Код подтверждения</label>
 
@@ -177,7 +336,11 @@ const description = computed(() =>
         />
       </div>
 
-      <p v-if="verifyError" class="resend-error">
+      <p v-if="isVerifyLocked" class="resend-error">
+        Слишком много неверных попыток. {{ verifyLockDisplay }}
+      </p>
+
+      <p v-else-if="verifyError" class="resend-error">
         {{ verifyError }}
       </p>
 
@@ -191,6 +354,7 @@ const description = computed(() =>
         </span>
         <button
             v-else
+            type="button"
             class="resend-btn"
             :disabled="resendLoading"
             @click="handleResend"
@@ -200,14 +364,39 @@ const description = computed(() =>
       </div>
 
       <button
+          type="submit"
           class="submit-btn"
-          :disabled="!isOtpValid || verifyLoading"
-          @click="handleVerify"
+          :disabled="!isOtpValid || verifyLoading || isVerifyLocked"
         >
-          {{ verifyLoading ? "Проверка..." : "Войти" }}
+          {{
+            verifyLoading
+              ? "Проверка..."
+              : isVerifyLocked
+                ? `Подождите ${verifyLockDisplay}`
+                : "Войти"
+          }}
         </button>
 
-    </div>
+      <button
+          v-if="showPasswordAlternative"
+          type="button"
+          class="password-link"
+          @click="handlePasswordLogin"
+      >
+        <Lock :size="18" />
+        Войти по паролю
+      </button>
+
+      <button
+          v-if="showAlternativeMethodsButton"
+          type="button"
+          class="password-link"
+          @click="handleAlternativeMethods"
+      >
+        Войти другим способом
+      </button>
+
+    </form>
 
     <button class="back-link" @click="handleBack">Назад</button>
 
@@ -340,6 +529,29 @@ h1 {
   background: #d9dee7;
   color: #6b7280;
   cursor: not-allowed;
+}
+
+.password-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  color: #1d4ed8;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.password-link:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
 }
 
 .back-link {

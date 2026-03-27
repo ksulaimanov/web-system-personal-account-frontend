@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PasswordInputCard from '../../components/auth/PasswordInputCard.vue'
+import PasswordInputCard from '@/components/auth/PasswordInputCard.vue'
 </script>
 
 <template>

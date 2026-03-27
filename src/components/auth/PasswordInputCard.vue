@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import axios from 'axios'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Lock } from 'lucide-vue-next'
-import BaseInput from '../ui/BaseInput.vue'
-import { loginPassword } from "../../services/authApi"
-import { useAuthStore } from "../../store/authFlowStore"
-import { useSessionStore } from "../../store/sessionStore"
+import { Eye, EyeOff, Lock } from 'lucide-vue-next'
+
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+import BaseInput from '@/components/ui/BaseInput.vue'
+import { loginPassword } from '@/services/authApi'
+import { useAuthStore } from '@/store/authFlowStore'
+import { useSessionStore } from '@/store/sessionStore'
+
+const MIN_PASSWORD_LENGTH = 6
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -13,52 +18,100 @@ const session = useSessionStore()
 
 const password = ref('')
 const error = ref('')
+const showPassword = ref(false)
+
+const inputType = computed(() => showPassword.value ? 'text' : 'password')
+const submitting = ref(false)
+
+type PasswordLoginErrorResponse = {
+  code?: 'invalid_password' | string
+}
+
+const isPasswordLoginError = (
+  exception: unknown
+): exception is import('axios').AxiosError<PasswordLoginErrorResponse> =>
+  axios.isAxiosError<PasswordLoginErrorResponse>(exception)
+
+const togglePasswordVisibility = () => {
+  showPassword.value = !showPassword.value
+}
+
+onMounted(() => {
+  if (!auth.phone) {
+    void router.replace({ name: ROUTE_NAMES.LOGIN_PHONE })
+  }
+})
+
+const validatePassword = (): boolean => {
+  if (!password.value.trim()) {
+    error.value = 'Введите пароль'
+    return false
+  }
+
+  if (password.value.length < MIN_PASSWORD_LENGTH) {
+    error.value = `Пароль должен содержать минимум ${MIN_PASSWORD_LENGTH} символов`
+    return false
+  }
+
+  error.value = ''
+  return true
+}
 
 const handleSubmit = async () => {
-  if (!password.value) {
-    error.value = "Введите пароль"
+  if (!validatePassword()) return
+
+  submitting.value = true
+  error.value = ''
+
+  try {
+    await loginPassword(auth.phone, password.value)
+    session.setAuthenticated(true)
+
+    await router.push({ name: ROUTE_NAMES.PROFILE })
+  } catch (exception: unknown) {
+    if (!isPasswordLoginError(exception)) {
+      error.value = 'Ошибка сервера'
+      return
+    }
+
+    const { response } = exception
+
+    if (!response) {
+      error.value = 'Ошибка сети'
+      return
+    }
+
+    const status = response?.status
+    const code = response?.data?.code
+
+    if (code === 'invalid_password') {
+      error.value = 'Неверный пароль'
+      return
+    }
+
+    if (code === 'too_many_attempts' || status === 429) {
+      error.value = 'Слишком много попыток'
+      return
+    }
+
+    error.value = 'Ошибка сервера'
+  } finally {
+    submitting.value = false
+  }
+}
+
+const goBack = () => {
+  if (auth.otpChannel) {
+    void router.push({
+      name: ROUTE_NAMES.OTP,
+      params: { channel: auth.otpChannel }
+    })
     return
   }
 
-  try {
-    const result = await loginPassword(auth.phone, password.value)
-
-    localStorage.setItem("session", result.accessToken)
-    session.setAuthenticated(true)
-
-    await router.push({ name: "profile" })
-  } catch (exception: unknown) {
-      const response = (exception as {
-        response?: {
-          status?: number
-          data?: { code?: string }
-        }
-      }).response
-
-      const status = response?.status
-      const code = response?.data?.code
-
-      if (code === "invalid_password") {
-        error.value = "Неверный пароль"
-        return
-      }
-
-      if (status === 429) {
-        error.value = "Слишком много попыток"
-        return
-      }
-
-      if (!response) {
-        error.value = "Ошибка сети"
-        return
-      }
-
-      error.value = "Ошибка сервера"
-    }
-  }
-
-const goBack = () => {
-  router.back()
+  void router.push({
+    name: auth.phone ? ROUTE_NAMES.LOGIN_METHOD : ROUTE_NAMES.LOGIN_PHONE
+  })
 }
 </script>
 
@@ -71,23 +124,38 @@ const goBack = () => {
     <h1>Введите пароль</h1>
     <p class="subtitle">Введите пароль от личного кабинета</p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleSubmit">
       <BaseInput
           label="Пароль"
           v-model="password"
-          type="password"
+          :type="inputType"
           placeholder="Введите пароль"
           :error="error"
-      />
+      >
+        <template #suffix>
+          <button
+              type="button"
+              class="toggle-password-btn"
+              @click="togglePasswordVisibility"
+          >
+            <EyeOff v-if="showPassword" :size="20" />
+            <Eye v-else :size="20" />
+          </button>
+        </template>
+      </BaseInput>
 
-      <button class="submit-btn" @click="handleSubmit">
-        Войти
+      <button
+          type="submit"
+          class="submit-btn"
+          :disabled="submitting || !password.trim()"
+      >
+        {{ submitting ? 'Вход...' : 'Войти' }}
       </button>
 
-      <button class="back-link" @click="goBack">
+      <button type="button" class="back-link" @click="goBack">
         Назад
       </button>
-    </div>
+    </form>
   </div>
 </template>
 
@@ -208,6 +276,22 @@ h1 {
 
 .back-link:hover {
   background-color: #e2e8f0;
+}
+
+.toggle-password-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: #94a3b8;
+  transition: color 0.2s ease;
+}
+
+.toggle-password-btn:hover {
+  color: #64748b;
 }
 
 .support-text a {

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { X } from 'lucide-vue-next'
-import { billingClient, type TariffPlan } from '../../services/billingClient'
-import { useDashboardStore } from '../../store/dashboardStore'
-import BalanceCard from '../../components/card/BalanceCard.vue'
-import TariffCard from '../../components/card/TariffCard.vue'
-import ActiveTicketsCard from '../../components/card/ActiveTicketsCard.vue'
-import ServicesCard from '../../components/card/ServicesCard.vue'
-import SupportCard from '../../components/card/SupportCard.vue'
-import TransactionsCard from '../../components/card/TransactionsCard.vue'
+import { billingClient, type TariffPlan } from '@/services/billingClient'
+import { useDashboardStore } from '@/store/dashboardStore'
+import BalanceCard from '@/components/card/BalanceCard.vue'
+import TariffCard from '@/components/card/TariffCard.vue'
+import ActiveTicketsCard from '@/components/card/ActiveTicketsCard.vue'
+import ServicesCard from '@/components/card/ServicesCard.vue'
+import SupportCard from '@/components/card/SupportCard.vue'
+import TransactionsCard from '@/components/card/TransactionsCard.vue'
 
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'tab', tab: string): void }>()

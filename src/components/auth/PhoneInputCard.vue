@@ -1,25 +1,31 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import axios from 'axios'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Phone, Info } from 'lucide-vue-next'
-import { useAuthStore } from "../../store/authFlowStore"
-import { startAuth, sendTelegramOtp, sendEmailOtp } from "../../services/authApi"
+import { Info, Phone } from 'lucide-vue-next'
 
-import BaseInput from '../ui/BaseInput.vue'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+import BaseInput from '@/components/ui/BaseInput.vue'
+import {
+  getLoginMethods,
+  startAuth,
+  type AuthApiErrorResponse,
+  type GetLoginMethodsResponse
+} from '@/services/authApi'
+import { useAuthStore } from '@/store/authFlowStore'
 
 import {
   extractLocalKgPhone,
   formatLocalKgPhone,
+  getKgPhoneValidationError,
+  isValidKgPhone,
   normalizeKgPhone,
-  isValidKgPhone
-} from '../../utils/phone'
-import { normalizeEmail } from '../../utils/email'
+} from '@/utils/phone'
 
 const router = useRouter()
 const auth = useAuthStore()
 
 const phone = ref('')
-const email = ref('')
 const error = ref('')
 const showTestNumbers = ref(false)
 const touched = ref(false)
@@ -41,17 +47,72 @@ const displayPhone = computed({
 const isValid = computed(() => isValidKgPhone(phone.value))
 
 const normalizedPhone = computed(() => normalizeKgPhone(phone.value))
-const normalizedEmail = computed(() => normalizeEmail(email.value))
+
+type StartAuthErrorCode =
+  | 'bad_request'
+  | 'conflict'
+  | 'internal_error'
+  | 'invalid_phone'
+  | 'not_found'
+  | 'service_unavailable'
+  | 'validation_error'
+
+const resolveLoginMethods = async (
+  phoneValue: string,
+  channel?: 'EMAIL' | 'TELEGRAM'
+): Promise<GetLoginMethodsResponse> => {
+  try {
+    return await getLoginMethods(phoneValue)
+  } catch {
+    return {
+      telegramSubscribed: channel === 'TELEGRAM',
+      emailOtpAvailable: true,
+      hasPassword: false,
+      requiresEmail: channel !== 'TELEGRAM',
+    }
+  }
+}
+
+const resolveStartAuthError = (exception: unknown): string => {
+  if (!axios.isAxiosError(exception)) {
+    return 'Ошибка сервера. Попробуйте позже.'
+  }
+
+  if (!exception.response) {
+    return 'Ошибка сети. Проверьте интернет.'
+  }
+
+  const code = exception.response.data?.code as StartAuthErrorCode | undefined
+
+  if (code === 'invalid_phone') {
+    return 'Поддерживаются только номера NurTelecom с кодом 500-509 или 700-709'
+  }
+
+  if (code === 'validation_error' || code === 'bad_request') {
+    return 'Введите номер в формате +996 и проверьте код оператора'
+  }
+
+  if (code === 'not_found') {
+    return 'Номер не найден. Проверьте правильность ввода.'
+  }
+
+  if (code === 'service_unavailable') {
+    return 'Сервис временно недоступен. Попробуйте позже.'
+  }
+
+  const message = (exception.response.data as AuthApiErrorResponse | undefined)?.message?.trim()
+  return message || 'Ошибка сервера. Попробуйте позже.'
+}
 
 const validatePhone = () => {
-
   if (!phone.value) {
     error.value = ''
     return
   }
 
-  if (!isValid.value) {
-    error.value = 'Введите корректный номер телефона'
+  const validationError = getKgPhoneValidationError(phone.value)
+  if (validationError) {
+    error.value = validationError
     return
   }
 
@@ -72,50 +133,51 @@ const handleContinue = async () => {
   if (!isValid.value) return
 
   try {
-
     const result = await startAuth(normalizedPhone.value)
-
-    auth.setPhone(normalizedPhone.value)
+    auth.startFlow(normalizedPhone.value)
 
     if (result.status === "NEED_EMAIL") {
+      auth.setLoginMethods({
+        telegramSubscribed: false,
+        hasPassword: false,
+      })
       auth.setEmailRequired(true)
 
-      router.push({ name: "email-input"})
+      await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
       return
     }
 
-    if (result.status === 'SELECT_METHOD') {
-      auth.setLoginMethods({ telegramSubscribed: true, hasPassword: true })
-      router.push({ name: 'login-method' })
+    if (result.status === "SELECT_METHOD") {
+      auth.setLoginMethods({
+        telegramSubscribed: false,
+        hasPassword: true,
+      })
+      await router.push({ name: ROUTE_NAMES.LOGIN_METHOD })
+      return
     }
 
     if (result.status === "OTP_SENT") {
-
       if (!result.channel) {
-        error.value = "Ошибка сервера"
+        error.value = "Не удалось определить канал отправки"
         return
       }
 
-      auth.setOtpChannel(result.channel)
-
-
-      if (result.channel === "TELEGRAM") {
-        await sendTelegramOtp(normalizedPhone.value)
-      }
-
-      if (result.channel === "EMAIL") {
-        await sendEmailOtp(normalizedPhone.value, normalizedEmail.value)
-      }
-
-      router.push({
-        name: "otp",
-        params: { channel: result.channel }
+      const methods = await resolveLoginMethods(normalizedPhone.value, result.channel)
+      auth.setLoginMethods({
+        telegramSubscribed: methods.telegramSubscribed,
+        hasPassword: methods.hasPassword,
       })
+      auth.setOtpChannel(result.channel)
+      auth.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_PHONE)
+      auth.setResendAvailableAt(result.resendAfter ?? 60)
 
+      await router.push({
+        name: ROUTE_NAMES.OTP,
+        params: { channel: result.channel },
+      })
     }
-
-  } catch (e) {
-    error.value = "Ошибка сервера"
+  } catch (exception: unknown) {
+    error.value = resolveStartAuthError(exception)
   }
 }
 </script>
@@ -129,7 +191,7 @@ const handleContinue = async () => {
     <h1>Вход в личный кабинет</h1>
     <p class="subtitle">Введите номер телефона для входа</p>
 
-    <div class="form-container">
+    <form class="form-container" @submit.prevent="handleContinue">
       <BaseInput
           label="Номер телефона"
           v-model="displayPhone"
@@ -147,11 +209,11 @@ const handleContinue = async () => {
       <button
           class="submit-btn"
           :disabled="!isValid"
-          @click="handleContinue"
+          type="submit"
       >
         Продолжить
       </button>
-    </div>
+    </form>
 
     <button
         type="button"

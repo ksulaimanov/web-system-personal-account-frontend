@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CreditCard, WifiOff } from 'lucide-vue-next'
-import { useDashboardStore } from '../../store/dashboardStore'
-import SkeletonBlock from './SkeletonBlock.vue'
+import { useDashboardStore } from '@/store/dashboardStore'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
 const store = useDashboardStore()
 </script>

@@ -1,5 +1,5 @@
 import axios, { type AxiosResponse } from 'axios'
-import http from './http'
+import http from '@/services/http'
 import type {
   BalanceDTO,
   OpenTicketDTO,
@@ -9,7 +9,7 @@ import type {
   TariffDTO,
   TariffPlanDTO,
   TransactionDTO,
-} from '../types/api/dto'
+} from '@/types/api/dto'
 import type {
   Profile,
   Service,
@@ -18,7 +18,7 @@ import type {
   Ticket,
   TicketStatus,
   Transaction,
-} from '../types/domain/profile'
+} from '@/types/domain/profile'
 
 export type ProfileClientStatus =
   | 'ok'

@@ -12,7 +12,9 @@
     "types": ["vite/client"],
 
     "baseUrl": ".",
-    "paths": {},
+    "paths": {
+      "@/*": ["src/*"]
+    },
 
     "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { WifiOff, ReceiptText } from 'lucide-vue-next'
-import { useDashboardStore } from '../../store/dashboardStore'
-import SkeletonBlock from './SkeletonBlock.vue'
+import { useDashboardStore } from '@/store/dashboardStore'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'go-to-details'): void }>()

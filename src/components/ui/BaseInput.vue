@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+
 defineOptions({
   inheritAttrs: false
 })
@@ -6,41 +8,35 @@ defineOptions({
 interface Props {
   label?: string
   error?: string
-  modelValue?: string | number
   type?: string
   placeholder?: string
 }
 
 withDefaults(defineProps<Props>(), {
-  modelValue: '',
   type: 'text',
   placeholder: ''
 })
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', value: string): void
-}>()
+const model = defineModel<string | number>({ default: '' })
 
-const onInput = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  emit('update:modelValue', target.value)
-}
+const inputId = useId()
 </script>
 
 <template>
   <div class="input-wrapper">
-    <label v-if="label" class="input-label">{{ label }}</label>
+    <label v-if="label" :for="inputId" class="input-label">{{ label }}</label>
 
     <div class="input-container" :class="{ 'has-error': !!error }">
       <slot name="prefix" />
       <input
+          :id="inputId"
           :type="type"
-          :value="modelValue"
+          v-model="model"
           :placeholder="placeholder"
-          @input="onInput"
           class="base-input"
           v-bind="$attrs"
       />
+      <slot name="suffix" />
     </div>
 
     <p v-if="error" class="error-text">{{ error }}</p>

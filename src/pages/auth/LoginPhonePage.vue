@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PhoneInputCard from '../../components/auth/PhoneInputCard.vue'
+import PhoneInputCard from '@/components/auth/PhoneInputCard.vue'
 </script>
 
 <template>

@@ -1,6 +1,6 @@
-import http from './http'
-import { profileClient } from './profileClient'
-import type { Ticket, TicketStatus } from '../types/domain/profile'
+import { profileClient } from '@/services/profileClient'
+import http from '@/services/http'
+import type { Ticket, TicketStatus } from '@/types/domain/profile'
 
 interface SupportTicketResponseDTO {
   id: string | number

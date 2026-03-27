@@ -72,11 +72,13 @@ import {
   House, Sliders, FileText, DollarSign, Settings, LogOut,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
-import { useDashboardStore } from '../../store/dashboardStore'
-import { useSessionStore }   from '../../store/sessionStore'
-import { useAuthStore } from '../../store/authFlowStore'
-import { logout as apiLogout } from '../../services/authApi'
-import DashboardPage from './DashboardPage.vue'
+
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+import DashboardPage from '@/pages/profile/DashboardPage.vue'
+import { logout as apiLogout } from '@/services/authApi'
+import { useAuthStore } from '@/store/authFlowStore'
+import { useDashboardStore } from '@/store/dashboardStore'
+import { useSessionStore } from '@/store/sessionStore'
 
 const router  = useRouter()
 const store   = useDashboardStore()
@@ -110,14 +112,18 @@ const logoutPending = ref(false)
 async function onLogout() {
   if (logoutPending.value) return
   logoutPending.value = true
+
   try {
     await apiLogout()
   } catch {
     //редиректим
+  } finally {
+    auth.resetSession()
+    session.logout()
+    logoutPending.value = false
   }
-  auth.resetSession()
-  session.logout()
-  router.push('/')
+
+  await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
 }
 </script>
 

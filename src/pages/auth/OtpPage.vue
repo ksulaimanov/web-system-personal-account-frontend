@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import OtpCard from '../../components/auth/OtpCard.vue'
+import OtpCard from '@/components/auth/OtpCard.vue'
 
 const props = defineProps<{
   channel: 'EMAIL' | 'TELEGRAM'

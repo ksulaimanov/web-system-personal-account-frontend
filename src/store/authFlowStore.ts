@@ -1,73 +1,107 @@
 import { defineStore } from 'pinia'
 
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+
 const PHONE_STORAGE_KEY = 'wspa.auth.phone'
 
+type OtpEntryRouteName =
+  | typeof ROUTE_NAMES.LOGIN_PHONE
+  | typeof ROUTE_NAMES.LOGIN_METHOD
+  | typeof ROUTE_NAMES.EMAIL_INPUT
+
 function readStoredPhone(): string {
-    if (typeof window === 'undefined') return ''
-    return window.localStorage.getItem(PHONE_STORAGE_KEY) ?? ''
+  if (typeof window === 'undefined') {
+    return ''
+  }
+
+  return window.localStorage.getItem(PHONE_STORAGE_KEY) ?? ''
 }
 
 interface AuthState {
-    phone: string
-    email: string
-    channel: string
-    emailRequired: boolean
-    telegramSubscribed: boolean
-    hasPassword: boolean
-    otpChannel: 'EMAIL' | 'TELEGRAM' | null
-    resendAvailableAt: number | null
+  phone: string
+  email: string
+  emailRequired: boolean
+  telegramSubscribed: boolean
+  hasPassword: boolean
+  otpChannel: 'EMAIL' | 'TELEGRAM' | null
+  otpEntryRouteName: OtpEntryRouteName | null
+  resendAvailableAt: number | null
 }
 
 export const useAuthStore = defineStore('auth', {
-    state: (): AuthState => ({
-        phone: readStoredPhone(),
-        email: '',
-        channel: '',
-        emailRequired: false,
-        telegramSubscribed: false,
-        hasPassword: false,
-        otpChannel: null,
-        resendAvailableAt: null
-    }),
+  state: (): AuthState => ({
+    phone: readStoredPhone(),
+    email: '',
+    emailRequired: false,
+    telegramSubscribed: false,
+    hasPassword: false,
+    otpChannel: null,
+    otpEntryRouteName: null,
+    resendAvailableAt: null,
+  }),
 
-    actions: {
-        setPhone(phone: string) {
-            this.phone = phone
-            if (typeof window !== 'undefined') {
-                window.localStorage.setItem(PHONE_STORAGE_KEY, phone)
-            }
-        },
-        setEmail(email: string) {
-            this.email = email
-        },
-        setEmailRequired(required: boolean) {
-            this.emailRequired = required
-        },
-        setLoginMethods(payload: { telegramSubscribed: boolean; hasPassword: boolean }) {
-            this.telegramSubscribed = payload.telegramSubscribed
-            this.hasPassword = payload.hasPassword
-        },
-        setOtpChannel(channel: 'EMAIL' | 'TELEGRAM') {
-            this.otpChannel = channel
-        },
-        setResendAvailableAt(seconds: number) {
-            this.resendAvailableAt = Date.now() + seconds * 1000
-        },
-        clearResendTimer() {
-            this.resendAvailableAt = null
-        },
-        resetSession() {
-            this.phone = ''
-            this.email = ''
-            this.channel = ''
-            this.emailRequired = false
-            this.telegramSubscribed = false
-            this.hasPassword = false
-            this.otpChannel = null
-            this.resendAvailableAt = null
-            if (typeof window !== 'undefined') {
-                window.localStorage.removeItem(PHONE_STORAGE_KEY)
-            }
-        }
-    }
+  actions: {
+    setPhone(phone: string) {
+      this.phone = phone
+
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(PHONE_STORAGE_KEY, phone)
+      }
+    },
+
+    startFlow(phone: string) {
+      this.setPhone(phone)
+      this.email = ''
+      this.emailRequired = false
+      this.telegramSubscribed = false
+      this.hasPassword = false
+      this.otpChannel = null
+      this.otpEntryRouteName = null
+      this.resendAvailableAt = null
+    },
+
+    setEmail(email: string) {
+      this.email = email
+    },
+
+    setEmailRequired(required: boolean) {
+      this.emailRequired = required
+    },
+
+    setLoginMethods(payload: { telegramSubscribed: boolean; hasPassword: boolean }) {
+      this.telegramSubscribed = payload.telegramSubscribed
+      this.hasPassword = payload.hasPassword
+    },
+
+    setOtpChannel(channel: 'EMAIL' | 'TELEGRAM') {
+      this.otpChannel = channel
+    },
+
+    setOtpEntryRouteName(routeName: OtpEntryRouteName) {
+      this.otpEntryRouteName = routeName
+    },
+
+    setResendAvailableAt(seconds: number) {
+      this.resendAvailableAt = Date.now() + seconds * 1000
+    },
+
+    clearOtpState() {
+      this.otpChannel = null
+      this.otpEntryRouteName = null
+      this.resendAvailableAt = null
+    },
+
+    resetSession() {
+      this.phone = ''
+      this.email = ''
+      this.emailRequired = false
+      this.telegramSubscribed = false
+      this.hasPassword = false
+      this.clearOtpState()
+
+      if (typeof window !== 'undefined') {
+        window.localStorage.removeItem(PHONE_STORAGE_KEY)
+      }
+    },
+  },
 })
