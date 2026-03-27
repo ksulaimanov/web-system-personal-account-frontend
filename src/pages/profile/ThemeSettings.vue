@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Palette } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 
 type ThemeMode = 'light' | 'dark'
@@ -9,10 +10,17 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
 
 <template>
   <section class="theme-settings" role="tabpanel" aria-label="Настройки темы">
-    <h2 class="title">Настройки темы</h2>
-    <p class="subtitle">Управление темой интерфейса</p>
-
     <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" aria-hidden="true">
+          <Palette :size="22" />
+        </div>
+        <div class="card-head-text">
+          <h2 class="card-head-title">Тема оформления</h2>
+          <p class="card-head-desc">Выберите светлую или тёмную тему</p>
+        </div>
+      </div>
+
       <div class="row">
         <p class="row-title">Светлая / Тёмная</p>
         <label class="switch" aria-label="Переключить тему">
@@ -37,24 +45,49 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
   padding: 24px 0 40px;
 }
 
-.title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.subtitle {
-  margin: 8px 0 20px;
-  font-size: 14px;
-  color: #64748b;
-}
-
 .card {
   background: #fff;
   border: 1px solid #e6eaf2;
   border-radius: 16px;
   padding: 18px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.card-head-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.card-head-text {
+  min-width: 0;
+}
+
+.card-head-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.card-head-desc {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.35;
 }
 
 .row {
