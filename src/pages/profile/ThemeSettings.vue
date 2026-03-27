@@ -23,6 +23,11 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
       <p class="current-theme">
         Текущая тема: <strong>{{ themeLabel }}</strong>
       </p>
+
+      <div class="preview" :class="`preview--${theme}`">
+        <p class="preview-title">{{ themeLabel }} тема</p>
+        <p class="preview-text">Локальный предпросмотр изменения темы.</p>
+      </div>
     </div>
   </section>
 </template>
@@ -68,7 +73,7 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
 }
 
 .current-theme {
-  margin: 0;
+  margin: 0 0 12px;
   font-size: 15px;
   color: #334155;
 }
@@ -113,5 +118,35 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
 
 .switch input:checked + .slider::before {
   transform: translateX(22px);
+}
+
+.preview {
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.preview-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.preview-text {
+  margin: 0;
+  font-size: 13px;
+}
+
+.preview--light {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+.preview--dark {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #1e293b;
 }
 </style>
