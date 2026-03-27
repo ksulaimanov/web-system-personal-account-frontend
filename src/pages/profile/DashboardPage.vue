@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { X } from 'lucide-vue-next'
 import { billingClient, type TariffPlan } from '@/services/billingClient'
 import { useDashboardStore } from '@/store/dashboardStore'
+import { useServicesStore } from '@/store/servicesStore'
 import BalanceCard from '@/components/card/BalanceCard.vue'
 import TariffCard from '@/components/card/TariffCard.vue'
 import ActiveTicketsCard from '@/components/card/ActiveTicketsCard.vue'
@@ -11,6 +12,7 @@ import SupportCard from '@/components/card/SupportCard.vue'
 import TransactionsCard from '@/components/card/TransactionsCard.vue'
 
 const store = useDashboardStore()
+const servicesStore = useServicesStore()
 const emit  = defineEmits<{ (e: 'tab', tab: string): void }>()
 
 const showTariffModal = ref(false)
@@ -64,6 +66,7 @@ async function submitTariffChange(tariffId: string) {
 
 onMounted(() => {
   store.initDashboard()
+  servicesStore.initCatalog()
 })
 </script>
 
@@ -216,7 +219,6 @@ onMounted(() => {
   transition: border-color 0.15s;
   appearance: auto;
 }
-.field-input:focus { border-color: #2563eb; background: #fff; }
 
 .error-msg {
   margin-top: 12px;
@@ -227,22 +229,6 @@ onMounted(() => {
   border-radius: 8px;
   padding: 8px 12px;
 }
-
-.btn-submit {
-  margin-top: 22px;
-  width: 100%;
-  height: 48px;
-  border-radius: 14px;
-  border: none;
-  background: #2563eb;
-  color: #fff;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
-}
-.btn-submit:hover:not(:disabled) { background: #1d4ed8; }
-.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .modal-placeholder {
   color: #64748b;
@@ -311,10 +297,6 @@ onMounted(() => {
   color: #64748b;
 }
 
-.modal-enter-active,
-.modal-leave-active { transition: opacity 0.2s; }
-.modal-enter-from,
-.modal-leave-to { opacity: 0; }
 .modal-enter-active .modal,
 .modal-leave-active .modal { transition: transform 0.2s; }
 .modal-enter-from .modal  { transform: scale(0.96) translateY(8px); }

@@ -56,6 +56,10 @@
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
 
+      <ServicesPage
+        v-else-if="activeTab === 'services'"
+      />
+
       <div v-else class="stub" role="tabpanel">
         <component :is="currentTab.icon" :size="38" class="stub-icon" />
         <p class="stub-title">{{ currentTab.label }}</p>
@@ -118,7 +122,6 @@ async function onLogout() {
   try {
     await apiLogout()
   } catch {
-    //редиректим
   } finally {
     auth.resetSession()
     session.logout()

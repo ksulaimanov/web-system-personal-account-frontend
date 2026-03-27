@@ -1,6 +1,6 @@
 import { defineStore } from "pinia"
 import { ref, computed } from "vue"
-import { profileClient, type Profile, type Service } from "@/services/profileClient"
+import { profileClient, type Profile } from "@/services/profileClient"
 import { billingClient, type Tariff, type Transaction } from "@/services/billingClient"
 import { supportClient, type Ticket } from "@/services/supportClient"
 
@@ -9,8 +9,6 @@ type LoadState = "idle" | "loading" | "success" | "error"
 export const useCardStore = defineStore("card", () => {
   const profileState = ref<LoadState>("idle")
   const profile = ref<Profile | null>(null)
-  const services = ref<Service[]>([])
-  const servicesState = ref<LoadState>("idle")
 
   const tariffState = ref<LoadState>("idle")
   const tariff = ref<Tariff | null>(null)
@@ -38,18 +36,6 @@ export const useCardStore = defineStore("card", () => {
     profileState.value = "error"
   }
 
-  async function loadServices() {
-    servicesState.value = "loading"
-    const result = await profileClient.getServices()
-    services.value = result.data
-
-    if (result.ok || result.status === "not_found") {
-      servicesState.value = "success"
-      return
-    }
-
-    servicesState.value = "error"
-  }
 
   async function loadTariff() {
     tariffState.value = "loading"
@@ -88,7 +74,6 @@ export const useCardStore = defineStore("card", () => {
 
   function initCard() {
     if (profileState.value === 'idle' || profileState.value === 'error') loadProfile()
-    if (servicesState.value === 'idle' || servicesState.value === 'error') loadServices()
     if (tariffState.value === 'idle' || tariffState.value === 'error') loadTariff()
     if (transactionsState.value === 'idle' || transactionsState.value === 'error') loadTransactions()
     if (ticketsState.value === 'idle' || ticketsState.value === 'error') loadTickets()
@@ -97,8 +82,6 @@ export const useCardStore = defineStore("card", () => {
   return {
     profileState,
     profile,
-    servicesState,
-    services,
     tariffState,
     tariff,
     transactionsState,
