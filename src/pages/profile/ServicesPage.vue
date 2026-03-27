@@ -121,17 +121,19 @@ watch(() => store.catalogState, (state) => {
                 v-for="svc in [...group.enabled, ...group.available]"
                 :key="svc.id"
                 class="service-row"
+                :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
               >
                 <div class="service-info">
                   <div class="service-name">{{ svc.title }}</div>
                   <div v-if="svc.subTitle" class="service-desc">{{ svc.subTitle }}</div>
                   <div class="service-price">{{ formatCost(svc.cost) }} сом/мес</div>
                 </div>
-                <label class="toggle">
+                <label class="toggle" :class="{ 'toggle--pending': store.isServicePending(svc.id) }">
                   <input
                     type="checkbox"
                     :checked="svc.enabled"
-                    @change.prevent
+                    :disabled="store.isServicePending(svc.id)"
+                    @change="store.toggleService(svc)"
                   />
                   <span class="slider" aria-hidden="true" />
                 </label>
@@ -313,6 +315,22 @@ watch(() => store.catalogState, (state) => {
 }
 .toggle input:checked + .slider { background: #22c55e; }
 .toggle input:checked + .slider::after { transform: translateX(20px); }
+.toggle input:disabled { cursor: not-allowed; }
+.toggle--pending {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.toggle--pending .slider::after {
+  animation: pulse-dot 1s infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.service-row--pending {
+  opacity: 0.7;
+  pointer-events: none;
+}
 
 .summary-card {
   padding: 20px 24px;

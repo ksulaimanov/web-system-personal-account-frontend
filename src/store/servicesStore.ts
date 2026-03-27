@@ -26,6 +26,12 @@ export const useServicesStore = defineStore('services', () => {
     }))
   })
 
+  const pendingServiceIds = ref<Set<string>>(new Set())
+
+  function isServicePending(id: string): boolean {
+    return pendingServiceIds.value.has(id)
+  }
+
   async function loadCatalog() {
     catalogState.value = 'loading'
 
@@ -44,6 +50,38 @@ export const useServicesStore = defineStore('services', () => {
     catalogState.value = allOk ? 'success' : 'error'
   }
 
+  async function refetchServices() {
+    const [enResult, avResult] = await Promise.all([
+      servicesClient.getEnabledServices(),
+      servicesClient.getAvailableServices(),
+    ])
+
+    if (enResult.ok) enabledServices.value = enResult.data
+    if (avResult.ok) availableServices.value = avResult.data
+  }
+
+  async function toggleService(service: Service) {
+    if (pendingServiceIds.value.has(service.id)) return
+
+    const next = new Set(pendingServiceIds.value)
+    next.add(service.id)
+    pendingServiceIds.value = next
+
+    try {
+      const result = service.enabled
+        ? await servicesClient.disableService(service.id)
+        : await servicesClient.enableService(service.id)
+
+      if (result.ok) {
+        await refetchServices()
+      }
+    } finally {
+      const after = new Set(pendingServiceIds.value)
+      after.delete(service.id)
+      pendingServiceIds.value = after
+    }
+  }
+
   function initCatalog() {
     if (catalogState.value === 'idle' || catalogState.value === 'error') {
       loadCatalog()
@@ -55,9 +93,12 @@ export const useServicesStore = defineStore('services', () => {
     categories,
     enabledServices,
     availableServices,
+    pendingServiceIds,
     catalog,
+    isServicePending,
     loadCatalog,
     initCatalog,
+    toggleService,
   }
 })
 
