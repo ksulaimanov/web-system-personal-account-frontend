@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { Moon, Palette, Sun } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
 type ThemeMode = 'light' | 'dark'
 
 const theme = ref<ThemeMode>('light')
-const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 'Тёмная'))
 </script>
 
 <template>
@@ -50,14 +49,6 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
             <span class="theme-option-label">Тёмная</span>
           </span>
         </label>
-      </div>
-      <p class="current-theme">
-        Текущая тема: <strong>{{ themeLabel }}</strong>
-      </p>
-
-      <div class="preview" :class="`preview--${theme}`">
-        <p class="preview-title">{{ themeLabel }} тема</p>
-        <p class="preview-text">Локальный предпросмотр изменения темы.</p>
       </div>
     </div>
   </section>
@@ -117,7 +108,6 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-bottom: 12px;
 }
 
 .theme-option {
@@ -172,41 +162,5 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
   font-size: 15px;
   font-weight: 600;
   color: #0f172a;
-}
-
-.current-theme {
-  margin: 0 0 12px;
-  font-size: 15px;
-  color: #334155;
-}
-
-.preview {
-  border-radius: 12px;
-  padding: 14px;
-  border: 1px solid transparent;
-  transition: all 0.2s ease;
-}
-
-.preview-title {
-  margin: 0 0 6px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.preview-text {
-  margin: 0;
-  font-size: 13px;
-}
-
-.preview--light {
-  background: #f8fafc;
-  color: #0f172a;
-  border-color: #e2e8f0;
-}
-
-.preview--dark {
-  background: #0f172a;
-  color: #e2e8f0;
-  border-color: #1e293b;
 }
 </style>
