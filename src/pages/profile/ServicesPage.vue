@@ -131,7 +131,7 @@ watch(() => store.catalogState, (state) => {
                 <label class="toggle" :class="{ 'toggle--pending': store.isServicePending(svc.id) }">
                   <input
                     type="checkbox"
-                    :checked="svc.enabled"
+                    :checked="store.getEffectiveEnabled(svc)"
                     :disabled="store.isServicePending(svc.id)"
                     @change="store.toggleService(svc)"
                   />
@@ -328,7 +328,7 @@ watch(() => store.catalogState, (state) => {
   50% { opacity: 0.4; }
 }
 .service-row--pending {
-  opacity: 0.7;
+  opacity: 0.75;
   pointer-events: none;
 }
 

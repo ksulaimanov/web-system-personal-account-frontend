@@ -27,9 +27,15 @@ export const useServicesStore = defineStore('services', () => {
   })
 
   const pendingServiceIds = ref<Set<string>>(new Set())
+  const optimisticOverrides = ref<Map<string, boolean>>(new Map())
 
   function isServicePending(id: string): boolean {
     return pendingServiceIds.value.has(id)
+  }
+
+  function getEffectiveEnabled(service: Service): boolean {
+    const override = optimisticOverrides.value.get(service.id)
+    return override !== undefined ? override : service.enabled
   }
 
   async function loadCatalog() {
@@ -63,9 +69,14 @@ export const useServicesStore = defineStore('services', () => {
   async function toggleService(service: Service) {
     if (pendingServiceIds.value.has(service.id)) return
 
-    const next = new Set(pendingServiceIds.value)
-    next.add(service.id)
-    pendingServiceIds.value = next
+    const nextPending = new Set(pendingServiceIds.value)
+    nextPending.add(service.id)
+    pendingServiceIds.value = nextPending
+
+    const targetEnabled = !service.enabled
+    const nextOverrides = new Map(optimisticOverrides.value)
+    nextOverrides.set(service.id, targetEnabled)
+    optimisticOverrides.value = nextOverrides
 
     try {
       const result = service.enabled
@@ -76,9 +87,13 @@ export const useServicesStore = defineStore('services', () => {
         await refetchServices()
       }
     } finally {
-      const after = new Set(pendingServiceIds.value)
-      after.delete(service.id)
-      pendingServiceIds.value = after
+      const afterPending = new Set(pendingServiceIds.value)
+      afterPending.delete(service.id)
+      pendingServiceIds.value = afterPending
+
+      const afterOverrides = new Map(optimisticOverrides.value)
+      afterOverrides.delete(service.id)
+      optimisticOverrides.value = afterOverrides
     }
   }
 
@@ -94,8 +109,10 @@ export const useServicesStore = defineStore('services', () => {
     enabledServices,
     availableServices,
     pendingServiceIds,
+    optimisticOverrides,
     catalog,
     isServicePending,
+    getEffectiveEnabled,
     loadCatalog,
     initCatalog,
     toggleService,
