@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted } from "vue"
 import { useCardStore } from "@/store/cardStore"
+
+import { useServicesStore } from "@/store/servicesStore"
 import BalanceCard from "@/components/card/BalanceCard.vue"
 import TariffCard from "@/components/card/TariffCard.vue"
 import ActiveTicketsCard from "@/components/card/ActiveTicketsCard.vue"
@@ -9,6 +11,7 @@ import SupportCard from "@/components/card/SupportCard.vue"
 import TransactionsCard from "@/components/card/TransactionsCard.vue"
 
 const store = useCardStore()
+const servicesStore = useServicesStore()
 const emit = defineEmits<{ (e: "tab", tab: string): void }>()
 
 function onCreateTicket() {
@@ -20,6 +23,7 @@ function onChangeTariff() {
 
 onMounted(() => {
   store.initCard()
+  servicesStore.initCatalog()
 })
 </script>
 

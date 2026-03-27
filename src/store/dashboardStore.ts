@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { profileClient } from '@/services/profileClient'
 import { billingClient } from '@/services/billingClient'
 import { supportClient } from '@/services/supportClient'
-import type { Profile, Service, Tariff, Transaction, Ticket } from '@/types/domain/profile'
+import type { Profile, Tariff, Transaction, Ticket } from '@/types/domain/profile'
 
 export type LoadState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -11,8 +11,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   const profileState = ref<LoadState>('idle')
   const profile = ref<Profile | null>(null)
-  const servicesState = ref<LoadState>('idle')
-  const services = ref<Service[]>([])
 
   const tariffState = ref<LoadState>('idle')
   const tariff = ref<Tariff | null>(null)
@@ -39,18 +37,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     profileState.value = 'error'
   }
 
-  async function loadServices() {
-    servicesState.value = 'loading'
-    const result = await profileClient.getServices()
-    services.value = result.data
-
-    if (result.ok || result.status === 'not_found') {
-      servicesState.value = 'success'
-      return
-    }
-
-    servicesState.value = 'error'
-  }
 
   async function loadTariff() {
     tariffState.value = 'loading'
@@ -82,18 +68,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     }
   }
 
-  async function toggleService(id: string) {
-    const service = services.value.find(item => item.id === id)
-    if (!service) return
-
-    const previousState = service.enabled
-    service.enabled = !previousState
-
-    const result = await profileClient.toggleService(id, service.enabled)
-    if (!result.ok) {
-      service.enabled = previousState
-    }
-  }
 
   async function createTicket(title: string, category: string): Promise<void> {
     const ticket = await supportClient.createTicket(title, category)
@@ -102,7 +76,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   function initDashboard() {
     if (profileState.value === 'idle' || profileState.value === 'error') loadProfile()
-    if (servicesState.value === 'idle' || servicesState.value === 'error') loadServices()
     if (tariffState.value === 'idle' || tariffState.value === 'error') loadTariff()
     if (transactionsState.value === 'idle' || transactionsState.value === 'error') loadTransactions()
     if (ticketsState.value === 'idle' || ticketsState.value === 'error') loadTickets()
@@ -110,11 +83,10 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   return {
     profileState, profile,
-    servicesState, services,
     tariffState, tariff,
     transactionsState, transactions,
     ticketsState, tickets,
     activeTicketsCount,
-    initDashboard, createTicket, loadTickets, toggleService, loadTariff,
+    initDashboard, createTicket, loadTickets, loadTariff,
   }
 })

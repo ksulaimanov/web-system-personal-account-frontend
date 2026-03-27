@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { X } from 'lucide-vue-next'
 import { billingClient, type TariffPlan } from '@/services/billingClient'
 import { useDashboardStore } from '@/store/dashboardStore'
+import { useServicesStore } from '@/store/servicesStore'
 import BalanceCard from '@/components/card/BalanceCard.vue'
 import TariffCard from '@/components/card/TariffCard.vue'
 import ActiveTicketsCard from '@/components/card/ActiveTicketsCard.vue'
@@ -11,6 +12,7 @@ import SupportCard from '@/components/card/SupportCard.vue'
 import TransactionsCard from '@/components/card/TransactionsCard.vue'
 
 const store = useDashboardStore()
+const servicesStore = useServicesStore()
 const emit  = defineEmits<{ (e: 'tab', tab: string): void }>()
 
 const showTariffModal = ref(false)
@@ -64,6 +66,7 @@ async function submitTariffChange(tariffId: string) {
 
 onMounted(() => {
   store.initDashboard()
+  servicesStore.initCatalog()
 })
 </script>
 
