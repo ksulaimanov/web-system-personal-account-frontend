@@ -55,6 +55,10 @@
         @tab="activeTab = $event"
       />
 
+      <ServicesPage
+        v-else-if="activeTab === 'services'"
+      />
+
       <div v-else class="stub" role="tabpanel">
         <component :is="currentTab.icon" :size="38" class="stub-icon" />
         <p class="stub-title">{{ currentTab.label }}</p>
@@ -75,6 +79,7 @@ import type { Component } from 'vue'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
+import ServicesPage from '@/pages/profile/ServicesPage.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useDashboardStore } from '@/store/dashboardStore'
