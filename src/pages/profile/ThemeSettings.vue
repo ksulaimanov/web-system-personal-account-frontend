@@ -13,10 +13,15 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
     <p class="subtitle">Управление темой интерфейса</p>
 
     <div class="card">
+      <div class="row">
+        <p class="row-title">Светлая / Тёмная</p>
+        <label class="switch" aria-label="Переключить тему">
+          <input v-model="theme" type="checkbox" true-value="dark" false-value="light" />
+          <span class="slider" />
+        </label>
+      </div>
       <p class="current-theme">
         Текущая тема: <strong>{{ themeLabel }}</strong>
-      </p>
-      <p class="hint">
       </p>
     </div>
   </section>
@@ -47,15 +52,66 @@ const themeLabel = computed(() => (theme.value === 'light' ? 'Светлая' : 
   padding: 18px;
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.row-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
 .current-theme {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 15px;
   color: #334155;
 }
 
-.hint {
-  margin: 0;
-  font-size: 13px;
-  color: #64748b;
+.switch {
+  position: relative;
+  width: 50px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.2s ease;
+}
+
+.slider::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+}
+
+.switch input:checked + .slider {
+  background: #2563eb;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(22px);
 }
 </style>
