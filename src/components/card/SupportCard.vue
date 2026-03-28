@@ -74,8 +74,8 @@ function formatDate(iso: string): string {
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 22px 24px;
@@ -92,7 +92,7 @@ function formatDate(iso: string): string {
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin: 0;
 }
 
@@ -117,25 +117,25 @@ function formatDate(iso: string): string {
 .list { display: flex; flex-direction: column; gap: 10px; }
 
 .ticket-row {
-  border: 1px solid #eef2f7;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: #fff;
+  background: var(--card);
 }
 
 .ticket-title {
   font-size: 14px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin-bottom: 4px;
 }
 .ticket-date {
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted-foreground);
 }
 
 .badge {
@@ -158,7 +158,7 @@ function formatDate(iso: string): string {
   justify-content: center;
   gap: 8px;
   padding: 32px 0;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
 }
