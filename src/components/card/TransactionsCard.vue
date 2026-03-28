@@ -69,8 +69,8 @@ function formatCurrency(currency: string): string {
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 22px 24px;
@@ -85,7 +85,7 @@ function formatCurrency(currency: string): string {
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin: 0;
 }
 
@@ -94,7 +94,7 @@ function formatCurrency(currency: string): string {
   grid-template-columns: 130px 1fr 150px;
   gap: 12px;
   padding: 10px 12px;
-  color: #64748b;
+  color: var(--muted-foreground);
   font-weight: 600;
   font-size: 12px;
   text-transform: uppercase;
@@ -106,21 +106,21 @@ function formatCurrency(currency: string): string {
   grid-template-columns: 130px 1fr 150px;
   gap: 12px;
   padding: 14px 12px;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--border);
   align-items: center;
 }
 
 .row--skeleton {
   display: flex;
   gap: 12px;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--border);
   padding: 14px 12px;
   align-items: center;
 }
 
-.cell { font-size: 14px; color: #0f172a; }
-.date-cell  { color: #64748b; font-size: 13px; }
-.desc-cell  { color: #0f172a; }
+.cell { font-size: 14px; color: var(--card-foreground); }
+.date-cell  { color: var(--muted-foreground); font-size: 13px; }
+.desc-cell  { color: var(--card-foreground); }
 .amount-cell { font-weight: 600; }
 .right      { text-align: right; }
 .pos        { color: #16a34a; }
@@ -149,7 +149,7 @@ function formatCurrency(currency: string): string {
   justify-content: center;
   gap: 8px;
   padding: 32px 0;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
 }
