@@ -68,8 +68,8 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 22px 24px;
@@ -85,7 +85,7 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin: 0;
 }
 .link-btn {
@@ -120,28 +120,28 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 }
 
 .service-row {
-  border: 1px solid #eef2f7;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #fff;
+  background: var(--card);
 }
 .service-name {
   font-size: 16px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin-bottom: 3px;
 }
 .service-desc {
   font-size: 14px;
-  color: #64748b;
+  color: var(--muted-foreground);
 }
 .service-price {
   font-size: 16px;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin-top: 4px;
   font-weight: 600;
 }
@@ -157,7 +157,7 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 .slider {
   position: absolute;
   inset: 0;
-  background: #d1d9e6;
+  background: var(--muted-foreground);
   border-radius: 999px;
   transition: background 0.2s;
 }
@@ -197,7 +197,7 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   justify-content: center;
   gap: 8px;
   padding: 32px 0;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
 }
