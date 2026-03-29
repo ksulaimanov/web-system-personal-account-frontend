@@ -1,5 +1,14 @@
 {
   "meta": {
     "localeName": "Кыргызча"
+  },
+  "settings": {
+    "language": {
+      "title": "Интерфейстин тили",
+      "description": "Каалаган тилиңизди тандаңыз",
+      "optionRu": "Орусча",
+      "optionKy": "Кыргызча",
+      "optionEn": "Англисче"
+    }
   }
 }

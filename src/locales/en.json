@@ -1,5 +1,14 @@
 {
   "meta": {
     "localeName": "English"
+  },
+  "settings": {
+    "language": {
+      "title": "Interface language",
+      "description": "Choose your preferred language",
+      "optionRu": "Russian",
+      "optionKy": "Kyrgyz",
+      "optionEn": "English"
+    }
   }
 }
