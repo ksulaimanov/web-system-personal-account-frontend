@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { Globe } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
+import { ref } from 'vue'
+
+import type { AppLocale } from '@/i18n/localeStorage'
 
 const { t } = useI18n()
+
+const selectedLocale = ref<AppLocale>('ru')
 </script>
 
 <template>
@@ -27,9 +32,50 @@ const { t } = useI18n()
       </div>
 
       <div
-        class="language-pick-placeholder"
-        aria-hidden="true"
-      />
+        class="language-pick"
+        role="radiogroup"
+        aria-labelledby="settings-language-heading"
+      >
+        <label
+          class="language-option"
+          :class="{ 'language-option--active': selectedLocale === 'ru' }"
+        >
+          <input
+            v-model="selectedLocale"
+            class="language-option-input"
+            type="radio"
+            name="app-locale"
+            value="ru"
+          />
+          <span class="language-option-label">{{ t('settings.language.optionRu') }}</span>
+        </label>
+        <label
+          class="language-option"
+          :class="{ 'language-option--active': selectedLocale === 'ky' }"
+        >
+          <input
+            v-model="selectedLocale"
+            class="language-option-input"
+            type="radio"
+            name="app-locale"
+            value="ky"
+          />
+          <span class="language-option-label">{{ t('settings.language.optionKy') }}</span>
+        </label>
+        <label
+          class="language-option"
+          :class="{ 'language-option--active': selectedLocale === 'en' }"
+        >
+          <input
+            v-model="selectedLocale"
+            class="language-option-input"
+            type="radio"
+            name="app-locale"
+            value="en"
+          />
+          <span class="language-option-label">{{ t('settings.language.optionEn') }}</span>
+        </label>
+      </div>
     </div>
   </section>
 </template>
@@ -86,11 +132,7 @@ const { t } = useI18n()
   line-height: 1.35;
 }
 
-.language-pick-placeholder {
+.language-pick {
   margin-top: 18px;
-  min-height: 56px;
-  border-radius: 12px;
-  border: 1px dashed #e2e8f0;
-  background: #f8fafc;
 }
 </style>
