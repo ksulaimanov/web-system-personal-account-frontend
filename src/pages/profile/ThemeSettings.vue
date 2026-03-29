@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { Moon, Palette, Sun } from 'lucide-vue-next'
-import { ref } from 'vue'
+import { computed } from 'vue'
 
-type ThemeMode = 'light' | 'dark'
+import { useThemeStore } from '@/store/themeStore'
+import type { Theme } from '@/store/themeStore'
 
-const theme = ref<ThemeMode>('light')
+const themeStore = useThemeStore()
+
+const theme = computed<Theme>({
+  get: () => themeStore.theme,
+  set: (value) => {
+    themeStore.setTheme(value)
+  },
+})
 </script>
 
 <template>
