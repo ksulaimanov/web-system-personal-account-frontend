@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import { Globe } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-import { ref } from 'vue'
+import { computed } from 'vue'
 
 import type { AppLocale } from '@/i18n/localeStorage'
+import { useLocaleStore } from '@/store/localeStore'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const localeStore = useLocaleStore()
 
-const selectedLocale = ref<AppLocale>('ru')
+const selectedLocale = computed<AppLocale>({
+  get: () => locale.value as AppLocale,
+  set: (v) => {
+    localeStore.setLocale(v)
+  },
+})
 </script>
 
 <template>
