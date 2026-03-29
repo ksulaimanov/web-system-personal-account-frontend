@@ -49,8 +49,8 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 24px;
@@ -79,25 +79,26 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
 .card-label {
   font-size: 15px;
   font-weight: 400;
-  color: #64748b;
+  color: var(--muted-foreground);
 }
 
 .tariff-name {
   font-size: 24px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin-bottom: 6px;
   line-height: 1.2;
 }
+
 .card-price {
   font-size: 14px;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin-bottom: 6px;
 }
 
 .card-sub {
   font-size: 13px;
-  color: #64748b;
+  color: var(--muted-foreground);
   margin-bottom: 20px;
   flex: 1;
 }
@@ -106,9 +107,9 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
   width: 100%;
   height: 48px;
   border-radius: 12px;
-  border: 1.5px solid #d1d9e6;
-  background: #f6f8fa;
-  color: #0f172a;
+  border: 1.5px solid var(--border);
+  background: var(--muted);
+  color: var(--card-foreground);
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
@@ -117,7 +118,7 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
 }
 
 .action-btn:hover {
-  background: #edf0f7;
+  background: var(--accent);
   border-color: #2563eb;
 }
 
@@ -129,7 +130,7 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
   gap: 8px;
   flex: 1;
   min-height: 120px;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
   text-align: center;
