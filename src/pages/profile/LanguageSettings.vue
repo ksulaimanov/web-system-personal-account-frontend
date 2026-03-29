@@ -95,7 +95,7 @@ const selectedLocale = computed<AppLocale>({
 
 <style scoped>
 .language-settings {
-  padding: 0 0 16px;
+  padding: 0;
 }
 
 .card {
@@ -109,6 +109,7 @@ const selectedLocale = computed<AppLocale>({
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  margin-bottom: 18px;
 }
 
 .card-head-icon {
@@ -149,7 +150,6 @@ const selectedLocale = computed<AppLocale>({
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin-top: 18px;
 }
 
 .language-option {
@@ -180,7 +180,10 @@ const selectedLocale = computed<AppLocale>({
   border-radius: 12px;
   border: 2px solid #e6eaf2;
   background: #fff;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .language-option--active .language-option-inner {
@@ -199,6 +202,11 @@ const selectedLocale = computed<AppLocale>({
   color: #0f172a;
   text-align: center;
   line-height: 1.25;
+  transition: color 0.15s ease;
+}
+
+.language-option--active .language-option-label {
+  color: #2563eb;
 }
 
 @media (max-width: 520px) {

@@ -8,6 +8,7 @@ import type { Component } from 'vue'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
+import LanguageSettings from '@/pages/profile/LanguageSettings.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
@@ -141,6 +142,15 @@ async function onLogout() {
         @tab="activeTab = $event"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
+
+      <div
+        v-else-if="activeTab === 'settings'"
+        class="profile-settings"
+        role="tabpanel"
+        aria-label="Настройки"
+      >
+        <LanguageSettings />
+      </div>
 
       <div v-else class="stub" role="tabpanel">
         <component :is="currentTab.icon" :size="38" class="stub-icon" />
@@ -307,6 +317,15 @@ async function onLogout() {
 .tab--active { color: #2563eb; }
 .tab--active::after { background: #2563eb; }
 
+.profile-settings {
+  padding: 20px 0 40px;
+  margin: 0 -24px;
+  padding-left: 24px;
+  padding-right: 24px;
+  background: #f1f5f9;
+  min-height: 360px;
+}
+
 .stub {
   display: flex;
   flex-direction: column;
@@ -325,6 +344,11 @@ async function onLogout() {
   .brand-title { display: none; }
   .tab { padding: 14px 14px 12px; gap: 5px; font-size: 13px; }
   .container { padding: 0 16px; }
+  .profile-settings {
+    margin: 0 -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 @media (max-width: 480px) {
   .logout-text { display: none; }
