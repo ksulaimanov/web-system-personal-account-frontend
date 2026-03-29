@@ -9,7 +9,7 @@ import type { Component } from 'vue'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
-import LanguageSettings from '@/pages/profile/LanguageSettings.vue'
+import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
@@ -153,7 +153,7 @@ async function onLogout() {
         role="tabpanel"
         :aria-label="t('profile.settingsPanelAriaLabel')"
       >
-        <LanguageSettings />
+        <ProfileSettingsPage />
       </div>
 
       <div v-else class="stub" role="tabpanel">
