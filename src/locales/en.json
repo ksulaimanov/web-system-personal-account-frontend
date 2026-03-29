@@ -2,6 +2,24 @@
   "meta": {
     "localeName": "English"
   },
+  "profile": {
+    "header": {
+      "title": "Personal account",
+      "logout": "Log out"
+    },
+    "navAriaLabel": "Section navigation",
+    "settingsPanelAriaLabel": "Settings",
+    "tabs": {
+      "home": "Home",
+      "services": "Services",
+      "tickets": "Tickets",
+      "details": "Details",
+      "settings": "Settings"
+    },
+    "stub": {
+      "inProgress": "This section is under development"
+    }
+  },
   "settings": {
     "language": {
       "title": "Interface language",
