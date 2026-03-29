@@ -47,7 +47,9 @@ const selectedLocale = ref<AppLocale>('ru')
             name="app-locale"
             value="ru"
           />
-          <span class="language-option-label">{{ t('settings.language.optionRu') }}</span>
+          <span class="language-option-inner">
+            <span class="language-option-label">{{ t('settings.language.optionRu') }}</span>
+          </span>
         </label>
         <label
           class="language-option"
@@ -60,7 +62,9 @@ const selectedLocale = ref<AppLocale>('ru')
             name="app-locale"
             value="ky"
           />
-          <span class="language-option-label">{{ t('settings.language.optionKy') }}</span>
+          <span class="language-option-inner">
+            <span class="language-option-label">{{ t('settings.language.optionKy') }}</span>
+          </span>
         </label>
         <label
           class="language-option"
@@ -73,7 +77,9 @@ const selectedLocale = ref<AppLocale>('ru')
             name="app-locale"
             value="en"
           />
-          <span class="language-option-label">{{ t('settings.language.optionEn') }}</span>
+          <span class="language-option-inner">
+            <span class="language-option-label">{{ t('settings.language.optionEn') }}</span>
+          </span>
         </label>
       </div>
     </div>
@@ -133,6 +139,64 @@ const selectedLocale = ref<AppLocale>('ru')
 }
 
 .language-pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
   margin-top: 18px;
+}
+
+.language-option {
+  position: relative;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+}
+
+.language-option-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.language-option-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 2px solid #e6eaf2;
+  background: #fff;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.language-option--active .language-option-inner {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.language-option:focus-within .language-option-inner {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.language-option-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: center;
+  line-height: 1.25;
+}
+
+@media (max-width: 520px) {
+  .language-pick {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
