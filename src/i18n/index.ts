@@ -4,7 +4,7 @@ import en from '@/locales/en.json'
 import ky from '@/locales/ky.json'
 import ru from '@/locales/ru.json'
 
-export type AppLocale = 'ru' | 'ky' | 'en'
+export type { AppLocale } from './localeStorage'
 
 export const i18n = createI18n({
   legacy: false,
