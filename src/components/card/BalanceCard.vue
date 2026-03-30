@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { CreditCard, WifiOff } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 </script>
 
@@ -20,11 +22,11 @@ const store = useDashboardStore()
 
     <div v-else-if="store.profileState === 'error'" class="block-error">
       <WifiOff :size="22" />
-      <span>Баланс недоступен</span>
+      <span>{{ t('dashboard.balance.error') }}</span>
     </div>
 
     <div v-else-if="!store.profile" class="block-error">
-      Нет данных о балансе
+      {{ t('dashboard.balance.noData') }}
     </div>
 
     <template v-else>
@@ -32,10 +34,10 @@ const store = useDashboardStore()
         <div class="icon-box">
           <CreditCard :size="20" />
         </div>
-        <span class="card-label">Баланс</span>
+        <span class="card-label">{{ t('dashboard.balance.label') }}</span>
       </div>
       <div class="amount">{{ store.profile.balance }}&nbsp;<span class="currency">⃀</span></div>
-      <div class="hint">Доступно для использования</div>
+      <div class="hint">{{ t('dashboard.balance.hint') }}</div>
     </template>
 
   </article>
