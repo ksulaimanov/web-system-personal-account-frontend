@@ -29,8 +29,11 @@ export interface TariffPlanDTO {
 export interface ServiceDTO {
   id: string
   name: string
+  title?: string | null
   description: string | null
+  subTitle?: string | null
   price: number | null
+  cost?: number | null
   currency: ProfileCurrencyDTO | null
   categoryId?: string | null
   categoryName?: string | null
