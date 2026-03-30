@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { ChevronDown, WifiOff, PackageOpen } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useServicesStore } from '@/store/servicesStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useServicesStore()
 
 const openedCategories = ref<Set<string>>(new Set())
@@ -54,8 +56,8 @@ watch(() => store.catalogState, (state) => {
   <main class="services-page">
 
     <div class="page-header">
-      <h1 class="page-title">Управление услугами</h1>
-      <p class="page-subtitle">Подключайте и отключайте дополнительные услуги</p>
+      <h1 class="page-title">{{ t('services.page.title') }}</h1>
+      <p class="page-subtitle">{{ t('services.page.subtitle') }}</p>
     </div>
 
     <div v-if="store.catalogState === 'loading'" class="skeleton-list">
@@ -73,15 +75,15 @@ watch(() => store.catalogState, (state) => {
 
     <div v-else-if="store.catalogState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="28" class="err-icon" />
-      <span>Не удалось загрузить услуги</span>
+      <span>{{ t('services.states.errorPage') }}</span>
       <button class="retry-btn" type="button" @click="store.loadCatalog()">
-        Попробовать снова
+        {{ t('services.states.retryBtn') }}
       </button>
     </div>
 
     <div v-else-if="store.catalog.length === 0" class="block-msg">
       <PackageOpen :size="36" />
-      <span>Нет доступных категорий</span>
+      <span>{{ t('services.states.emptyCategories') }}</span>
     </div>
 
     <template v-else>
@@ -112,7 +114,7 @@ watch(() => store.catalogState, (state) => {
                 class="block-msg block-msg--inline"
             >
               <PackageOpen :size="22" />
-              <span>В этой категории нет услуг</span>
+              <span>{{ t('services.states.emptyCategoryItems') }}</span>
             </div>
 
             <template v-else>
@@ -125,7 +127,7 @@ watch(() => store.catalogState, (state) => {
                 <div class="service-info">
                   <div class="service-name">{{ svc.title }}</div>
                   <div v-if="svc.subTitle" class="service-desc">{{ svc.subTitle }}</div>
-                  <div class="service-price">{{ formatCost(svc.cost) }} сом/мес</div>
+                  <div class="service-price">{{ formatCost(svc.cost) }} {{ t('services.page.currency') }}</div>
                 </div>
                 <label class="toggle" :class="{ 'toggle--pending': store.isServicePending(svc.id) }">
                   <input
@@ -144,12 +146,12 @@ watch(() => store.catalogState, (state) => {
 
       <section class="card summary-card">
         <div class="summary-row">
-          <span class="summary-label">Активных услуг</span>
+          <span class="summary-label">{{ t('services.summary.activeCount') }}</span>
           <span class="summary-value">{{ totalEnabledCount }}</span>
         </div>
         <div class="summary-row summary-row--total">
-          <span class="summary-label">Итого за услуги</span>
-          <span class="summary-value summary-value--accent">{{ formatCost(totalEnabledCost) }} сом/мес</span>
+          <span class="summary-label">{{ t('services.summary.totalCost') }}</span>
+          <span class="summary-value summary-value--accent">{{ formatCost(totalEnabledCost) }} {{ t('services.summary.currency') }}</span>
         </div>
       </section>
     </template>
