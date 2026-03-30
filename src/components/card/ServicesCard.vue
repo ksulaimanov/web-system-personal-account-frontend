@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ArrowRight, WifiOff, PackageOpen } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useServicesStore } from '@/store/servicesStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useServicesStore()
 const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 </script>
@@ -11,9 +13,9 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
   <section class="card">
 
     <div class="section-head">
-      <h2 class="section-title">Подключённые услуги</h2>
+      <h2 class="section-title">{{ t('services.card.title') }}</h2>
       <button class="link-btn" type="button" @click="emit('go-to-services')">
-        Все услуги <ArrowRight :size="13" class="link-icon" />
+        {{ t('services.card.allServicesBtn') }} <ArrowRight :size="13" class="link-icon" />
       </button>
     </div>
 
@@ -29,34 +31,34 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
 
     <div v-else-if="store.catalogState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="22" class="err-icon" />
-      <span>Услуги временно недоступны</span>
+      <span>{{ t('services.states.errorCard') }}</span>
     </div>
 
     <div v-else-if="store.enabledServices.length === 0" class="block-msg">
       <PackageOpen :size="28" />
-      <span>Нет подключённых услуг</span>
+      <span>{{ t('services.states.emptyEnabled') }}</span>
     </div>
 
     <div v-else class="grid">
       <div
-        v-for="svc in store.enabledServices"
-        :key="svc.id"
-        class="service-row"
-        :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
+          v-for="svc in store.enabledServices"
+          :key="svc.id"
+          class="service-row"
+          :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
       >
         <div class="service-text">
           <div class="service-name">{{ svc.title }}</div>
           <div class="service-desc">{{ svc.subTitle }}</div>
           <div class="service-price">
-            {{ svc.cost }} сом/мес
+            {{ svc.cost }} {{ t('services.card.currency') }}
           </div>
         </div>
         <label class="toggle" :class="{ 'toggle--pending': store.isServicePending(svc.id) }">
           <input
-            type="checkbox"
-            :checked="store.getEffectiveEnabled(svc)"
-            :disabled="store.isServicePending(svc.id)"
-            @change="store.toggleService(svc)"
+              type="checkbox"
+              :checked="store.getEffectiveEnabled(svc)"
+              :disabled="store.isServicePending(svc.id)"
+              @change="store.toggleService(svc)"
           />
           <span class="slider" aria-hidden="true" />
         </label>
