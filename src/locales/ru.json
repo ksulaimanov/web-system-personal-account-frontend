@@ -25,5 +25,89 @@
       "optionKy": "Кыргызский",
       "optionEn": "English"
     }
+  },
+  "login": {
+    "phone": {
+      "title": "Вход в личный кабинет",
+      "subtitle": "Введите номер телефона для входа",
+      "fieldLabel": "Номер телефона",
+      "submitBtn": "Продолжить",
+      "supportText": "Нет доступа к номеру?",
+      "supportLink": "Обратитесь в поддержку",
+      "showTestNumbers": "Показать тестовые номера",
+      "hideTestNumbers": "Скрыть тестовые номера"
+    },
+    "email": {
+      "title": "Добро пожаловать!",
+      "subtitle": "Это ваш первый вход. Пожалуйста, укажите ваш Email для получения кодов подтверждения",
+      "fieldLabel": "Email адрес",
+      "submitBtn": "Продолжить",
+      "submitBtnLoading": "Отправка...",
+      "infoText": "Email будет использоваться для восстановления доступа и получения важных уведомлений"
+    },
+    "method": {
+      "title": "Выберите способ входа",
+      "subtitle": "Как вы хотите войти в систему?",
+      "emailTitle": "OTP код на Email",
+      "emailDescWithEmail": "Получите код на почту",
+      "emailDescWithoutEmail": "Укажите email для получения кода",
+      "telegramTitle": "Получить код в Telegram",
+      "telegramDesc": "Код придёт в Telegram-бот",
+      "passwordTitle": "Вход по паролю",
+      "passwordDesc": "Используйте установленный пароль",
+      "telegramNotLinked": "Ваш Telegram ещё не привязан.",
+      "telegramLinkBtn": "Привязать Telegram",
+      "telegramRetryBtn": "Я зарегистрировался — получить код",
+      "backBtn": "Назад"
+    },
+    "otp": {
+      "titleEmail": "Код отправлен на Email",
+      "titleTelegram": "Код отправлен в Telegram",
+      "subtitleEmail": "Проверьте почту и введите код подтверждения",
+      "subtitleTelegram": "Проверьте сообщения в Telegram боте",
+      "fieldLabel": "Код подтверждения",
+      "submitBtn": "Войти",
+      "submitBtnLoading": "Проверка...",
+      "submitBtnLocked": "Подождите {time}",
+      "passwordBtn": "Войти по паролю",
+      "alternativeBtn": "Войти другим способом",
+      "backBtn": "Назад",
+      "resendTimer": "Повторная отправка через {time}",
+      "resendBtn": "Отправить код повторно",
+      "resendBtnLoading": "Отправка...",
+      "tooManyAttemptsLocked": "Слишком много неверных попыток. {time}"
+    },
+    "password": {
+      "title": "Введите пароль",
+      "subtitle": "Введите пароль от личного кабинета",
+      "fieldLabel": "Пароль",
+      "placeholder": "Введите пароль",
+      "submitBtn": "Войти",
+      "submitBtnLoading": "Вход...",
+      "backBtn": "Назад"
+    },
+    "errors": {
+      "networkError": "Ошибка сети. Проверьте интернет.",
+      "serverError": "Ошибка сервера. Попробуйте позже.",
+      "unknownError": "Неизвестная ошибка. Попробуйте позже.",
+      "channelNotDetermined": "Не удалось определить канал отправки",
+      "badRequest": "Введите корректный email",
+      "emailAlreadyUsed": "Этот email уже используется",
+      "serviceUnavailable": "Сервис временно недоступен. Попробуйте позже.",
+      "tooManyAttempts": "Слишком много попыток. Попробуйте позже.",
+      "validationError": "Введите корректный email",
+      "invalidPhone": "Поддерживаются только номера NurTelecom с кодом 500-509 или 700-709",
+      "phoneNotFound": "Номер не найден. Проверьте правильность ввода.",
+      "phoneFormat": "Введите номер в формате +996 и проверьте код оператора",
+      "invalidOtp": "Неверный код",
+      "otpExpired": "Код истёк",
+      "otpVerifyError": "Ошибка проверки",
+      "emailRequired": "Сначала укажите email",
+      "telegramNotLinked": "Telegram не привязан",
+      "otpSendError": "Не удалось отправить код",
+      "resendError": "Ошибка отправки",
+      "invalidPassword": "Неверный пароль",
+      "sendCodeFailed": "Не удалось отправить код. Проверьте данные и попробуйте снова."
+    }
   }
 }
