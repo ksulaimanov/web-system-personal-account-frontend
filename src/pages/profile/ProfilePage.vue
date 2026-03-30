@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -11,6 +11,8 @@ import { ROUTE_NAMES } from '@/app/router/routeNames'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
 import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
+import TicketsPage from '@/pages/support/SupportTicketsPage.vue'
+import type { TicketsPageExposed } from '@/pages/support/SupportTicketsPage.vue'
 import ThemeSettings from '@/pages/profile/ThemeSettings.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
@@ -21,6 +23,7 @@ const router  = useRouter()
 const store   = useDashboardStore()
 const session = useSessionStore()
 const auth    = useAuthStore()
+const ticketsPageRef = ref<TicketsPageExposed | null>(null)
 const { t }   = useI18n()
 const isScrollingDown = ref(false)
 
@@ -71,6 +74,41 @@ onUnmounted(() => {
 })
 
 const logoutPending = ref(false)
+
+function onTabClick(tabKey: string) {
+  if (tabKey === 'tickets') {
+    openTicketsTab('list')
+    return
+  }
+
+  activeTab.value = tabKey
+}
+
+function onDashboardTab(tabKey: string) {
+  if (tabKey === 'tickets') {
+    openTicketsTab('list')
+    return
+  }
+
+  activeTab.value = tabKey
+}
+
+function openTicketCreateFromDashboard() {
+  openTicketsTab('create')
+}
+
+function openTicketsTab(mode: 'list' | 'create' = 'list') {
+  activeTab.value = 'tickets'
+
+  nextTick(() => {
+    if (mode === 'create') {
+      ticketsPageRef.value?.openCreateFlow()
+      return
+    }
+
+    ticketsPageRef.value?.openList()
+  })
+}
 
 async function onLogout() {
   if (logoutPending.value) return
@@ -131,7 +169,7 @@ async function onLogout() {
               class="tab"
               :class="{ 'tab--active': activeTab === tab.key }"
               :aria-selected="activeTab === tab.key"
-              @click="activeTab = tab.key"
+              @click="onTabClick(tab.key)"
             >
               <component :is="tab.icon" :size="15" aria-hidden="true" />
               <span class="tab-text">{{ tab.label }}</span>
@@ -144,10 +182,12 @@ async function onLogout() {
 
       <DashboardPage
         v-if="activeTab === 'home'"
-        @tab="activeTab = $event"
+        @tab="onDashboardTab"
+        @open-ticket-create="openTicketCreateFromDashboard"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
-      <ThemeSettings v-else-if="activeTab === 'settings'" />
+
+      <TicketsPage v-else-if="activeTab === 'tickets'" ref="ticketsPageRef" />
 
       <div
         v-else-if="activeTab === 'settings'"
@@ -156,6 +196,7 @@ async function onLogout() {
         :aria-label="t('profile.settingsPanelAriaLabel')"
       >
         <ProfileSettingsPage />
+        <ThemeSettings />
       </div>
 
       <div v-else class="stub" role="tabpanel">
@@ -171,8 +212,8 @@ async function onLogout() {
 <style scoped>
 .lk {
   min-height: 100vh;
-  padding-top: 70px;
-  background: #fff;
+  padding-top: 65px;
+  background: #fbf9fa;
   color: #0f172a;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
@@ -301,8 +342,7 @@ async function onLogout() {
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
   color: #64748b;
   white-space: nowrap;
   position: relative;
