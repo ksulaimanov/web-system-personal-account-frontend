@@ -168,5 +168,34 @@
       "emptyCategoryItems": "В этой категории нет услуг",
       "emptyEnabled": "Нет подключённых услуг"
     }
+  },
+  "tickets": {
+    "card": {
+      "title": "Поддержка",
+      "createBtn": "Подать заявку",
+      "createdAt": "Создана: {date}",
+      "status": {
+        "open": "Открыта",
+        "inProgress": "В обработке",
+        "closed": "Закрыта"
+      }
+    },
+    "states": {
+      "error": "Поддержка временно недоступна",
+      "empty": "Активных заявок нет"
+    }
+  },
+  "transactions": {
+    "card": {
+      "title": "Последние транзакции",
+      "tableDate": "Дата",
+      "tableDesc": "Описание",
+      "tableAmount": "Сумма",
+      "detailsBtn": "Вся детализация расходов"
+    },
+    "states": {
+      "error": "История транзакций недоступна",
+      "empty": "Транзакций пока нет"
+    }
   }
 }

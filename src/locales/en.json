@@ -168,5 +168,34 @@
       "emptyCategoryItems": "No services in this category",
       "emptyEnabled": "No services connected"
     }
+  },
+  "tickets": {
+    "card": {
+      "title": "Support",
+      "createBtn": "Submit a ticket",
+      "createdAt": "Created: {date}",
+      "status": {
+        "open": "Open",
+        "inProgress": "In progress",
+        "closed": "Closed"
+      }
+    },
+    "states": {
+      "error": "Support temporarily unavailable",
+      "empty": "No active tickets"
+    }
+  },
+  "transactions": {
+    "card": {
+      "title": "Recent transactions",
+      "tableDate": "Date",
+      "tableDesc": "Description",
+      "tableAmount": "Amount",
+      "detailsBtn": "Full expense history"
+    },
+    "states": {
+      "error": "Transaction history unavailable",
+      "empty": "No transactions yet"
+    }
   }
 }
