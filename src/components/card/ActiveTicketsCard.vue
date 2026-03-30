@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { CircleAlert, WifiOff } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 </script>
@@ -22,7 +24,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 
     <div v-else-if="store.ticketsState === 'error'" class="block-error">
       <WifiOff :size="22" class="err-icon" />
-      <span>Заявки недоступны</span>
+      <span>{{ t('dashboard.tickets.error') }}</span>
     </div>
 
     <template v-else>
@@ -30,18 +32,18 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
         <div class="icon-box icon-box--orange">
           <CircleAlert :size="20" />
         </div>
-        <span class="card-label">Активные заявки</span>
+        <span class="card-label">{{ t('dashboard.tickets.label') }}</span>
       </div>
 
       <div class="count" :class="store.activeTicketsCount === 0 ? 'count--zero' : 'count--active'">
         {{ store.activeTicketsCount }}
       </div>
       <div class="card-sub">
-        {{ store.activeTicketsCount === 0 ? 'Нет активных заявок' : 'Требуют внимания' }}
+        {{ store.activeTicketsCount === 0 ? t('dashboard.tickets.zeroSub') : t('dashboard.tickets.activeSub') }}
       </div>
 
       <button class="action-btn" type="button" @click="emit('go-to-support')">
-        Перейти в поддержку
+        {{ t('dashboard.tickets.goToSupportBtn') }}
       </button>
     </template>
 
