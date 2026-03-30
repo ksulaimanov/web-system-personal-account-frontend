@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { Plus, WifiOff, TicketCheck } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import type { TicketStatus } from '@/types/domain/profile'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const router = useRouter()
 
 function badgeText(s: TicketStatus): string {
+  if (s === 'open')        return t('tickets.card.status.open')
+  if (s === 'in_progress') return t('tickets.card.status.inProgress')
+  return t('tickets.card.status.closed')
   if (s === 'open')        return 'Открыта'
   if (s === 'in_progress') return 'В обработке'
   if (s === 'resolved')    return 'Решена'
@@ -36,10 +41,10 @@ function formatDate(iso: string): string {
   <section class="card">
 
     <div class="section-head">
-      <h2 class="section-title">Поддержка</h2>
-      <button class="btn-primary" type="button" @click="router.push({ name: ROUTE_NAMES.SUPPORT_TICKET_CREATE })">
+      <h2 class="section-title">{{ t('tickets.card.title') }}</h2>
+      <button class="btn-primary" type="button" @click="emit('create-ticket')">
         <Plus :size="15" />
-        Подать заявку
+        {{ t('tickets.card.createBtn') }}
       </button>
     </div>
 
@@ -55,19 +60,19 @@ function formatDate(iso: string): string {
 
     <div v-else-if="store.ticketsState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="22" class="err-icon" />
-      <span>Поддержка временно недоступна</span>
+      <span>{{ t('tickets.states.error') }}</span>
     </div>
 
     <div v-else-if="store.tickets.length === 0" class="block-msg">
       <TicketCheck :size="28" />
-      <span>Активных заявок нет</span>
+      <span>{{ t('tickets.states.empty') }}</span>
     </div>
 
     <div v-else class="list">
       <div v-for="ticket in store.tickets" :key="ticket.id" class="ticket-row">
         <div class="ticket-info">
           <div class="ticket-title">{{ ticket.title }}</div>
-          <div class="ticket-date">Создана: {{ formatDate(ticket.createdAt) }}</div>
+          <div class="ticket-date">{{ t('tickets.card.createdAt', { date: formatDate(ticket.createdAt) }) }}</div>
         </div>
         <span class="badge" :class="badgeClass(ticket.status)">
           {{ badgeText(ticket.status) }}
