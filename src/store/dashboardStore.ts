@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { profileClient } from '@/services/profileClient'
 import { billingClient } from '@/services/billingClient'
 import { supportClient } from '@/services/supportClient'
+import type { CreateSupportTicketPayload } from '@/services/supportClient'
 import type {
   Profile,
   Service,
@@ -21,6 +22,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   const profile = ref<Profile | null>(null)
   const servicesState = ref<LoadState>('idle')
   const services = ref<Service[]>([])
+  const serviceToggleError = ref('')
   const servicesCatalogState = ref<LoadState>('idle')
   const serviceCategories = ref<ServiceCategory[]>([])
   const serviceCatalog = ref<ServiceCatalogItem[]>([])
@@ -34,7 +36,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   const tickets = ref<Ticket[]>([])
 
   const activeTicketsCount = computed(
-    () => tickets.value.filter(t => t.status !== 'closed').length,
+    () => tickets.value.filter((t) => t.status === 'open' || t.status === 'in_progress').length,
   )
 
   const serviceSections = computed(() => {
@@ -181,9 +183,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
     }
   }
 
-  async function createTicket(title: string, category: string): Promise<void> {
-    const ticket = await supportClient.createTicket(title, category)
-    tickets.value.unshift(ticket)
+  async function createTicket(payload: CreateSupportTicketPayload): Promise<void> {
+    await supportClient.createTicket(payload)
+    await loadTickets()
   }
 
   function initDashboard() {
@@ -198,6 +200,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   return {
     profileState, profile,
     servicesState, services,
+    serviceToggleError,
     servicesCatalogState,
     serviceSections,
     activeServicesCount,
