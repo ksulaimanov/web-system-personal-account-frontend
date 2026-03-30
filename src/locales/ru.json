@@ -1,0 +1,29 @@
+{
+  "profile": {
+    "header": {
+      "title": "Личный кабинет",
+      "logout": "Выход"
+    },
+    "navAriaLabel": "Навигация по разделам",
+    "settingsPanelAriaLabel": "Настройки",
+    "tabs": {
+      "home": "Главная",
+      "services": "Услуги",
+      "tickets": "Заявки",
+      "details": "Детализация",
+      "settings": "Настройки"
+    },
+    "stub": {
+      "inProgress": "Раздел находится в разработке"
+    }
+  },
+  "settings": {
+    "language": {
+      "title": "Язык интерфейса",
+      "description": "Выберите предпочитаемый язык",
+      "optionRu": "Русский",
+      "optionKy": "Кыргызский",
+      "optionEn": "English"
+    }
+  }
+}

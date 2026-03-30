@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import {
   House, Sliders, FileText, DollarSign, Settings, LogOut,
 } from 'lucide-vue-next'
@@ -8,7 +9,11 @@ import type { Component } from 'vue'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
+import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
+import TicketsPage from '@/pages/support/SupportTicketsPage.vue'
+import type { TicketsPageExposed } from '@/pages/support/SupportTicketsPage.vue'
+import ThemeSettings from '@/pages/profile/ThemeSettings.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useDashboardStore } from '@/store/dashboardStore'
@@ -18,20 +23,24 @@ const router  = useRouter()
 const store   = useDashboardStore()
 const session = useSessionStore()
 const auth    = useAuthStore()
+const ticketsPageRef = ref<TicketsPageExposed | null>(null)
+const { t }   = useI18n()
 const isScrollingDown = ref(false)
 
 interface Tab { key: string; label: string; icon: Component }
 
-const TABS: Tab[] = [
-  { key: 'home',     label: 'Главная',     icon: House      },
-  { key: 'services', label: 'Услуги',      icon: Sliders    },
-  { key: 'tickets',  label: 'Заявки',      icon: FileText   },
-  { key: 'details',  label: 'Детализация', icon: DollarSign },
-  { key: 'settings', label: 'Настройки',   icon: Settings   },
-]
+const tabs = computed<Tab[]>(() => [
+  { key: 'home',     label: t('profile.tabs.home'),     icon: House      },
+  { key: 'services', label: t('profile.tabs.services'), icon: Sliders    },
+  { key: 'tickets',  label: t('profile.tabs.tickets'),  icon: FileText   },
+  { key: 'details',  label: t('profile.tabs.details'),  icon: DollarSign },
+  { key: 'settings', label: t('profile.tabs.settings'), icon: Settings   },
+])
 
 const activeTab  = ref<string>('home')
-const currentTab = computed(() => TABS.find(t => t.key === activeTab.value) ?? TABS[0])
+const currentTab = computed(
+  () => tabs.value.find((tab) => tab.key === activeTab.value) ?? tabs.value[0],
+)
 const contractNumber = computed(() => {
   const fromProfile = store.profile?.contractNumber?.trim()
 
@@ -66,6 +75,41 @@ onUnmounted(() => {
 
 const logoutPending = ref(false)
 
+function onTabClick(tabKey: string) {
+  if (tabKey === 'tickets') {
+    openTicketsTab('list')
+    return
+  }
+
+  activeTab.value = tabKey
+}
+
+function onDashboardTab(tabKey: string) {
+  if (tabKey === 'tickets') {
+    openTicketsTab('list')
+    return
+  }
+
+  activeTab.value = tabKey
+}
+
+function openTicketCreateFromDashboard() {
+  openTicketsTab('create')
+}
+
+function openTicketsTab(mode: 'list' | 'create' = 'list') {
+  activeTab.value = 'tickets'
+
+  nextTick(() => {
+    if (mode === 'create') {
+      ticketsPageRef.value?.openCreateFlow()
+      return
+    }
+
+    ticketsPageRef.value?.openList()
+  })
+}
+
 async function onLogout() {
   if (logoutPending.value) return
   logoutPending.value = true
@@ -93,7 +137,7 @@ async function onLogout() {
 
             <div class="brand">
               <div class="logo" aria-hidden="true" />
-              <span class="brand-title">Личный кабинет</span>
+              <span class="brand-title">{{ t('profile.header.title') }}</span>
             </div>
 
             <div class="top-right">
@@ -106,7 +150,7 @@ async function onLogout() {
 
               <button class="logout-btn" type="button" :disabled="logoutPending" @click="onLogout">
                 <LogOut :size="15" />
-                <span class="logout-text">Выход</span>
+                <span class="logout-text">{{ t('profile.header.logout') }}</span>
               </button>
             </div>
 
@@ -116,16 +160,16 @@ async function onLogout() {
 </div>
       <div class="header-tabs" :class="{ 'header-tabs--hidden': isScrollingDown }">
         <div class="container">
-          <nav class="tabs" role="tablist" aria-label="Навигация по разделам">
+          <nav class="tabs" role="tablist" :aria-label="t('profile.navAriaLabel')">
             <button
-              v-for="tab in TABS"
+              v-for="tab in tabs"
               :key="tab.key"
               type="button"
               role="tab"
               class="tab"
               :class="{ 'tab--active': activeTab === tab.key }"
               :aria-selected="activeTab === tab.key"
-              @click="activeTab = tab.key"
+              @click="onTabClick(tab.key)"
             >
               <component :is="tab.icon" :size="15" aria-hidden="true" />
               <span class="tab-text">{{ tab.label }}</span>
@@ -138,14 +182,27 @@ async function onLogout() {
 
       <DashboardPage
         v-if="activeTab === 'home'"
-        @tab="activeTab = $event"
+        @tab="onDashboardTab"
+        @open-ticket-create="openTicketCreateFromDashboard"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
+
+      <TicketsPage v-else-if="activeTab === 'tickets'" ref="ticketsPageRef" />
+
+      <div
+        v-else-if="activeTab === 'settings'"
+        class="profile-settings"
+        role="tabpanel"
+        :aria-label="t('profile.settingsPanelAriaLabel')"
+      >
+        <ProfileSettingsPage />
+        <ThemeSettings />
+      </div>
 
       <div v-else class="stub" role="tabpanel">
         <component :is="currentTab.icon" :size="38" class="stub-icon" />
         <p class="stub-title">{{ currentTab.label }}</p>
-        <p class="stub-sub">Раздел находится в разработке</p>
+        <p class="stub-sub">{{ t('profile.stub.inProgress') }}</p>
       </div>
 
     </div>
@@ -155,8 +212,8 @@ async function onLogout() {
 <style scoped>
 .lk {
   min-height: 100vh;
-  padding-top: 70px;
-  background: #fff;
+  padding-top: 65px;
+  background: #fbf9fa;
   color: #0f172a;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
@@ -285,8 +342,7 @@ async function onLogout() {
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
   color: #64748b;
   white-space: nowrap;
   position: relative;
@@ -307,6 +363,15 @@ async function onLogout() {
 .tab--active { color: #2563eb; }
 .tab--active::after { background: #2563eb; }
 
+.profile-settings {
+  padding: 20px 0 40px;
+  margin: 0 -24px;
+  padding-left: 24px;
+  padding-right: 24px;
+  background: #f1f5f9;
+  min-height: 360px;
+}
+
 .stub {
   display: flex;
   flex-direction: column;
@@ -325,6 +390,11 @@ async function onLogout() {
   .brand-title { display: none; }
   .tab { padding: 14px 14px 12px; gap: 5px; font-size: 13px; }
   .container { padding: 0 16px; }
+  .profile-settings {
+    margin: 0 -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 @media (max-width: 480px) {
   .logout-text { display: none; }

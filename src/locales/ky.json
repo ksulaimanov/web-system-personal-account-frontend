@@ -1,0 +1,29 @@
+{
+  "profile": {
+    "header": {
+      "title": "Жеке кабинет",
+      "logout": "Чыгуу"
+    },
+    "navAriaLabel": "Бөлүмдөр боюнча навигация",
+    "settingsPanelAriaLabel": "Жөндөөлөр",
+    "tabs": {
+      "home": "Башкы бет",
+      "services": "Кызматтар",
+      "tickets": "Кайрылуулар",
+      "details": "Деталдаштыруу",
+      "settings": "Жөндөөлөр"
+    },
+    "stub": {
+      "inProgress": "Бөлүм даярдалууда"
+    }
+  },
+  "settings": {
+    "language": {
+      "title": "Интерфейстин тили",
+      "description": "Каалаган тилиңизди тандаңыз",
+      "optionRu": "Орусча",
+      "optionKy": "Кыргызча",
+      "optionEn": "Англисче"
+    }
+  }
+}

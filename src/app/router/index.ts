@@ -37,6 +37,12 @@ const router = createRouter({
             name: ROUTE_NAMES.PROFILE,
             component: () => import('@/pages/profile/ProfilePage.vue'),
             meta: { requiresAuth: true }
+        },
+        {
+            path: '/support',
+            name: 'support',
+            component: () => import('@/pages/support/SupportTicketsPage.vue'),
+            meta: { requiresAuth: true }
         }
     ]
 })

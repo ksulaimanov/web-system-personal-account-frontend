@@ -3,6 +3,7 @@ import { ref, computed } from "vue"
 import { profileClient, type Profile } from "@/services/profileClient"
 import { billingClient, type Tariff, type Transaction } from "@/services/billingClient"
 import { supportClient, type Ticket } from "@/services/supportClient"
+import type { CreateSupportTicketPayload } from "@/services/supportClient"
 
 type LoadState = "idle" | "loading" | "success" | "error"
 
@@ -20,7 +21,7 @@ export const useCardStore = defineStore("card", () => {
   const tickets = ref<Ticket[]>([])
 
   const activeTicketsCount = computed(
-    () => tickets.value.filter((t) => t.status !== "closed").length,
+    () => tickets.value.filter((t) => t.status === "open" || t.status === "in_progress").length,
   )
 
   async function loadProfile() {
@@ -67,9 +68,9 @@ export const useCardStore = defineStore("card", () => {
     }
   }
 
-  async function createTicket(title: string, category: string) {
-    const ticket = await supportClient.createTicket(title, category)
-    tickets.value.unshift(ticket)
+  async function createTicket(payload: CreateSupportTicketPayload) {
+    await supportClient.createTicket(payload)
+    await loadTickets()
   }
 
   function initCard() {

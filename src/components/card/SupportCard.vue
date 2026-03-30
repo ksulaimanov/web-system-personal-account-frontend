@@ -10,13 +10,17 @@ const emit  = defineEmits<{ (e: 'create-ticket'): void }>()
 function badgeText(s: TicketStatus): string {
   if (s === 'open')        return 'Открыта'
   if (s === 'in_progress') return 'В обработке'
-  return 'Закрыта'
+  if (s === 'resolved')    return 'Решена'
+  if (s === 'closed')      return 'Закрыта'
+  return 'Открыта'
 }
 
 function badgeClass(s: TicketStatus): string {
   if (s === 'open')        return 'badge--open'
   if (s === 'in_progress') return 'badge--progress'
-  return 'badge--closed'
+  if (s === 'resolved')    return 'badge--resolved'
+  if (s === 'closed')      return 'badge--closed'
+  return 'badge--open'
 }
 
 function formatDate(iso: string): string {
@@ -74,11 +78,11 @@ function formatDate(iso: string): string {
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
-  padding: 22px 24px;
+  padding: 22px 20px;
 }
 
 .section-head {
@@ -92,7 +96,7 @@ function formatDate(iso: string): string {
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin: 0;
 }
 
@@ -117,25 +121,25 @@ function formatDate(iso: string): string {
 .list { display: flex; flex-direction: column; gap: 10px; }
 
 .ticket-row {
-  border: 1px solid #eef2f7;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: #fff;
+  background: var(--card);
 }
 
 .ticket-title {
   font-size: 14px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin-bottom: 4px;
 }
 .ticket-date {
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted-foreground);
 }
 
 .badge {
@@ -158,9 +162,15 @@ function formatDate(iso: string): string {
   justify-content: center;
   gap: 8px;
   padding: 32px 0;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
+}
+
+.badge--resolved {
+  background: #dcfce7;
+  color: #16a34a;
+  border-color: #86efac;
 }
 
 .block-msg--error .err-icon { color: #f97316; }
