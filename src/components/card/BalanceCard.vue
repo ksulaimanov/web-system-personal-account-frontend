@@ -43,8 +43,8 @@ const store = useDashboardStore()
 
 <style scoped>
 .balance-card {
-  background: linear-gradient(135deg, #c800de 0%, #c6005c 100%);
-  border: 1px solid #d946ef;
+  background: linear-gradient(135deg, #c800de 0%, #c6005c 100%) !important;
+  border: 1px solid #d946ef !important;
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(200, 0, 94, 0.28);
   padding: 24px;
@@ -67,7 +67,7 @@ const store = useDashboardStore()
   background: rgba(255, 255, 255, 0.10);
   pointer-events: none;
 }
-.balance-card::before { top: -70px;   right: -70px;  }
+.balance-card::before { top: -70px;    right: -70px;  }
 .balance-card::after  { bottom: -100px; left: -100px;  }
 .balance-card > * { position: relative; z-index: 1; }
 
@@ -122,5 +122,6 @@ const store = useDashboardStore()
   font-size: 14px;
   font-weight: 500;
   text-align: center;
+  color: #fff;
 }
 </style>

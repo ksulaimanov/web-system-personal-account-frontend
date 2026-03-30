@@ -11,6 +11,7 @@ import { ROUTE_NAMES } from '@/app/router/routeNames'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
 import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
+import ThemeSettings from '@/pages/profile/ThemeSettings.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useDashboardStore } from '@/store/dashboardStore'
@@ -146,6 +147,7 @@ async function onLogout() {
         @tab="activeTab = $event"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
+      <ThemeSettings v-else-if="activeTab === 'settings'" />
 
       <div
         v-else-if="activeTab === 'settings'"
