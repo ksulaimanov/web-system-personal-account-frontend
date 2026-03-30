@@ -191,7 +191,8 @@
       "tableDate": "Date",
       "tableDesc": "Description",
       "tableAmount": "Amount",
-      "detailsBtn": "Full expense history"
+      "detailsBtn": "Full expense history",
+      "currencyKgs": "som"
     },
     "states": {
       "error": "Transaction history unavailable",
