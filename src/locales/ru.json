@@ -191,7 +191,9 @@
       "tableDate": "Дата",
       "tableDesc": "Описание",
       "tableAmount": "Сумма",
-      "detailsBtn": "Вся детализация расходов"
+      "detailsBtn": "Вся детализация расходов",
+      "currencyKgs": "сом"
+
     },
     "states": {
       "error": "История транзакций недоступна",
