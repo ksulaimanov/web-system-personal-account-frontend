@@ -143,5 +143,30 @@
       "errorLoad": "Failed to load available tariffs.",
       "errorChange": "Failed to submit tariff change request."
     }
+  },
+  "services": {
+    "page": {
+      "title": "Manage services",
+      "subtitle": "Connect and disconnect additional services"
+    },
+    "summary": {
+      "activeCount": "Active services",
+      "totalCost": "Total for services",
+      "currency": "som/mo"
+    },
+    "card": {
+      "title": "Connected services",
+      "allServicesBtn": "All services",
+      "currency": "som/mo"
+    },
+    "states": {
+      "loading": "Loading...",
+      "errorPage": "Failed to load services",
+      "errorCard": "Services temporarily unavailable",
+      "retryBtn": "Try again",
+      "emptyCategories": "No categories available",
+      "emptyCategoryItems": "No services in this category",
+      "emptyEnabled": "No services connected"
+    }
   }
 }
