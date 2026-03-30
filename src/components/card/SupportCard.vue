@@ -10,13 +10,17 @@ const emit  = defineEmits<{ (e: 'create-ticket'): void }>()
 function badgeText(s: TicketStatus): string {
   if (s === 'open')        return 'Открыта'
   if (s === 'in_progress') return 'В обработке'
-  return 'Закрыта'
+  if (s === 'resolved')    return 'Решена'
+  if (s === 'closed')      return 'Закрыта'
+  return 'Открыта'
 }
 
 function badgeClass(s: TicketStatus): string {
   if (s === 'open')        return 'badge--open'
   if (s === 'in_progress') return 'badge--progress'
-  return 'badge--closed'
+  if (s === 'resolved')    return 'badge--resolved'
+  if (s === 'closed')      return 'badge--closed'
+  return 'badge--open'
 }
 
 function formatDate(iso: string): string {
@@ -78,7 +82,7 @@ function formatDate(iso: string): string {
   border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
-  padding: 22px 24px;
+  padding: 22px 20px;
 }
 
 .section-head {
@@ -161,6 +165,12 @@ function formatDate(iso: string): string {
   color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
+}
+
+.badge--resolved {
+  background: #dcfce7;
+  color: #16a34a;
+  border-color: #86efac;
 }
 
 .block-msg--error .err-icon { color: #f97316; }
