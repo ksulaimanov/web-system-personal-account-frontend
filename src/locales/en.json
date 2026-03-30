@@ -109,5 +109,39 @@
       "invalidPassword": "Incorrect password",
       "sendCodeFailed": "Failed to send code. Check your data and try again."
     }
+  },
+  "dashboard": {
+    "balance": {
+      "label": "Balance",
+      "hint": "Available to use",
+      "error": "Balance unavailable",
+      "noData": "No balance data"
+    },
+    "tariff": {
+      "label": "Tariff plan",
+      "price": "Cost: {price} som/mo",
+      "nextCharge": "Next charge: {date}",
+      "changeBtn": "Change tariff",
+      "error": "Tariff unavailable",
+      "noData": "No tariff connected"
+    },
+    "tickets": {
+      "label": "Active tickets",
+      "zeroSub": "No active tickets",
+      "activeSub": "Require attention",
+      "goToSupportBtn": "Go to support",
+      "error": "Tickets unavailable"
+    },
+    "tariffModal": {
+      "title": "Select a tariff plan",
+      "closeAriaLabel": "Close",
+      "loading": "Loading tariffs...",
+      "empty": "No tariffs available",
+      "noDescription": "No description",
+      "currency": "som",
+      "submitting": "Submitting...",
+      "errorLoad": "Failed to load available tariffs.",
+      "errorChange": "Failed to submit tariff change request."
+    }
   }
 }
