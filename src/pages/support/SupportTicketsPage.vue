@@ -118,3 +118,289 @@
     </div>
   </section>
 </template>
+
+<style scoped>
+.tickets-shell {
+  padding: 40px 0 40px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.tickets-view {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.tickets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tickets-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.create-btn {
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.create-btn:hover {
+  background: #1d4ed8;
+}
+
+.tickets-card,
+.topics-card,
+.form-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.tickets-card {
+  padding: 20px;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #3c3d3f;
+}
+
+.field-control {
+  height: 40px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 16px;
+  background: #fff;
+}
+
+.field-control:focus {
+  border-color: #2563eb;
+  outline: none;
+}
+
+.tickets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ticket-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+}
+
+.ticket-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticket-subject {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.ticket-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.meta-line {
+  font-size: 13px;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ticket-rating {
+  margin-top: 6px;
+  font-size: 24px;
+  color: #d1d5db;
+}
+
+.star--active {
+  color: #facc15;
+}
+
+.ticket-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 15px;
+}
+
+.status-badge {
+  font-size: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.status-badge--progress {
+  background: #e0edff;
+  color: #2563eb;
+}
+
+.status-badge--resolved {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.status-badge--closed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.status-badge--open {
+  background: #fefce8;
+  color: #d08700;
+}
+
+.details-btn {
+  display: flex;
+  flex-direction: column;
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: #2563eb;
+  display: flex;
+  cursor: pointer;
+}
+
+.list-placeholder,
+.list-error {
+  border: 1px dashed #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.list-error {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.flow-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back-icon {
+  border: none;
+  background: none;
+  display: flex;
+  width: 27px;
+  cursor: pointer;
+}
+
+.topics-card {
+  padding: 20px;
+}
+
+.topics-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.topic-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+
+  background: #fff;
+  cursor: pointer;
+  transition: 0.2s;
+
+  gap: 6px;
+}
+
+.topic-btn:hover {
+  border-color: #2563eb;
+  background: #f8f8f8;
+}
+
+.topic-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.topic-meta {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+@media (max-width: 860px) {
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-item {
+    flex-direction: column;
+  }
+
+  .ticket-side {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+</style>
