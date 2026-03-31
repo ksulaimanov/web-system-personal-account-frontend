@@ -9,7 +9,11 @@ type PasswordMode = 'set' | 'change'
 const MIN_PASSWORD_LENGTH = 6
 
 const { t } = useI18n()
-const { isSubmitting } = useSettingsSecurity()
+const {
+  isSubmitting,
+  submitSetPassword,
+  submitChangePassword,
+} = useSettingsSecurity()
 
 const mode = ref<PasswordMode>('set')
 const currentPassword = ref('')
@@ -116,7 +120,12 @@ async function handleSubmit(): Promise<void> {
     return
   }
 
-  await Promise.resolve()
+  if (mode.value === 'set') {
+    await submitSetPassword(newPassword.value)
+    return
+  }
+
+  await submitChangePassword(currentPassword.value, newPassword.value)
 }
 </script>
 
