@@ -45,7 +45,12 @@
       "setSubmitLoading": "Saving...",
       "changeSubmitLoading": "Updating...",
       "showPassword": "Show password",
-      "hidePassword": "Hide password"
+      "hidePassword": "Hide password",
+      "errors": {
+        "required": "This field is required",
+        "minLength": "Password must contain at least {min} characters",
+        "mismatch": "Passwords do not match"
+      }
     }
   },
   "login": {

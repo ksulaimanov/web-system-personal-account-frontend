@@ -5,6 +5,7 @@ import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
 
 type PasswordMode = 'set' | 'change'
+const MIN_PASSWORD_LENGTH = 6
 
 const { t } = useI18n()
 
@@ -13,6 +14,7 @@ const currentPassword = ref('')
 const newPassword = ref('')
 const confirmNewPassword = ref('')
 const submitting = ref(false)
+const submitAttempted = ref(false)
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
@@ -32,15 +34,67 @@ const submitLoadingLabel = computed(() =>
     ? t('settings.password.setSubmitLoading')
     : t('settings.password.changeSubmitLoading'),
 )
-const isSubmitDisabled = computed(() => {
-  const isNewPasswordEmpty = !newPassword.value.trim()
-  const isConfirmPasswordEmpty = !confirmNewPassword.value.trim()
-
-  if (mode.value === 'set') {
-    return submitting.value || isNewPasswordEmpty || isConfirmPasswordEmpty
+const currentPasswordValidationError = computed(() => {
+  if (mode.value !== 'change') {
+    return ''
   }
 
-  return submitting.value || !currentPassword.value.trim() || isNewPasswordEmpty || isConfirmPasswordEmpty
+  return currentPassword.value.trim()
+    ? ''
+    : t('settings.password.errors.required')
+})
+const newPasswordValidationError = computed(() => {
+  if (!newPassword.value.trim()) {
+    return t('settings.password.errors.required')
+  }
+
+  if (newPassword.value.length < MIN_PASSWORD_LENGTH) {
+    return t('settings.password.errors.minLength', { min: MIN_PASSWORD_LENGTH })
+  }
+
+  return ''
+})
+const confirmPasswordValidationError = computed(() => {
+  if (!confirmNewPassword.value.trim()) {
+    return t('settings.password.errors.required')
+  }
+
+  if (confirmNewPassword.value !== newPassword.value) {
+    return t('settings.password.errors.mismatch')
+  }
+
+  return ''
+})
+const currentPasswordError = computed(() => {
+  if (mode.value !== 'change' || !submitAttempted.value) {
+    return ''
+  }
+
+  return currentPasswordValidationError.value
+})
+const newPasswordError = computed(() => {
+  if (!submitAttempted.value) {
+    return ''
+  }
+
+  return newPasswordValidationError.value
+})
+const confirmPasswordError = computed(() => {
+  if (!submitAttempted.value) {
+    return ''
+  }
+
+  return confirmPasswordValidationError.value
+})
+const hasValidationErrors = computed(() =>
+  Boolean(
+    currentPasswordValidationError.value
+      || newPasswordValidationError.value
+      || confirmPasswordValidationError.value,
+  ),
+)
+const isSubmitDisabled = computed(() => {
+  return submitting.value || hasValidationErrors.value
 })
 
 function setMode(nextMode: PasswordMode): void {
@@ -50,10 +104,13 @@ function setMode(nextMode: PasswordMode): void {
   showCurrentPassword.value = false
   showNewPassword.value = false
   showConfirmPassword.value = false
+  submitAttempted.value = false
   mode.value = nextMode
 }
 
 async function handleSubmit(): Promise<void> {
+  submitAttempted.value = true
+
   if (isSubmitDisabled.value) {
     return
   }
@@ -112,6 +169,7 @@ async function handleSubmit(): Promise<void> {
             v-if="mode === 'change'"
             v-model="currentPassword"
             :label="t('settings.password.currentPasswordLabel')"
+            :error="currentPasswordError"
             :type="showCurrentPassword ? 'text' : 'password'"
             :placeholder="t('settings.password.currentPasswordPlaceholder')"
             autocomplete="current-password"
@@ -134,6 +192,7 @@ async function handleSubmit(): Promise<void> {
           <BaseInput
             v-model="newPassword"
             :label="t('settings.password.newPasswordLabel')"
+            :error="newPasswordError"
             :type="showNewPassword ? 'text' : 'password'"
             :placeholder="t('settings.password.newPasswordPlaceholder')"
             autocomplete="new-password"
@@ -156,6 +215,7 @@ async function handleSubmit(): Promise<void> {
           <BaseInput
             v-model="confirmNewPassword"
             :label="t('settings.password.confirmNewPasswordLabel')"
+            :error="confirmPasswordError"
             :type="showConfirmPassword ? 'text' : 'password'"
             :placeholder="t('settings.password.confirmNewPasswordPlaceholder')"
             autocomplete="new-password"

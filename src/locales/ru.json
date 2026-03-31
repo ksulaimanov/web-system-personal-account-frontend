@@ -45,7 +45,12 @@
       "setSubmitLoading": "Сохранение...",
       "changeSubmitLoading": "Обновление...",
       "showPassword": "Показать пароль",
-      "hidePassword": "Скрыть пароль"
+      "hidePassword": "Скрыть пароль",
+      "errors": {
+        "required": "Поле обязательно для заполнения",
+        "minLength": "Пароль должен содержать минимум {min} символов",
+        "mismatch": "Пароли не совпадают"
+      }
     }
   },
   "login": {

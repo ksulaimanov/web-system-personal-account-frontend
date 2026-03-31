@@ -45,7 +45,12 @@
       "setSubmitLoading": "Сакталууда...",
       "changeSubmitLoading": "Жаңыртылууда...",
       "showPassword": "Сырсөздү көрсөтүү",
-      "hidePassword": "Сырсөздү жашыруу"
+      "hidePassword": "Сырсөздү жашыруу",
+      "errors": {
+        "required": "Бул талаа сөзсүз толтурулушу керек",
+        "minLength": "Сырсөз кеминде {min} белгиден турушу керек",
+        "mismatch": "Сырсөздөр дал келбейт"
+      }
     }
   },
   "login": {
