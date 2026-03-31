@@ -40,9 +40,27 @@ const router = createRouter({
         },
         {
             path: '/support',
-            name: 'support',
-            component: () => import('@/pages/support/SupportTicketsPage.vue'),
-            meta: { requiresAuth: true }
+            redirect: {
+                name: ROUTE_NAMES.PROFILE,
+                query: { tab: 'tickets' }
+            }
+        },
+        {
+            path: '/support/tickets',
+            redirect: {
+                name: ROUTE_NAMES.PROFILE,
+                query: { tab: 'tickets' }
+            }
+        },
+        {
+            path: '/support/tickets/:id',
+            redirect: (to) => ({
+                name: ROUTE_NAMES.PROFILE,
+                query: {
+                    tab: 'tickets',
+                    ticketId: String(to.params.id ?? '')
+                }
+            })
         }
     ]
 })

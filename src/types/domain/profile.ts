@@ -42,11 +42,13 @@ export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed'
 export interface Ticket {
   id: string
   title: string
+  description?: string | null
   createdAt: string
   status: TicketStatus
   category: string
   updatedAt?: string
   jiraIssueKey?: string | null
+  rating?: number | null
 }
 
 

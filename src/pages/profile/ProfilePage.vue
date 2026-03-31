@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   House, Sliders, FileText, DollarSign, Settings, LogOut,
@@ -20,6 +20,7 @@ import { useDashboardStore } from '@/store/dashboardStore'
 import { useSessionStore } from '@/store/sessionStore'
 
 const router  = useRouter()
+const route   = useRoute()
 const store   = useDashboardStore()
 const session = useSessionStore()
 const auth    = useAuthStore()
@@ -67,6 +68,7 @@ function handleScroll() {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll)
+  applyRouteSupportState()
 })
 
 onUnmounted(() => {
@@ -74,6 +76,25 @@ onUnmounted(() => {
 })
 
 const logoutPending = ref(false)
+const allowedTabKeys = new Set(['home', 'services', 'tickets', 'details', 'settings'])
+
+function syncProfileQuery(tab: string, ticketId = '') {
+  const currentTab = typeof route.query.tab === 'string' ? route.query.tab : ''
+  const currentTicketId = typeof route.query.ticketId === 'string' ? route.query.ticketId : ''
+  const nextTicketId = tab === 'tickets' ? ticketId : ''
+
+  if (currentTab === tab && currentTicketId === nextTicketId) return
+
+  const nextQuery: Record<string, string> = { tab }
+  if (nextTicketId) {
+    nextQuery.ticketId = nextTicketId
+  }
+
+  void router.replace({
+    name: ROUTE_NAMES.PROFILE,
+    query: nextQuery,
+  })
+}
 
 function onTabClick(tabKey: string) {
   if (tabKey === 'tickets') {
@@ -82,6 +103,7 @@ function onTabClick(tabKey: string) {
   }
 
   activeTab.value = tabKey
+  syncProfileQuery(tabKey)
 }
 
 function onDashboardTab(tabKey: string) {
@@ -91,14 +113,16 @@ function onDashboardTab(tabKey: string) {
   }
 
   activeTab.value = tabKey
+  syncProfileQuery(tabKey)
 }
 
 function openTicketCreateFromDashboard() {
   openTicketsTab('create')
 }
 
-function openTicketsTab(mode: 'list' | 'create' = 'list') {
+function openTicketsTab(mode: 'list' | 'create' | 'details' = 'list', ticketId = '') {
   activeTab.value = 'tickets'
+  syncProfileQuery('tickets', mode === 'details' ? ticketId : '')
 
   nextTick(() => {
     if (mode === 'create') {
@@ -106,9 +130,48 @@ function openTicketsTab(mode: 'list' | 'create' = 'list') {
       return
     }
 
+    if (mode === 'details' && ticketId) {
+      ticketsPageRef.value?.openTicketDetails(ticketId)
+      return
+    }
+
     ticketsPageRef.value?.openList()
   })
 }
+
+function applyRouteSupportState() {
+  const tab = typeof route.query.tab === 'string' ? route.query.tab : ''
+  const ticketId = typeof route.query.ticketId === 'string' ? route.query.ticketId : ''
+
+  if (!tab) {
+    activeTab.value = 'home'
+    return
+  }
+
+  if (!allowedTabKeys.has(tab)) {
+    activeTab.value = 'home'
+    return
+  }
+
+  if (tab !== 'tickets') {
+    activeTab.value = tab
+    return
+  }
+
+  if (ticketId) {
+    openTicketsTab('details', ticketId)
+    return
+  }
+
+  openTicketsTab('list')
+}
+
+watch(
+  () => [route.query.tab, route.query.ticketId],
+  () => {
+    applyRouteSupportState()
+  },
+)
 
 async function onLogout() {
   if (logoutPending.value) return

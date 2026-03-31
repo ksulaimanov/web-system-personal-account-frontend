@@ -2,13 +2,17 @@
 export interface TicketsPageExposed {
   openCreateFlow: () => void
   openList: () => void
+  openTicketDetails: (ticketId: string) => void
+  submitTicket: () => Promise<void>
 }
 </script>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ArrowLeft, CalendarDays, Eye, Plus, SendHorizontal } from 'lucide-vue-next'
+import { useRoute, useRouter } from 'vue-router'
+import { ArrowLeft, CalendarDays, Eye, Plus } from 'lucide-vue-next'
 import { useDashboardStore } from '@/store/dashboardStore'
+import SupportTicketDetailsPage from '@/pages/support/SupportTicketDetailsPage.vue'
 import type {
   CreateSupportTicketPayload,
   SupportFinanceType,
@@ -16,9 +20,9 @@ import type {
   SupportTechPriority,
   Ticket,
   TicketStatus,
-} from '../../services/supportClient'
+} from '@/services/supportClient'
 
-type TicketsFlow = 'list' | 'category' | 'form'
+type TicketsFlow = 'list' | 'category' | 'form' | 'details'
 type TicketFilterStatus = 'all' | TicketStatus
 
 interface TopicOption {
@@ -34,8 +38,11 @@ const TOPIC_OPTIONS: TopicOption[] = [
   { issueType: 'OTHER', title: 'Другое', fieldsCount: 2 },
 ]
 
+const route = useRoute()
+const router = useRouter()
 const store = useDashboardStore()
 const flow = ref<TicketsFlow>('list')
+const selectedTicketId = ref<string | null>(null)
 const selectedTopic = ref<TopicOption | null>(null)
 const submitPending = ref(false)
 const submitError = ref('')
@@ -150,10 +157,19 @@ function statusClass(status: TicketStatus): string {
   return 'status-badge status-badge--open'
 }
 
-function ticketRating(ticket: Ticket): number {
-  if (ticket.status !== 'closed' && ticket.status !== 'resolved') return 0
-  const seed = ticket.id.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0)
-  return 4 + (seed % 2)
+function ticketRating(ticket: Ticket): number | null {
+  if (typeof ticket.rating !== 'number') return null
+  if (!Number.isFinite(ticket.rating)) return null
+  const normalized = Math.max(1, Math.min(5, Math.round(ticket.rating)))
+  return normalized
+}
+
+function ticketRatingHint(ticket: Ticket): string {
+  if (ticket.status === 'resolved' || ticket.status === 'closed') {
+    return 'Оценка не выставлена'
+  }
+
+  return 'Оценка после решения'
 }
 
 function resetForm(): void {
@@ -164,27 +180,55 @@ function resetForm(): void {
   submitError.value = ''
 }
 
+function syncTicketsQuery(ticketId = ''): void {
+  const currentTab = typeof route.query.tab === 'string' ? route.query.tab : ''
+  const currentTicketId = typeof route.query.ticketId === 'string' ? route.query.ticketId : ''
+
+  if (currentTab === 'tickets' && currentTicketId === ticketId) return
+
+  const nextQuery: Record<string, string> = { tab: 'tickets' }
+  if (ticketId) {
+    nextQuery.ticketId = ticketId
+  }
+
+  void router.replace({
+    query: nextQuery,
+  })
+}
+
 function openList(): void {
   flow.value = 'list'
+  selectedTicketId.value = null
   selectedTopic.value = null
   resetForm()
+  syncTicketsQuery()
 }
 
 function openCreateFlow(): void {
   flow.value = 'category'
+  selectedTicketId.value = null
   selectedTopic.value = null
   resetForm()
+  syncTicketsQuery()
 }
 
 function chooseTopic(option: TopicOption): void {
   selectedTopic.value = option
   flow.value = 'form'
   submitError.value = ''
+  syncTicketsQuery()
 }
 
 function backFromForm(): void {
   flow.value = 'category'
   submitError.value = ''
+  syncTicketsQuery()
+}
+
+function openTicketDetails(ticketId: string): void {
+  selectedTicketId.value = ticketId
+  flow.value = 'details'
+  syncTicketsQuery(ticketId)
 }
 
 function buildPayload(): CreateSupportTicketPayload | null {
@@ -238,6 +282,8 @@ onMounted(() => {
 defineExpose<TicketsPageExposed>({
   openCreateFlow,
   openList,
+  openTicketDetails,
+  submitTicket,
 })
 </script>
 
@@ -299,20 +345,21 @@ defineExpose<TicketsPageExposed>({
                 </span>
               </div>
 
-              <div v-if="ticketRating(ticket) > 0" class="ticket-rating" aria-label="Оценка">
+              <div v-if="ticketRating(ticket)" class="ticket-rating" aria-label="Оценка">
                 <span
                   v-for="starIndex in 5"
                   :key="`star-${ticket.id}-${starIndex}`"
-                  :class="{ 'star--active': starIndex <= ticketRating(ticket) }"
+                  :class="{ 'star--active': starIndex <= (ticketRating(ticket) ?? 0) }"
                 >
                   ★
                 </span>
               </div>
+              <p v-else class="ticket-rating-empty">{{ ticketRatingHint(ticket) }}</p>
             </div>
 
             <div class="ticket-side">
               <span :class="statusClass(ticket.status)">{{ statusText(ticket.status) }}</span>
-              <button type="button" class="details-btn">
+              <button type="button" class="details-btn" @click="openTicketDetails(ticket.id)">
                 <Eye :size="17" />
                 Детали
               </button>
@@ -347,7 +394,7 @@ defineExpose<TicketsPageExposed>({
       </div>
     </div>
 
-    <div v-else class="tickets-view">
+    <div v-else-if="flow === 'form'" class="tickets-view">
       <div class="flow-head flow-head--stack">
         <button class="back-icon" type="button" @click="backFromForm" aria-label="Назад">
           <ArrowLeft :size="20" />
@@ -359,12 +406,19 @@ defineExpose<TicketsPageExposed>({
       </div>
       
     </div>
+
+    <SupportTicketDetailsPage
+      v-else-if="flow === 'details' && selectedTicketId"
+      :ticket-id="selectedTicketId"
+      :embedded="true"
+      @back="openList"
+    />
   </section>
 </template>
 
 <style scoped>
 .tickets-shell {
-  padding: 40px 0 40px;
+  padding: 24px 0 40px;
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -471,6 +525,8 @@ defineExpose<TicketsPageExposed>({
 }
 
 .ticket-main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -506,11 +562,19 @@ defineExpose<TicketsPageExposed>({
   color: #facc15;
 }
 
+.ticket-rating-empty {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
 .ticket-side {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 15px;
+  flex-shrink: 0;
+  min-width: 136px;
 }
 
 .status-badge {
@@ -541,14 +605,17 @@ defineExpose<TicketsPageExposed>({
 }
 
 .details-btn {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: none;
   border: none;
   font-size: 13px;
   color: #2563eb;
-  display: flex;
+  font-weight: 600;
   cursor: pointer;
+  padding: 0;
 }
 
 .list-placeholder,
