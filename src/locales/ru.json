@@ -24,6 +24,24 @@
       "optionRu": "Русский",
       "optionKy": "Кыргызский",
       "optionEn": "English"
+    },
+    "password": {
+      "title": "Пароль",
+      "description": "Установка и смена пароля для входа в личный кабинет.",
+      "sectionAriaLabel": "Настройки пароля",
+      "modeSwitchAriaLabel": "Режим формы пароля",
+      "modeSet": "Установить",
+      "modeChange": "Сменить",
+      "setTitle": "Установить пароль",
+      "changeTitle": "Сменить пароль",
+      "currentPasswordLabel": "Текущий пароль",
+      "newPasswordLabel": "Новый пароль",
+      "confirmNewPasswordLabel": "Подтвердите новый пароль",
+      "currentPasswordPlaceholder": "Введите текущий пароль",
+      "newPasswordPlaceholder": "Введите новый пароль",
+      "confirmNewPasswordPlaceholder": "Повторите новый пароль",
+      "setSubmit": "Сохранить пароль",
+      "changeSubmit": "Обновить пароль"
     }
   },
   "login": {

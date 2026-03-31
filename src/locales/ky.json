@@ -24,6 +24,24 @@
       "optionRu": "Орусча",
       "optionKy": "Кыргызча",
       "optionEn": "Англисче"
+    },
+    "password": {
+      "title": "Сырсөз",
+      "description": "Жеке кабинетке кирүү үчүн сырсөздү орнотуу жана өзгөртүү.",
+      "sectionAriaLabel": "Сырсөз жөндөөлөрү",
+      "modeSwitchAriaLabel": "Сырсөз формасынын режими",
+      "modeSet": "Орнотуу",
+      "modeChange": "Өзгөртүү",
+      "setTitle": "Сырсөз орнотуу",
+      "changeTitle": "Сырсөз өзгөртүү",
+      "currentPasswordLabel": "Учурдагы сырсөз",
+      "newPasswordLabel": "Жаңы сырсөз",
+      "confirmNewPasswordLabel": "Жаңы сырсөздү ырастаңыз",
+      "currentPasswordPlaceholder": "Учурдагы сырсөздү жазыңыз",
+      "newPasswordPlaceholder": "Жаңы сырсөздү жазыңыз",
+      "confirmNewPasswordPlaceholder": "Жаңы сырсөздү кайталаңыз",
+      "setSubmit": "Сырсөздү сактоо",
+      "changeSubmit": "Сырсөздү жаңыртуу"
     }
   },
   "login": {

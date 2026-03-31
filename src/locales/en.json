@@ -24,6 +24,24 @@
       "optionRu": "Russian",
       "optionKy": "Kyrgyz",
       "optionEn": "English"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Set and change the password used to sign in.",
+      "sectionAriaLabel": "Password settings",
+      "modeSwitchAriaLabel": "Password form mode",
+      "modeSet": "Set",
+      "modeChange": "Change",
+      "setTitle": "Set password",
+      "changeTitle": "Change password",
+      "currentPasswordLabel": "Current password",
+      "newPasswordLabel": "New password",
+      "confirmNewPasswordLabel": "Confirm new password",
+      "currentPasswordPlaceholder": "Enter current password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmNewPasswordPlaceholder": "Repeat new password",
+      "setSubmit": "Save password",
+      "changeSubmit": "Update password"
     }
   },
   "login": {
