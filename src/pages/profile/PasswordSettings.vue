@@ -3,11 +3,13 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
+import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
 
 type PasswordMode = 'set' | 'change'
 const MIN_PASSWORD_LENGTH = 6
 
 const { t } = useI18n()
+useSettingsSecurity()
 
 const mode = ref<PasswordMode>('set')
 const currentPassword = ref('')
