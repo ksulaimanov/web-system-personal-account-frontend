@@ -2,6 +2,40 @@ export interface ApiErrorResponse {
   code?: string
   message?: string
   traceId?: string
+  details?: Record<string, unknown>
+  fieldErrors?: ApiFieldErrorDTO[]
+}
+
+export interface ApiFieldErrorDTO {
+  field: string
+  message: string
+  code?: string
+}
+
+export interface SetPasswordRequestDTO {
+  newPassword: string
+}
+
+export interface ChangePasswordRequestDTO {
+  currentPassword: string
+  newPassword: string
+}
+
+export interface ChangeEmailStartRequestDTO {
+  currentPassword: string
+  newEmail: string
+}
+
+export interface ChangeEmailConfirmOtpRequestDTO {
+  newEmail: string
+  otp: string
+}
+
+export interface SettingsSecurityActionResponseDTO {
+  status?: string
+  message?: string
+  resendAfter?: number
+  email?: string
 }
 
 export type ProfileCurrencyDTO = 'KGS' | string
