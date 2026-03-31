@@ -23,9 +23,22 @@ const submitLabel = computed(() =>
     ? t('settings.password.setSubmit')
     : t('settings.password.changeSubmit'),
 )
+const isSubmitDisabled = computed(() => {
+  const isNewPasswordEmpty = !newPassword.value.trim()
+  const isConfirmPasswordEmpty = !confirmNewPassword.value.trim()
+
+  if (mode.value === 'set') {
+    return isNewPasswordEmpty || isConfirmPasswordEmpty
+  }
+
+  return !currentPassword.value.trim() || isNewPasswordEmpty || isConfirmPasswordEmpty
+})
 
 function setMode(nextMode: PasswordMode): void {
   mode.value = nextMode
+}
+
+function handleSubmit(): void {
 }
 </script>
 
@@ -66,7 +79,7 @@ function setMode(nextMode: PasswordMode): void {
           </button>
         </div>
 
-        <form class="password-form" :aria-label="title" @submit.prevent>
+        <form class="password-form" :aria-label="title" @submit.prevent="handleSubmit">
           <h3 class="form-title">{{ title }}</h3>
 
           <BaseInput
@@ -91,7 +104,7 @@ function setMode(nextMode: PasswordMode): void {
             :placeholder="t('settings.password.confirmNewPasswordPlaceholder')"
           />
 
-          <button class="submit-btn" type="submit" disabled>
+          <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
             {{ submitLabel }}
           </button>
         </form>
@@ -207,6 +220,11 @@ function setMode(nextMode: PasswordMode): void {
   font-weight: 600;
   background: #d9dee7;
   color: #6b7280;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.submit-btn:disabled {
   cursor: not-allowed;
 }
 </style>
