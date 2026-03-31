@@ -12,6 +12,7 @@ const mode = ref<PasswordMode>('set')
 const currentPassword = ref('')
 const newPassword = ref('')
 const confirmNewPassword = ref('')
+const submitting = ref(false)
 
 const title = computed(() =>
   mode.value === 'set'
@@ -23,22 +24,38 @@ const submitLabel = computed(() =>
     ? t('settings.password.setSubmit')
     : t('settings.password.changeSubmit'),
 )
+const submitLoadingLabel = computed(() =>
+  mode.value === 'set'
+    ? t('settings.password.setSubmitLoading')
+    : t('settings.password.changeSubmitLoading'),
+)
 const isSubmitDisabled = computed(() => {
   const isNewPasswordEmpty = !newPassword.value.trim()
   const isConfirmPasswordEmpty = !confirmNewPassword.value.trim()
 
   if (mode.value === 'set') {
-    return isNewPasswordEmpty || isConfirmPasswordEmpty
+    return submitting.value || isNewPasswordEmpty || isConfirmPasswordEmpty
   }
 
-  return !currentPassword.value.trim() || isNewPasswordEmpty || isConfirmPasswordEmpty
+  return submitting.value || !currentPassword.value.trim() || isNewPasswordEmpty || isConfirmPasswordEmpty
 })
 
 function setMode(nextMode: PasswordMode): void {
   mode.value = nextMode
 }
 
-function handleSubmit(): void {
+async function handleSubmit(): Promise<void> {
+  if (isSubmitDisabled.value) {
+    return
+  }
+
+  submitting.value = true
+
+  try {
+    await Promise.resolve()
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -105,7 +122,7 @@ function handleSubmit(): void {
           />
 
           <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
-            {{ submitLabel }}
+            {{ submitting ? submitLoadingLabel : submitLabel }}
           </button>
         </form>
       </div>

@@ -41,7 +41,9 @@
       "newPasswordPlaceholder": "Введите новый пароль",
       "confirmNewPasswordPlaceholder": "Повторите новый пароль",
       "setSubmit": "Сохранить пароль",
-      "changeSubmit": "Обновить пароль"
+      "changeSubmit": "Обновить пароль",
+      "setSubmitLoading": "Сохранение...",
+      "changeSubmitLoading": "Обновление..."
     }
   },
   "login": {

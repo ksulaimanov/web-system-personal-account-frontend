@@ -41,7 +41,9 @@
       "newPasswordPlaceholder": "Жаңы сырсөздү жазыңыз",
       "confirmNewPasswordPlaceholder": "Жаңы сырсөздү кайталаңыз",
       "setSubmit": "Сырсөздү сактоо",
-      "changeSubmit": "Сырсөздү жаңыртуу"
+      "changeSubmit": "Сырсөздү жаңыртуу",
+      "setSubmitLoading": "Сакталууда...",
+      "changeSubmitLoading": "Жаңыртылууда..."
     }
   },
   "login": {
