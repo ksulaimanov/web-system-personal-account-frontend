@@ -1,4 +1,10 @@
 export type SettingsSecurityLoadState = 'idle' | 'loading' | 'success' | 'error'
+export type SettingsSecurityOperation =
+  | 'set_password'
+  | 'change_password'
+  | 'change_email_start'
+  | 'change_email_confirm_otp'
+  | 'change_email_full_flow'
 
 export interface SettingsSecurityFieldError {
   field: string
@@ -16,4 +22,9 @@ export interface SettingsSecurityUiError {
   message: string | null
   traceId: string | null
   fieldErrors: SettingsSecurityFieldError[]
+}
+
+export interface SettingsSecurityOperationMeta {
+  operation: SettingsSecurityOperation | null
+  success: boolean
 }
