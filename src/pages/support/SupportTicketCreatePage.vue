@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowLeft } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { ArrowLeft, LogOut } from 'lucide-vue-next'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { supportClient } from '@/services/supportClient'
 import { useDashboardStore } from '@/store/dashboardStore'
+import { useAuthStore } from '@/store/authFlowStore'
+import { useSessionStore } from '@/store/sessionStore'
+import { logout as apiLogout } from '@/services/authApi'
 import type {
   CreateSupportTicketPayload,
   SupportFinanceType,
@@ -28,7 +32,32 @@ const TOPIC_OPTIONS: TopicOption[] = [
 ]
 
 const router = useRouter()
+const { t } = useI18n()
 const dashboardStore = useDashboardStore()
+const auth = useAuthStore()
+const session = useSessionStore()
+
+const contractNumber = computed(() => {
+  const fromProfile = dashboardStore.profile?.contractNumber?.trim()
+  if (fromProfile && fromProfile !== '—') return fromProfile
+  return auth.phone || '—'
+})
+
+const logoutPending = ref(false)
+
+async function onLogout() {
+  if (logoutPending.value) return
+  logoutPending.value = true
+  try {
+    await apiLogout()
+  } catch {
+  } finally {
+    auth.resetSession()
+    session.logout()
+    logoutPending.value = false
+  }
+  await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+}
 
 const step = ref<Step>('category')
 const selectedTopic = ref<TopicOption | null>(null)
@@ -111,100 +140,205 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <section class="create-shell">
-    <!-- Step 1: category picker -->
-    <div v-if="step === 'category'" class="create-view">
-      <div class="flow-head">
-        <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
-          <ArrowLeft :size="20" />
-        </button>
-        <h1 class="page-title">Подать заявку</h1>
-      </div>
-
-      <div class="topics-card">
-        <h2 class="topics-title">Выберите тематику обращения</h2>
-        <div class="topics-grid">
-          <button
-            v-for="topic in TOPIC_OPTIONS"
-            :key="topic.issueType"
-            type="button"
-            class="topic-btn"
-            @click="chooseTopic(topic)"
-          >
-            <span class="topic-name">{{ topic.title }}</span>
-            <span class="topic-meta">{{ topic.fieldsCount }} полей для заполнения</span>
-          </button>
+  <div class="lk">
+    <div class="header-wrapper">
+      <div class="header-top">
+        <div class="container">
+          <header class="topbar">
+            <div class="brand">
+              <div class="logo" aria-hidden="true" />
+              <span class="brand-title">{{ t('profile.header.title') }}</span>
+            </div>
+            <div class="top-right">
+              <div class="contract">{{ contractNumber }}</div>
+              <button class="logout-btn" type="button" :disabled="logoutPending" @click="onLogout">
+                <LogOut :size="15" />
+                <span class="logout-text">{{ t('profile.header.logout') }}</span>
+              </button>
+            </div>
+          </header>
         </div>
       </div>
     </div>
 
-    <!-- Step 2: form -->
-    <div v-else class="create-view">
-      <div class="flow-head">
-        <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
-          <ArrowLeft :size="20" />
-        </button>
-        <div class="flow-title-box">
-          <h1 class="page-title">Новая заявка</h1>
-          <p class="flow-subtitle">{{ selectedTopic?.title }}</p>
+    <div class="container">
+      <section class="create-shell">
+        <!-- Step 1: category picker -->
+        <div v-if="step === 'category'" class="create-view">
+          <div class="flow-head">
+            <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
+              <ArrowLeft :size="20" />
+            </button>
+            <h1 class="page-title">Подать заявку</h1>
+          </div>
+
+          <div class="topics-card">
+            <h2 class="topics-title">Выберите тематику обращения</h2>
+            <div class="topics-grid">
+              <button
+                v-for="topic in TOPIC_OPTIONS"
+                :key="topic.issueType"
+                type="button"
+                class="topic-btn"
+                @click="chooseTopic(topic)"
+              >
+                <span class="topic-name">{{ topic.title }}</span>
+                <span class="topic-meta">{{ topic.fieldsCount }} полей для заполнения</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <form class="form-card" @submit.prevent="submit">
-        <label class="field-group">
-          <span class="field-label">Тема</span>
-          <input
-            v-model="form.subject"
-            class="field-control"
-            type="text"
-            maxlength="200"
-            placeholder="Кратко опишите проблему"
-          />
-        </label>
+        <!-- Step 2: form -->
+        <div v-else class="create-view">
+          <div class="flow-head">
+            <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
+              <ArrowLeft :size="20" />
+            </button>
+            <div class="flow-title-box">
+              <h1 class="page-title">Новая заявка</h1>
+              <p class="flow-subtitle">{{ selectedTopic?.title }}</p>
+            </div>
+          </div>
 
-        <label v-if="selectedTopic?.issueType === 'TECH'" class="field-group">
-          <span class="field-label">Приоритет</span>
-          <select v-model="form.priority" class="field-control">
-            <option value="HIGH">Высокий</option>
-            <option value="MEDIUM">Средний</option>
-            <option value="LOW">Низкий</option>
-          </select>
-        </label>
+          <form class="form-card" @submit.prevent="submit">
+            <label class="field-group">
+              <span class="field-label">Тема</span>
+              <input
+                v-model="form.subject"
+                class="field-control"
+                type="text"
+                maxlength="200"
+                placeholder="Кратко опишите проблему"
+              />
+            </label>
 
-        <label v-if="selectedTopic?.issueType === 'FINANCE'" class="field-group">
-          <span class="field-label">Тип обращения</span>
-          <select v-model="form.financeType" class="field-control">
-            <option value="BILL_QUESTION">Вопрос по счёту</option>
-            <option value="REFUND">Возврат</option>
-            <option value="DEBIT_ERROR">Ошибка списания</option>
-          </select>
-        </label>
+            <label v-if="selectedTopic?.issueType === 'TECH'" class="field-group">
+              <span class="field-label">Приоритет</span>
+              <select v-model="form.priority" class="field-control">
+                <option value="HIGH">Высокий</option>
+                <option value="MEDIUM">Средний</option>
+                <option value="LOW">Низкий</option>
+              </select>
+            </label>
 
-        <label class="field-group">
-          <span class="field-label">Описание</span>
-          <textarea
-            v-model="form.description"
-            class="field-control field-textarea"
-            rows="5"
-            placeholder="Подробно опишите ситуацию"
-          />
-        </label>
+            <label v-if="selectedTopic?.issueType === 'FINANCE'" class="field-group">
+              <span class="field-label">Тип обращения</span>
+              <select v-model="form.financeType" class="field-control">
+                <option value="BILL_QUESTION">Вопрос по счёту</option>
+                <option value="REFUND">Возврат</option>
+                <option value="DEBIT_ERROR">Ошибка списания</option>
+              </select>
+            </label>
 
-        <p v-if="submitError" class="error-msg">{{ submitError }}</p>
+            <label class="field-group">
+              <span class="field-label">Описание</span>
+              <textarea
+                v-model="form.description"
+                class="field-control field-textarea"
+                rows="5"
+                placeholder="Подробно опишите ситуацию"
+              />
+            </label>
 
-        <button type="submit" class="submit-btn" :disabled="!canSubmit">
-          {{ submitPending ? 'Отправка...' : 'Отправить' }}
-        </button>
-      </form>
+            <p v-if="submitError" class="error-msg">{{ submitError }}</p>
+
+            <button type="submit" class="submit-btn" :disabled="!canSubmit">
+              {{ submitPending ? 'Отправка...' : 'Отправить' }}
+            </button>
+          </form>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 </template>
 
 <style scoped>
-.create-shell {
-  padding: 24px 0 40px;
+.lk {
+  min-height: 100vh;
+  padding-top: 65px;
+  background: #fbf9fa;
+  color: #0f172a;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+.container {
   max-width: 1280px;
   margin: 0 auto;
+  padding: 0 24px;
+}
+
+.header-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: #fff;
+}
+
+.header-top {
+  height: 64px;
+}
+
+.topbar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #2563eb;
+  flex-shrink: 0;
+}
+.brand-title {
+  font-weight: 600;
+  font-size: 17px;
+  color: #0f172a;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.contract {
+  font-size: 13px;
+  color: #64748b;
+  min-width: 100px;
+  display: flex;
+  align-items: center;
+}
+
+.logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+.logout-btn:hover:not(:disabled) { background: #f1f5f9; }
+.logout-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.create-shell {
+  padding: 24px 0 40px;
 }
 
 .create-view {
@@ -370,6 +504,16 @@ async function submit(): Promise<void> {
   .topics-grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 768px) {
+  .brand-title { display: none; }
+  .container { padding: 0 16px; }
+}
+
+@media (max-width: 480px) {
+  .logout-text { display: none; }
+  .contract { min-width: auto; }
 }
 </style>
 

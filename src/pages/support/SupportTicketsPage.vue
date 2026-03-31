@@ -485,19 +485,6 @@ defineExpose<TicketsPageExposed>({
   background: #fef2f2;
 }
 
-.flow-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.back-icon {
-  border: none;
-  background: none;
-  display: flex;
-  width: 27px;
-  cursor: pointer;
-}
 
 @media (max-width: 860px) {
   .filters-grid {

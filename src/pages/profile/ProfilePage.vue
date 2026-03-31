@@ -116,16 +116,12 @@ function onDashboardTab(tabKey: string) {
   syncProfileQuery(tabKey)
 }
 
-function openTicketCreateFromDashboard() {
-  void router.push({ name: ROUTE_NAMES.SUPPORT_TICKET_CREATE })
-}
 
 function openTicketsTab(mode: 'list' | 'details' = 'list', ticketId = '') {
   activeTab.value = 'tickets'
   syncProfileQuery('tickets', mode === 'details' ? ticketId : '')
 
   nextTick(() => {
-
     if (mode === 'details' && ticketId) {
       ticketsPageRef.value?.openTicketDetails(ticketId)
       return
@@ -242,7 +238,6 @@ async function onLogout() {
       <DashboardPage
         v-if="activeTab === 'home'"
         @tab="onDashboardTab"
-        @open-ticket-create="openTicketCreateFromDashboard"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
 
