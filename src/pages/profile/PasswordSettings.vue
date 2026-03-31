@@ -1,61 +1,98 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Lock } from 'lucide-vue-next'
+import BaseInput from '@/components/ui/BaseInput.vue'
+
+type PasswordMode = 'set' | 'change'
+
+const { t } = useI18n()
+
+const mode = ref<PasswordMode>('set')
+const currentPassword = ref('')
+const newPassword = ref('')
+const confirmNewPassword = ref('')
+
+const title = computed(() =>
+  mode.value === 'set'
+    ? t('settings.password.setTitle')
+    : t('settings.password.changeTitle'),
+)
+const submitLabel = computed(() =>
+  mode.value === 'set'
+    ? t('settings.password.setSubmit')
+    : t('settings.password.changeSubmit'),
+)
+
+function setMode(nextMode: PasswordMode): void {
+  mode.value = nextMode
+}
 </script>
 
 <template>
-  <section class="password-settings" role="region" aria-label="Password settings">
+  <section class="password-settings" role="region" :aria-label="t('settings.password.sectionAriaLabel')">
     <div class="card">
       <div class="card-head">
         <div class="card-head-icon card-head-icon--password" aria-hidden="true">
           <Lock :size="22" />
         </div>
         <div class="card-head-text">
-          <h2 class="card-head-title">Пароль</h2>
+          <h2 class="card-head-title">{{ t('settings.password.title') }}</h2>
           <p class="card-head-desc">
-            Секция подготовки формы установки и смены пароля.
+            {{ t('settings.password.description') }}
           </p>
         </div>
       </div>
 
       <div class="card-body">
-        <form class="password-form" aria-label="Установка пароля">
-          <h3 class="form-title">Установить пароль</h3>
-
-          <label class="field">
-            <span class="field-label">Новый пароль</span>
-            <input class="field-input" type="password" placeholder="Введите новый пароль" />
-          </label>
-
-          <label class="field">
-            <span class="field-label">Подтвердите новый пароль</span>
-            <input class="field-input" type="password" placeholder="Повторите новый пароль" />
-          </label>
-
-          <button class="submit-btn" type="submit" disabled>
-            Сохранить пароль
+        <div class="mode-switch" :aria-label="t('settings.password.modeSwitchAriaLabel')">
+          <button
+            class="mode-btn"
+            :class="{ 'mode-btn--active': mode === 'set' }"
+            type="button"
+            :aria-pressed="mode === 'set'"
+            @click="setMode('set')"
+          >
+            {{ t('settings.password.modeSet') }}
           </button>
-        </form>
+          <button
+            class="mode-btn"
+            :class="{ 'mode-btn--active': mode === 'change' }"
+            type="button"
+            :aria-pressed="mode === 'change'"
+            @click="setMode('change')"
+          >
+            {{ t('settings.password.modeChange') }}
+          </button>
+        </div>
 
-        <form class="password-form" aria-label="Смена пароля">
-          <h3 class="form-title">Сменить пароль</h3>
+        <form class="password-form" :aria-label="title" @submit.prevent>
+          <h3 class="form-title">{{ title }}</h3>
 
-          <label class="field">
-            <span class="field-label">Текущий пароль</span>
-            <input class="field-input" type="password" placeholder="Введите текущий пароль" />
-          </label>
+          <BaseInput
+            v-if="mode === 'change'"
+            v-model="currentPassword"
+            :label="t('settings.password.currentPasswordLabel')"
+            type="password"
+            :placeholder="t('settings.password.currentPasswordPlaceholder')"
+          />
 
-          <label class="field">
-            <span class="field-label">Новый пароль</span>
-            <input class="field-input" type="password" placeholder="Введите новый пароль" />
-          </label>
+          <BaseInput
+            v-model="newPassword"
+            :label="t('settings.password.newPasswordLabel')"
+            type="password"
+            :placeholder="t('settings.password.newPasswordPlaceholder')"
+          />
 
-          <label class="field">
-            <span class="field-label">Подтвердите новый пароль</span>
-            <input class="field-input" type="password" placeholder="Повторите новый пароль" />
-          </label>
+          <BaseInput
+            v-model="confirmNewPassword"
+            :label="t('settings.password.confirmNewPasswordLabel')"
+            type="password"
+            :placeholder="t('settings.password.confirmNewPasswordPlaceholder')"
+          />
 
           <button class="submit-btn" type="submit" disabled>
-            Обновить пароль
+            {{ submitLabel }}
           </button>
         </form>
       </div>
@@ -119,6 +156,31 @@ import { Lock } from 'lucide-vue-next'
 .card-body {
   display: grid;
   gap: 16px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mode-btn {
+  height: 38px;
+  border: 1px solid #dbe3f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-btn--active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 
 .password-form {
@@ -135,34 +197,6 @@ import { Lock } from 'lucide-vue-next'
   color: #0f172a;
 }
 
-.field {
-  display: grid;
-  gap: 6px;
-}
-
-.field + .field {
-  margin-top: 10px;
-}
-
-.field-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.field-input {
-  height: 44px;
-  border: 1px solid #dbe3f0;
-  border-radius: 10px;
-  padding: 0 12px;
-  font-size: 14px;
-  color: #0f172a;
-}
-
-.field-input::placeholder {
-  color: #94a3b8;
-}
-
 .submit-btn {
   margin-top: 14px;
   height: 44px;
@@ -174,10 +208,5 @@ import { Lock } from 'lucide-vue-next'
   background: #d9dee7;
   color: #6b7280;
   cursor: not-allowed;
-}
-
-.card-body {
-  font-size: 14px;
-  color: #475569;
 }
 </style>
