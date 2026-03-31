@@ -9,13 +9,12 @@ type PasswordMode = 'set' | 'change'
 const MIN_PASSWORD_LENGTH = 6
 
 const { t } = useI18n()
-useSettingsSecurity()
+const { isSubmitting } = useSettingsSecurity()
 
 const mode = ref<PasswordMode>('set')
 const currentPassword = ref('')
 const newPassword = ref('')
 const confirmNewPassword = ref('')
-const submitting = ref(false)
 const submitAttempted = ref(false)
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
@@ -96,7 +95,7 @@ const hasValidationErrors = computed(() =>
   ),
 )
 const isSubmitDisabled = computed(() => {
-  return submitting.value || hasValidationErrors.value
+  return isSubmitting.value || hasValidationErrors.value
 })
 
 function setMode(nextMode: PasswordMode): void {
@@ -117,13 +116,7 @@ async function handleSubmit(): Promise<void> {
     return
   }
 
-  submitting.value = true
-
-  try {
-    await Promise.resolve()
-  } finally {
-    submitting.value = false
-  }
+  await Promise.resolve()
 }
 </script>
 
@@ -238,7 +231,7 @@ async function handleSubmit(): Promise<void> {
           />
 
           <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
-            {{ submitting ? submitLoadingLabel : submitLabel }}
+            {{ isSubmitting ? submitLoadingLabel : submitLabel }}
           </button>
         </form>
       </div>
