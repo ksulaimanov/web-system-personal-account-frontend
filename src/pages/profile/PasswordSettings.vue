@@ -11,6 +11,8 @@ const MIN_PASSWORD_LENGTH = 6
 const { t } = useI18n()
 const {
   isSubmitting,
+  errorMessage,
+  getFieldError,
   submitSetPassword,
   submitChangePassword,
 } = useSettingsSecurity()
@@ -70,7 +72,24 @@ const confirmPasswordValidationError = computed(() => {
 
   return ''
 })
+const currentPasswordServerError = computed(() =>
+  mode.value === 'change'
+    ? getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
+    : '',
+)
+const newPasswordServerError = computed(() =>
+  getFieldError('newPassword') ?? getFieldError('new_password') ?? '',
+)
+const confirmPasswordServerError = computed(() =>
+  getFieldError('confirmNewPassword')
+    ?? getFieldError('confirm_password')
+    ?? '',
+)
 const currentPasswordError = computed(() => {
+  if (currentPasswordServerError.value) {
+    return currentPasswordServerError.value
+  }
+
   if (mode.value !== 'change' || !submitAttempted.value) {
     return ''
   }
@@ -78,6 +97,10 @@ const currentPasswordError = computed(() => {
   return currentPasswordValidationError.value
 })
 const newPasswordError = computed(() => {
+  if (newPasswordServerError.value) {
+    return newPasswordServerError.value
+  }
+
   if (!submitAttempted.value) {
     return ''
   }
@@ -85,6 +108,10 @@ const newPasswordError = computed(() => {
   return newPasswordValidationError.value
 })
 const confirmPasswordError = computed(() => {
+  if (confirmPasswordServerError.value) {
+    return confirmPasswordServerError.value
+  }
+
   if (!submitAttempted.value) {
     return ''
   }
@@ -100,6 +127,13 @@ const hasValidationErrors = computed(() =>
 )
 const isSubmitDisabled = computed(() => {
   return isSubmitting.value || hasValidationErrors.value
+})
+const formError = computed(() => {
+  if (!submitAttempted.value) {
+    return ''
+  }
+
+  return errorMessage.value ?? ''
 })
 
 function setMode(nextMode: PasswordMode): void {
@@ -239,6 +273,10 @@ async function handleSubmit(): Promise<void> {
             </template>
           />
 
+          <p v-if="formError" class="form-error">
+            {{ formError }}
+          </p>
+
           <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
             {{ isSubmitting ? submitLoadingLabel : submitLabel }}
           </button>
@@ -361,6 +399,12 @@ async function handleSubmit(): Promise<void> {
 
 .submit-btn:disabled {
   cursor: not-allowed;
+}
+
+.form-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #ef4444;
 }
 
 .toggle-password-btn {
