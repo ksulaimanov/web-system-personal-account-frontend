@@ -117,18 +117,14 @@ function onDashboardTab(tabKey: string) {
 }
 
 function openTicketCreateFromDashboard() {
-  openTicketsTab('create')
+  void router.push({ name: ROUTE_NAMES.SUPPORT_TICKET_CREATE })
 }
 
-function openTicketsTab(mode: 'list' | 'create' | 'details' = 'list', ticketId = '') {
+function openTicketsTab(mode: 'list' | 'details' = 'list', ticketId = '') {
   activeTab.value = 'tickets'
   syncProfileQuery('tickets', mode === 'details' ? ticketId : '')
 
   nextTick(() => {
-    if (mode === 'create') {
-      ticketsPageRef.value?.openCreateFlow()
-      return
-    }
 
     if (mode === 'details' && ticketId) {
       ticketsPageRef.value?.openTicketDetails(ticketId)

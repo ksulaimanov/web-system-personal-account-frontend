@@ -82,7 +82,6 @@ onMounted(() => {
     <ServicesCard @go-to-services="emit('tab', 'services')" />
 
     <SupportCard
-      @create-ticket="emit('tab', 'tickets')"
       @go-to-support="emit('tab', 'tickets')"
     />
 

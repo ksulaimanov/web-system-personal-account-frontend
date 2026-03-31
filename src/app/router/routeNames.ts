@@ -5,4 +5,5 @@ export const ROUTE_NAMES = {
     EMAIL_INPUT: 'email-input',
     OTP: 'otp',
     PROFILE: 'profile',
+    SUPPORT_TICKET_CREATE: 'support-ticket-create',
 } as const

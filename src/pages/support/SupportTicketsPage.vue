@@ -1,62 +1,34 @@
 <script lang="ts">
 export interface TicketsPageExposed {
-  openCreateFlow: () => void
   openList: () => void
   openTicketDetails: (ticketId: string) => void
-  submitTicket: () => Promise<void>
 }
 </script>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, CalendarDays, Eye, Plus } from 'lucide-vue-next'
+import { CalendarDays, Eye, Plus } from 'lucide-vue-next'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SupportTicketDetailsPage from '@/pages/support/SupportTicketDetailsPage.vue'
 import type {
-  CreateSupportTicketPayload,
-  SupportFinanceType,
-  SupportIssueType,
-  SupportTechPriority,
   Ticket,
   TicketStatus,
 } from '@/services/supportClient'
 
-type TicketsFlow = 'list' | 'category' | 'form' | 'details'
+type TicketsFlow = 'list' | 'details'
 type TicketFilterStatus = 'all' | TicketStatus
-
-interface TopicOption {
-  issueType: SupportIssueType
-  title: string
-  fieldsCount: number
-}
-
-const TOPIC_OPTIONS: TopicOption[] = [
-  { issueType: 'TECH', title: 'Технические проблемы', fieldsCount: 3 },
-  { issueType: 'TARIFF', title: 'Вопросы по тарифам', fieldsCount: 2 },
-  { issueType: 'FINANCE', title: 'Финансовые вопросы', fieldsCount: 3 },
-  { issueType: 'OTHER', title: 'Другое', fieldsCount: 2 },
-]
 
 const route = useRoute()
 const router = useRouter()
 const store = useDashboardStore()
 const flow = ref<TicketsFlow>('list')
 const selectedTicketId = ref<string | null>(null)
-const selectedTopic = ref<TopicOption | null>(null)
-const submitPending = ref(false)
-const submitError = ref('')
 
 const statusFilter = ref<TicketFilterStatus>('all')
 const startDate = ref('')
 const endDate = ref('')
-
-const form = reactive({
-  subject: '',
-  description: '',
-  priority: 'MEDIUM' as SupportTechPriority,
-  financeType: 'BILL_QUESTION' as SupportFinanceType,
-})
 
 const ticketsSorted = computed(() => {
   return [...store.tickets].sort((a, b) => {
@@ -87,12 +59,6 @@ const filteredTickets = computed(() => {
 
     return true
   })
-})
-
-const canSubmit = computed(() => {
-  const hasSubject = form.subject.trim().length > 0
-  const hasDescription = form.description.trim().length > 0
-  return hasSubject && hasDescription && !submitPending.value && selectedTopic.value !== null
 })
 
 function toDateStamp(date: string): number | null {
@@ -172,14 +138,6 @@ function ticketRatingHint(ticket: Ticket): string {
   return 'Оценка после решения'
 }
 
-function resetForm(): void {
-  form.subject = ''
-  form.description = ''
-  form.priority = 'MEDIUM'
-  form.financeType = 'BILL_QUESTION'
-  submitError.value = ''
-}
-
 function syncTicketsQuery(ticketId = ''): void {
   const currentTab = typeof route.query.tab === 'string' ? route.query.tab : ''
   const currentTicketId = typeof route.query.ticketId === 'string' ? route.query.ticketId : ''
@@ -199,78 +157,17 @@ function syncTicketsQuery(ticketId = ''): void {
 function openList(): void {
   flow.value = 'list'
   selectedTicketId.value = null
-  selectedTopic.value = null
-  resetForm()
   syncTicketsQuery()
 }
 
-function openCreateFlow(): void {
-  flow.value = 'category'
-  selectedTicketId.value = null
-  selectedTopic.value = null
-  resetForm()
-  syncTicketsQuery()
-}
-
-function chooseTopic(option: TopicOption): void {
-  selectedTopic.value = option
-  flow.value = 'form'
-  submitError.value = ''
-  syncTicketsQuery()
-}
-
-function backFromForm(): void {
-  flow.value = 'category'
-  submitError.value = ''
-  syncTicketsQuery()
+function navigateToCreate(): void {
+  void router.push({ name: ROUTE_NAMES.SUPPORT_TICKET_CREATE })
 }
 
 function openTicketDetails(ticketId: string): void {
   selectedTicketId.value = ticketId
   flow.value = 'details'
   syncTicketsQuery(ticketId)
-}
-
-function buildPayload(): CreateSupportTicketPayload | null {
-  if (!selectedTopic.value) return null
-
-  const payload: CreateSupportTicketPayload = {
-    subject: form.subject.trim(),
-    description: form.description.trim(),
-    issueType: selectedTopic.value.issueType,
-  }
-
-  if (payload.issueType === 'TECH') {
-    payload.priority = form.priority
-  }
-
-  if (payload.issueType === 'FINANCE') {
-    payload.financeType = form.financeType
-  }
-
-  return payload
-}
-
-async function submitTicket(): Promise<void> {
-  if (!canSubmit.value) {
-    submitError.value = 'Заполните обязательные поля заявки.'
-    return
-  }
-
-  const payload = buildPayload()
-  if (!payload) return
-
-  submitPending.value = true
-  submitError.value = ''
-
-  try {
-    await store.createTicket(payload)
-    openList()
-  } catch {
-    submitError.value = 'Не удалось отправить заявку. Попробуйте снова.'
-  } finally {
-    submitPending.value = false
-  }
 }
 
 onMounted(() => {
@@ -280,10 +177,8 @@ onMounted(() => {
 })
 
 defineExpose<TicketsPageExposed>({
-  openCreateFlow,
   openList,
   openTicketDetails,
-  submitTicket,
 })
 </script>
 
@@ -292,7 +187,7 @@ defineExpose<TicketsPageExposed>({
     <div v-if="flow === 'list'" class="tickets-view">
       <div class="tickets-head">
         <h1 class="tickets-title">История заявок</h1>
-        <button class="create-btn" type="button" @click="openCreateFlow">
+        <button class="create-btn" type="button" @click="navigateToCreate">
           <Plus :size="20" />
           <span>Подать заявку</span>
         </button>
@@ -369,44 +264,6 @@ defineExpose<TicketsPageExposed>({
       </div>
     </div>
 
-    <div v-else-if="flow === 'category'" class="tickets-view">
-      <div class="flow-head">
-        <button class="back-icon" type="button" @click="openList" aria-label="Назад">
-          <ArrowLeft :size="20" />
-        </button>
-        <h1 class="tickets-title">Подать заявку</h1>
-      </div>
-
-      <div class="topics-card">
-        <h2 class="topics-title">Выберите тематику обращения</h2>
-        <div class="topics-grid">
-          <button
-            v-for="topic in TOPIC_OPTIONS"
-            :key="topic.issueType"
-            type="button"
-            class="topic-btn"
-            @click="chooseTopic(topic)"
-          >
-            <span class="topic-name">{{ topic.title }}</span>
-            <span class="topic-meta">{{ topic.fieldsCount }} полей для заполнения</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div v-else-if="flow === 'form'" class="tickets-view">
-      <div class="flow-head flow-head--stack">
-        <button class="back-icon" type="button" @click="backFromForm" aria-label="Назад">
-          <ArrowLeft :size="20" />
-        </button>
-        <div class="flow-title-box">
-          <h1 class="tickets-title">Новая заявка</h1>
-          <p class="flow-subtitle">{{ selectedTopic?.title || 'Поддержка' }}</p>
-        </div>
-      </div>
-      
-    </div>
-
     <SupportTicketDetailsPage
       v-else-if="flow === 'details' && selectedTicketId"
       :ticket-id="selectedTicketId"
@@ -462,16 +319,11 @@ defineExpose<TicketsPageExposed>({
   background: #1d4ed8;
 }
 
-.tickets-card,
-.topics-card,
-.form-card {
+.tickets-card {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 16px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.tickets-card {
   padding: 20px;
 }
 
@@ -647,59 +499,8 @@ defineExpose<TicketsPageExposed>({
   cursor: pointer;
 }
 
-.topics-card {
-  padding: 20px;
-}
-
-.topics-title {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 14px;
-}
-
-.topics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.topic-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 24px;
-
-  background: #fff;
-  cursor: pointer;
-  transition: 0.2s;
-
-  gap: 6px;
-}
-
-.topic-btn:hover {
-  border-color: #2563eb;
-  background: #f8f8f8;
-}
-
-.topic-name {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.topic-meta {
-  font-size: 14px;
-  color: #6b7280;
-}
-
 @media (max-width: 860px) {
   .filters-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .topics-grid {
     grid-template-columns: 1fr;
   }
 
