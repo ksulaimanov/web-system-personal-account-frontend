@@ -18,7 +18,46 @@ import { Lock } from 'lucide-vue-next'
       </div>
 
       <div class="card-body">
-        Контент формы будет добавлен следующим коммитом.
+        <form class="password-form" aria-label="Установка пароля">
+          <h3 class="form-title">Установить пароль</h3>
+
+          <label class="field">
+            <span class="field-label">Новый пароль</span>
+            <input class="field-input" type="password" placeholder="Введите новый пароль" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Подтвердите новый пароль</span>
+            <input class="field-input" type="password" placeholder="Повторите новый пароль" />
+          </label>
+
+          <button class="submit-btn" type="submit" disabled>
+            Сохранить пароль
+          </button>
+        </form>
+
+        <form class="password-form" aria-label="Смена пароля">
+          <h3 class="form-title">Сменить пароль</h3>
+
+          <label class="field">
+            <span class="field-label">Текущий пароль</span>
+            <input class="field-input" type="password" placeholder="Введите текущий пароль" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Новый пароль</span>
+            <input class="field-input" type="password" placeholder="Введите новый пароль" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Подтвердите новый пароль</span>
+            <input class="field-input" type="password" placeholder="Повторите новый пароль" />
+          </label>
+
+          <button class="submit-btn" type="submit" disabled>
+            Обновить пароль
+          </button>
+        </form>
       </div>
     </div>
   </section>
@@ -75,6 +114,66 @@ import { Lock } from 'lucide-vue-next'
   font-size: 14px;
   color: #64748b;
   line-height: 1.35;
+}
+
+.card-body {
+  display: grid;
+  gap: 16px;
+}
+
+.password-form {
+  border: 1px dashed #d7deea;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fafcff;
+}
+
+.form-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field + .field {
+  margin-top: 10px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.field-input {
+  height: 44px;
+  border: 1px solid #dbe3f0;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.field-input::placeholder {
+  color: #94a3b8;
+}
+
+.submit-btn {
+  margin-top: 14px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #d9dee7;
+  color: #6b7280;
+  cursor: not-allowed;
 }
 
 .card-body {
