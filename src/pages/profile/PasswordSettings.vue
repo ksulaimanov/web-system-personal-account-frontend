@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Lock } from 'lucide-vue-next'
+import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
 
 type PasswordMode = 'set' | 'change'
@@ -13,6 +13,9 @@ const currentPassword = ref('')
 const newPassword = ref('')
 const confirmNewPassword = ref('')
 const submitting = ref(false)
+const showCurrentPassword = ref(false)
+const showNewPassword = ref(false)
+const showConfirmPassword = ref(false)
 
 const title = computed(() =>
   mode.value === 'set'
@@ -41,6 +44,12 @@ const isSubmitDisabled = computed(() => {
 })
 
 function setMode(nextMode: PasswordMode): void {
+  currentPassword.value = ''
+  newPassword.value = ''
+  confirmNewPassword.value = ''
+  showCurrentPassword.value = false
+  showNewPassword.value = false
+  showConfirmPassword.value = false
   mode.value = nextMode
 }
 
@@ -103,22 +112,67 @@ async function handleSubmit(): Promise<void> {
             v-if="mode === 'change'"
             v-model="currentPassword"
             :label="t('settings.password.currentPasswordLabel')"
-            type="password"
+            :type="showCurrentPassword ? 'text' : 'password'"
             :placeholder="t('settings.password.currentPasswordPlaceholder')"
+            autocomplete="current-password"
+          >
+            <template #suffix>
+              <button
+                type="button"
+                class="toggle-password-btn"
+                :aria-label="showCurrentPassword
+                  ? t('settings.password.hidePassword')
+                  : t('settings.password.showPassword')"
+                @click="showCurrentPassword = !showCurrentPassword"
+              >
+                <EyeOff v-if="showCurrentPassword" :size="18" />
+                <Eye v-else :size="18" />
+              </button>
+            </template>
           />
 
           <BaseInput
             v-model="newPassword"
             :label="t('settings.password.newPasswordLabel')"
-            type="password"
+            :type="showNewPassword ? 'text' : 'password'"
             :placeholder="t('settings.password.newPasswordPlaceholder')"
+            autocomplete="new-password"
+          >
+            <template #suffix>
+              <button
+                type="button"
+                class="toggle-password-btn"
+                :aria-label="showNewPassword
+                  ? t('settings.password.hidePassword')
+                  : t('settings.password.showPassword')"
+                @click="showNewPassword = !showNewPassword"
+              >
+                <EyeOff v-if="showNewPassword" :size="18" />
+                <Eye v-else :size="18" />
+              </button>
+            </template>
           />
 
           <BaseInput
             v-model="confirmNewPassword"
             :label="t('settings.password.confirmNewPasswordLabel')"
-            type="password"
+            :type="showConfirmPassword ? 'text' : 'password'"
             :placeholder="t('settings.password.confirmNewPasswordPlaceholder')"
+            autocomplete="new-password"
+          >
+            <template #suffix>
+              <button
+                type="button"
+                class="toggle-password-btn"
+                :aria-label="showConfirmPassword
+                  ? t('settings.password.hidePassword')
+                  : t('settings.password.showPassword')"
+                @click="showConfirmPassword = !showConfirmPassword"
+              >
+                <EyeOff v-if="showConfirmPassword" :size="18" />
+                <Eye v-else :size="18" />
+              </button>
+            </template>
           />
 
           <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
@@ -243,5 +297,20 @@ async function handleSubmit(): Promise<void> {
 
 .submit-btn:disabled {
   cursor: not-allowed;
+}
+
+.toggle-password-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  padding: 0;
+  cursor: pointer;
+}
+
+.toggle-password-btn:hover {
+  color: #64748b;
 }
 </style>

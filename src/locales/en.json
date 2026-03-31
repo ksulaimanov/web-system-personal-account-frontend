@@ -43,7 +43,9 @@
       "setSubmit": "Save password",
       "changeSubmit": "Update password",
       "setSubmitLoading": "Saving...",
-      "changeSubmitLoading": "Updating..."
+      "changeSubmitLoading": "Updating...",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     }
   },
   "login": {

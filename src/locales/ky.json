@@ -43,7 +43,9 @@
       "setSubmit": "Сырсөздү сактоо",
       "changeSubmit": "Сырсөздү жаңыртуу",
       "setSubmitLoading": "Сакталууда...",
-      "changeSubmitLoading": "Жаңыртылууда..."
+      "changeSubmitLoading": "Жаңыртылууда...",
+      "showPassword": "Сырсөздү көрсөтүү",
+      "hidePassword": "Сырсөздү жашыруу"
     }
   },
   "login": {
