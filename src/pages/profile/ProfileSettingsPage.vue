@@ -1,5 +1,12 @@
 <script setup lang="ts">
+import { provide } from 'vue'
+
 import LanguageSettings from '@/pages/profile/LanguageSettings.vue'
+import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
+import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
+
+const settingsSecurity = useSettingsSecurity()
+provide(settingsSecurityContextKey, settingsSecurity)
 </script>
 
 <template>
