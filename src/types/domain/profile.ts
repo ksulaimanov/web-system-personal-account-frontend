@@ -48,6 +48,7 @@ export interface Ticket {
   category: string
   updatedAt?: string
   jiraIssueKey?: string | null
+  rating?: number | null
 }
 
 
