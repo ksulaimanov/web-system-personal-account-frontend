@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, CalendarDays, CircleAlert, Clock3, RefreshCcw } from 'lucide-vue-next'
+import { ArrowLeft, CalendarDays, CheckCircle2, CircleAlert, Clock3, RefreshCcw } from 'lucide-vue-next'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
@@ -49,9 +49,6 @@ const showLoading = computed(
 )
 const showNotFound = computed(() => pageState.value === 'not_found')
 const showError = computed(() => pageState.value === 'error' && ticket.value === null)
-const hasRating = computed(() => ticket.value?.rating !== null && ticket.value?.rating !== undefined)
-const hasComments = computed(() => (ticket.value?.comments.length ?? 0) > 0)
-const hasAttachments = computed(() => (ticket.value?.attachments.length ?? 0) > 0)
 
 const effectiveStatus = computed<TicketStatus>(() => {
   return ticket.value?.status ?? listTicket.value?.status ?? 'open'
@@ -111,6 +108,8 @@ const pageTitle = computed(() => {
   return ticketNumber.value ? `Заявка #${ticketNumber.value}` : 'Заявка'
 })
 
+const hasRating = computed(() => ticket.value?.rating !== null && ticket.value?.rating !== undefined)
+
 const canSubmitRating = computed(() => {
   return !hasRating.value && effectiveStatus.value === 'resolved'
 })
@@ -133,32 +132,6 @@ function toDateStamp(raw: string): number | null {
 
 function ticketDateStamp(ticketItem: Ticket): number {
   return toDateStamp(ticketItem.createdAt) ?? 0
-}
-
-function formatDateTime(raw: string): string {
-  if (!raw) return '—'
-
-  if (/^\d{2}\.\d{2}\.\d{4}$/.test(raw)) {
-    return raw
-  }
-
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-    const [year, month, day] = raw.split('-')
-    return `${day}.${month}.${year}`
-  }
-
-  const parsed = new Date(raw)
-  if (Number.isNaN(parsed.getTime())) {
-    return '—'
-  }
-
-  return new Intl.DateTimeFormat('ru-RU', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(parsed).replace(',', '')
 }
 
 function formatTicketDate(raw: string): string {
@@ -278,13 +251,11 @@ function openList(): void {
 async function loadTicket(force = false): Promise<void> {
   ratingError.value = ''
   if (!resolvedTicketId.value) return
-  await supportTicketsStore.loadTicketDetails(resolvedTicketId.value, { force })
+  await supportTicketsStore.loadTicketDetails(resolvedTicketId.value, force)
 }
 
 async function submitRating(value: number): Promise<void> {
-  if (!ticket.value || ratingPending.value || !canSubmitRating.value) {
-    return
-  }
+  if (!ticket.value || !canSubmitRating.value || ratingPending.value) return
 
   ratingPending.value = true
   ratingError.value = ''
@@ -378,27 +349,30 @@ watch(resolvedTicketId, () => {
       </section>
 
       <section class="content-block">
-        <h3>Резолюция</h3>
+        <h3 class="resolution-title">
+          <CheckCircle2 :size="22" />
+          <span>Резолюция</span>
+        </h3>
         <p>{{ textOrDash(ticket?.resolution ?? null) }}</p>
       </section>
 
       <section class="rating-block">
         <h3>{{ hasRating ? 'Ваша оценка' : 'Оценка' }}</h3>
+
         <div v-if="hasRating" class="rating-readonly" aria-label="Текущая оценка">
           <span
             v-for="star in 5"
-            :key="`rated-star-${star}`"
+            :key="`rated-${star}`"
             :class="{ 'star--active': star <= (ticket?.rating ?? 0) }"
           >
             ★
           </span>
-          <span class="rating-value">{{ ticket?.rating }} / 5</span>
         </div>
 
         <div v-else-if="canSubmitRating" class="rating-actions">
           <button
             v-for="star in 5"
-            :key="`rate-star-${star}`"
+            :key="`rate-${star}`"
             type="button"
             class="rate-btn"
             :disabled="ratingPending"
@@ -412,33 +386,6 @@ watch(resolvedTicketId, () => {
         <p v-if="ratingError" class="rating-error">{{ ratingError }}</p>
       </section>
 
-      <section v-if="hasComments && ticket" class="content-block">
-        <h3>Комментарии</h3>
-        <ul class="simple-list">
-          <li v-for="comment in ticket.comments" :key="comment.id" class="simple-item">
-            <p>{{ comment.text }}</p>
-            <span>{{ textOrDash(comment.author) }} • {{ formatDateTime(comment.createdAt ?? '') }}</span>
-          </li>
-        </ul>
-      </section>
-
-      <section v-if="hasAttachments && ticket" class="content-block">
-        <h3>Вложения</h3>
-        <ul class="simple-list">
-          <li v-for="attachment in ticket.attachments" :key="attachment.id" class="simple-item">
-            <a
-              v-if="attachment.url"
-              :href="attachment.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="attachment-link"
-            >
-              {{ attachment.name }}
-            </a>
-            <p v-else>{{ attachment.name }}</p>
-          </li>
-        </ul>
-      </section>
     </article>
   </section>
 </template>
@@ -447,20 +394,20 @@ watch(resolvedTicketId, () => {
 .ticket-details-shell {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 18px 0 48px;
+  padding: 4px 0 48px;
 }
 
 .page-head {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .page-title {
   margin: 0;
-  font-size: 40px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   color: #111827;
 }
 
@@ -500,9 +447,9 @@ watch(resolvedTicketId, () => {
 
 .ticket-title {
   margin: 0;
-  font-size: clamp(28px, 2.6vw, 42px);
+  font-size: clamp(21px, 1.85vw, 34px);
   font-weight: 600;
-  line-height: 1.18;
+  line-height: 1.24;
   overflow-wrap: anywhere;
   color: #0f172a;
 }
@@ -577,48 +524,21 @@ watch(resolvedTicketId, () => {
   color: #0f172a;
 }
 
+.resolution-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resolution-title :deep(svg) {
+  color: #22c55e;
+}
+
 .content-block p {
   margin: 0;
   font-size: 16px;
   line-height: 1.35;
   color: #1f2937;
-}
-
-.simple-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.simple-item {
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.simple-item p {
-  margin: 0;
-  font-size: 15px;
-  color: #1f2937;
-}
-
-.simple-item span {
-  color: #6b7280;
-  font-size: 13px;
-}
-
-.attachment-link {
-  color: #2563eb;
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .rating-block {
@@ -629,26 +549,20 @@ watch(resolvedTicketId, () => {
 
 .rating-block h3 {
   margin: 0 0 12px;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: 600;
+  color: #0f172a;
 }
 
 .rating-readonly {
   display: inline-flex;
-  align-items: center;
   gap: 4px;
-  font-size: 26px;
+  font-size: 28px;
   color: #d1d5db;
 }
 
 .star--active {
-  color: #f59e0b;
-}
-
-.rating-value {
-  margin-left: 8px;
-  font-size: 15px;
-  color: #4b5563;
+  color: #eab308;
 }
 
 .rating-actions {
@@ -662,11 +576,10 @@ watch(resolvedTicketId, () => {
   background: #ffffff;
   color: #374151;
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s;
 }
 
 .rate-btn:hover:not(:disabled) {
@@ -748,7 +661,7 @@ watch(resolvedTicketId, () => {
 
 @media (max-width: 900px) {
   .page-title {
-    font-size: 32px;
+    font-size: 22px;
   }
 
   .ticket-title {
@@ -762,7 +675,7 @@ watch(resolvedTicketId, () => {
 
 @media (max-width: 720px) {
   .ticket-details-shell {
-    padding-top: 14px;
+    padding-top: 0;
   }
 
   .ticket-card {
