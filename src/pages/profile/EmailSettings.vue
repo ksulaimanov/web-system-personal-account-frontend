@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { KeyRound, Mail } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
+import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
 import { isValidEmail, normalizeEmail } from '@/utils/email'
 
 type EmailStep = 'start' | 'otp'
@@ -12,6 +13,16 @@ const currentPassword = ref('')
 const newEmail = ref('')
 const otp = ref('')
 const submitAttempted = ref(false)
+const serverFormError = ref('')
+
+const {
+  isSubmitting,
+  errorMessage,
+  getFieldError,
+  clearState,
+  startEmailChange,
+  confirmEmailOtp,
+} = useSettingsSecurity()
 
 const stepTitle = computed(() =>
   step.value === 'start'
@@ -23,6 +34,11 @@ const isEmailValid = computed(() => isValidEmail(newEmail.value))
 const isOtpValid = computed(() => otp.value.trim().length === OTP_LENGTH)
 
 const currentPasswordError = computed(() => {
+  const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
+  if (serverError) {
+    return serverError
+  }
+
   if (step.value !== 'start' || !submitAttempted.value) {
     return ''
   }
@@ -30,6 +46,11 @@ const currentPasswordError = computed(() => {
   return currentPassword.value.trim() ? '' : 'Поле обязательно для заполнения'
 })
 const newEmailError = computed(() => {
+  const serverError = getFieldError('newEmail') ?? getFieldError('new_email') ?? ''
+  if (serverError) {
+    return serverError
+  }
+
   if (step.value !== 'start' || !submitAttempted.value) {
     return ''
   }
@@ -45,6 +66,11 @@ const newEmailError = computed(() => {
   return ''
 })
 const otpError = computed(() => {
+  const serverError = getFieldError('otp') ?? getFieldError('otpCode') ?? ''
+  if (serverError) {
+    return serverError
+  }
+
   if (step.value !== 'otp' || !submitAttempted.value) {
     return ''
   }
@@ -61,33 +87,60 @@ const otpError = computed(() => {
 })
 
 const isStartStepDisabled = computed(() =>
-  !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value,
+  isSubmitting.value || !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value,
 )
-const isOtpStepDisabled = computed(() => !isOtpValid.value)
+const isOtpStepDisabled = computed(() => isSubmitting.value || !isOtpValid.value)
+const formError = computed(() => serverFormError.value || (errorMessage.value ?? ''))
 
 function goToStartStep(): void {
   step.value = 'start'
   submitAttempted.value = false
+  serverFormError.value = ''
+  clearState()
 }
 
-function goToOtpStep(): void {
+async function goToOtpStep(): Promise<void> {
   submitAttempted.value = true
+  serverFormError.value = ''
 
   if (isStartStepDisabled.value) {
     return
   }
 
-  newEmail.value = normalizedEmail.value
+  const normalized = normalizedEmail.value
+  newEmail.value = normalized
+
+  const result = await startEmailChange(currentPassword.value, normalized)
+  if (!result.ok) {
+    serverFormError.value = errorMessage.value ?? ''
+    return
+  }
+
   step.value = 'otp'
   submitAttempted.value = false
+  clearState()
 }
 
-function submitOtpStep(): void {
+async function submitOtpStep(): Promise<void> {
   submitAttempted.value = true
+  serverFormError.value = ''
 
   if (isOtpStepDisabled.value) {
     return
   }
+
+  const result = await confirmEmailOtp(newEmail.value, otp.value.trim())
+  if (!result.ok) {
+    serverFormError.value = errorMessage.value ?? ''
+    return
+  }
+
+  currentPassword.value = ''
+  newEmail.value = ''
+  otp.value = ''
+  step.value = 'start'
+  submitAttempted.value = false
+  clearState()
 }
 </script>
 
@@ -163,7 +216,7 @@ function submitOtpStep(): void {
           </BaseInput>
 
           <button class="submit-btn" type="submit" :disabled="isStartStepDisabled">
-            Продолжить
+            {{ isSubmitting ? 'Отправка...' : 'Продолжить' }}
           </button>
         </form>
 
@@ -185,8 +238,12 @@ function submitOtpStep(): void {
           </BaseInput>
 
           <button class="submit-btn" type="submit" :disabled="isOtpStepDisabled">
-            Подтвердить email
+            {{ isSubmitting ? 'Проверка...' : 'Подтвердить email' }}
           </button>
+
+          <p v-if="formError" class="form-error">
+            {{ formError }}
+          </p>
         </form>
       </div>
     </div>
@@ -312,5 +369,11 @@ function submitOtpStep(): void {
 
 .submit-btn:disabled {
   cursor: not-allowed;
+}
+
+.form-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #ef4444;
 }
 </style>
