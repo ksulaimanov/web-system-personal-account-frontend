@@ -168,8 +168,8 @@ const theme = computed<Theme>({
 }
 
 .theme-option--active .theme-option-inner {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: #f0047f;
+  background: #fff1f8;
 }
 
 .theme-option-icon {
@@ -213,8 +213,8 @@ html.dark .theme-option-inner {
 }
 
 html.dark .theme-option--active .theme-option-inner {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.12);
+  border-color: #f0047f;
+  background: rgba(240, 4, 127, 0.18);
 }
 
 html.dark .theme-option-label {

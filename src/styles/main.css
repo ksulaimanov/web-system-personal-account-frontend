@@ -22,6 +22,8 @@
 
 
     --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+    --brand-magenta: #f0047f;
+    --brand-magenta-soft: #ffd4ea;
 }
 
 * {
@@ -103,7 +105,7 @@ html.dark {
     --destructive-foreground: #0f172a;
     --border: rgba(255, 255, 255, 0.1);
     --input-background: #1e293b;
-    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    --bg-gradient: linear-gradient(135deg, #070f23 0%, #1a1430 100%);
 }
 
 
@@ -120,7 +122,7 @@ html.dark .lk {
 html.dark .header-wrapper,
 html.dark .header-top,
 html.dark .header-tabs {
-    background: #1e293b;
+    background: #1a2740;
     border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -129,19 +131,23 @@ html.dark .brand-title {
 }
 
 html.dark .tab {
-    color: #94a3b8;
+    color: #b6c3dc;
 }
 
 html.dark .tab:hover {
-    color: #93c5fd;
+    color: var(--brand-magenta-soft);
 }
 
 html.dark .tab--active {
-    color: #93c5fd;
+    color: var(--brand-magenta-soft);
 }
 
 html.dark .tab--active::after {
-    background: #93c5fd;
+    background: var(--brand-magenta);
+}
+
+html.dark .tab:hover::after {
+    background: rgba(240, 4, 127, 0.55);
 }
 
 html.dark .logout-btn {

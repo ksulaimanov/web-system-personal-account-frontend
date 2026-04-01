@@ -398,4 +398,84 @@ watch(() => store.catalogState, (state) => {
   .category-body { padding: 0 16px 16px; }
   .summary-card { padding: 16px; }
 }
+
+html.dark .page-title {
+  color: #f8fafc;
+}
+
+html.dark .page-subtitle {
+  color: #b6c3dc;
+}
+
+html.dark .card {
+  background: #1a2740;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+html.dark .category-header:hover {
+  background: rgba(240, 4, 127, 0.12);
+}
+
+html.dark .category-title {
+  color: #edf3ff;
+}
+
+html.dark .category-badge {
+  color: #ffd9ec;
+  background: rgba(240, 4, 127, 0.26);
+}
+
+html.dark .chevron {
+  color: #c4d1ea;
+}
+
+html.dark .service-row {
+  background: #0f1b32;
+  border-color: #2a3a59;
+}
+
+html.dark .service-row:hover {
+  border-color: #3f5480;
+}
+
+html.dark .service-name {
+  color: #f8fafc;
+}
+
+html.dark .service-desc {
+  color: #b6c3dc;
+}
+
+html.dark .service-price {
+  color: #ffd9ec;
+}
+
+html.dark .slider {
+  background: #5b6a85;
+}
+
+html.dark .toggle input:checked + .slider {
+  background: #f0047f;
+}
+
+html.dark .summary-row--total {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .summary-label {
+  color: #b6c3dc;
+}
+
+html.dark .summary-value {
+  color: #edf3ff;
+}
+
+html.dark .summary-value--accent {
+  color: #ff8fc6;
+}
+
+html.dark .block-msg {
+  color: #9eb0cf;
+}
 </style>
