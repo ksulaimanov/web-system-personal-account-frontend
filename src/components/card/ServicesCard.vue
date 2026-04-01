@@ -7,6 +7,13 @@ import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 const { t } = useI18n()
 const store = useServicesStore()
 const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
+
+function serviceKey(str: string): string {
+  return str
+      .toLowerCase()
+      .replace(/\s+/g, '_')
+      .replace(/[^a-zа-яё0-9_]/gi, '')
+}
 </script>
 
 <template>
@@ -47,8 +54,8 @@ const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
           :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
       >
         <div class="service-text">
-          <div class="service-name">{{ svc.title }}</div>
-          <div class="service-desc">{{ svc.subTitle }}</div>
+          <div class="service-name">{{ t(`catalog.${serviceKey(svc.title)}`, svc.title) }}</div>
+          <div class="service-desc">{{ t(`catalog.${serviceKey(svc.subTitle)}`, svc.subTitle) }}</div>
           <div class="service-price">
             {{ svc.cost }} {{ t('services.card.currency') }}
           </div>
