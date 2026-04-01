@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Plus, WifiOff, TicketCheck } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import type { TicketStatus } from '@/types/domain/profile'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
 const store = useDashboardStore()
-const emit  = defineEmits<{ (e: 'create-ticket'): void }>()
+const router = useRouter()
 
 function badgeText(s: TicketStatus): string {
   if (s === 'open')        return 'Открыта'
@@ -35,7 +37,7 @@ function formatDate(iso: string): string {
 
     <div class="section-head">
       <h2 class="section-title">Поддержка</h2>
-      <button class="btn-primary" type="button" @click="emit('create-ticket')">
+      <button class="btn-primary" type="button" @click="router.push({ name: ROUTE_NAMES.SUPPORT_TICKET_CREATE })">
         <Plus :size="15" />
         Подать заявку
       </button>

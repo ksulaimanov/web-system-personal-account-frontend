@@ -53,6 +53,12 @@ const router = createRouter({
             }
         },
         {
+            path: '/support/tickets/create',
+            name: ROUTE_NAMES.SUPPORT_TICKET_CREATE,
+            component: () => import('@/pages/support/SupportTicketCreatePage.vue'),
+            meta: { requiresAuth: true }
+        },
+        {
             path: '/support/tickets/:id',
             redirect: (to) => ({
                 name: ROUTE_NAMES.PROFILE,

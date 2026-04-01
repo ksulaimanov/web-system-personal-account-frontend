@@ -14,8 +14,6 @@ const store = useCardStore()
 const servicesStore = useServicesStore()
 const emit = defineEmits<{ (e: "tab", tab: string): void }>()
 
-function onCreateTicket() {
-}
 
 function onChangeTariff() {
   emit("tab", "services")
@@ -38,7 +36,6 @@ onMounted(() => {
     <ServicesCard @go-to-services="emit('tab', 'services')" />
 
     <SupportCard
-      @create-ticket="onCreateTicket"
       @go-to-support="emit('tab', 'tickets')"
     />
 
