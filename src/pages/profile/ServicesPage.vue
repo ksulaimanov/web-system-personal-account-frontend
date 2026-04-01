@@ -35,6 +35,13 @@ function openFirstCategory() {
   }
 }
 
+function serviceKey(str: string): string {
+  return str
+      .toLowerCase()
+      .replace(/\s+/g, '_')
+      .replace(/[^a-zа-яё0-9_]/gi, '')
+}
+
 const totalEnabledCost = computed(() =>
     store.enabledServices.reduce((sum, s) => sum + s.cost, 0),
 )
@@ -99,7 +106,7 @@ watch(() => store.catalogState, (state) => {
               :aria-expanded="isCategoryOpen(group.category.id)"
               @click="toggleCategory(group.category.id)"
           >
-            <span class="category-title">{{ group.category.title }}</span>
+            <span class="category-title">{{ t(`catalog.${serviceKey(group.category.title)}`, group.category.title) }}</span>
             <span class="category-badge">{{ group.enabled.length + group.available.length }}</span>
             <ChevronDown
                 :size="18"
@@ -125,8 +132,8 @@ watch(() => store.catalogState, (state) => {
                   :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
               >
                 <div class="service-info">
-                  <div class="service-name">{{ svc.title }}</div>
-                  <div v-if="svc.subTitle" class="service-desc">{{ svc.subTitle }}</div>
+                  <div class="service-name">{{ t(`catalog.${serviceKey(svc.title)}`, svc.title) }}</div>
+                  <div v-if="svc.subTitle" class="service-desc">{{ t(`catalog.${serviceKey(svc.subTitle)}`, svc.subTitle) }}</div>
                   <div class="service-price">{{ formatCost(svc.cost) }} {{ t('services.page.currency') }}</div>
                 </div>
                 <label class="toggle" :class="{ 'toggle--pending': store.isServicePending(svc.id) }">
