@@ -1,258 +1,204 @@
+Использование SettingsSectionFeedback для успеха/ошибки.
+Сброс формы после успеха.
+
+Вот рабочая версия:
+
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, inject, computed, onMounted, watch } from 'vue'
+import { KeyRound, Eye, EyeOff } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 
 import BaseInput from '@/components/ui/BaseInput.vue'
-import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
-import { useAuthStore } from '@/store/authFlowStore'
-
-const MIN_PASSWORD_LENGTH = 6
+import SettingsSectionFeedback from '@/components/ui/SettingsSectionFeedback.vue'
+import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
+import { useSettingsSectionFeedback } from '@/pages/profile/useSettingsFeedback'
+import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
 
 const { t } = useI18n()
-const authStore = useAuthStore()
-const {
-  isSubmitting,
-  currentOperation,
-  errorMessage,
-  errorCode,
-  getFieldError,
-  clearState,
-  submitSetPassword,
-  submitChangePassword,
-} = useSettingsSecurity()
+const ctx = inject(settingsSecurityContextKey)
+const store = useSettingsSecurityStore()
 
-const hasPassword = computed(() => authStore.hasPassword)
-const isPasswordSubmitting = computed(() =>
-  isSubmitting.value
-  && (currentOperation.value === 'set_password' || currentOperation.value === 'change_password'),
-)
-
+// Форма
 const currentPassword = ref('')
 const newPassword = ref('')
-const confirmNewPassword = ref('')
-const submitAttempted = ref(false)
+const confirmPassword = ref('')
+
+// Показать/скрыть пароли
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
 
-const submitLoadingLabel = computed(() =>
-  hasPassword.value
-    ? t('settings.password.changeSubmitLoading')
-    : t('settings.password.setSubmitLoading'),
+// Локальная ошибка
+const localError = ref<string | null>(null)
+
+// Feedback секции
+const { sectionState, successMessage, sectionError, getFieldError } = useSettingsSectionFeedback(
+    {
+      state: computed(() => store.state),
+      currentOperation: computed(() => store.currentOperation),
+      lastError: computed(() => store.lastError),
+      lastOperationMeta: computed(() => store.lastOperationMeta),
+      fieldErrorsByName: computed(() => store.fieldErrorsByName),
+    },
+    { operation: 'change_password' },
 )
 
-const currentPasswordValidationError = computed(() =>
-  hasPassword.value && !currentPassword.value.trim()
-    ? t('settings.password.errors.required')
-    : '',
-)
-
-const newPasswordValidationError = computed(() => {
-  if (!newPassword.value.trim()) {
-    return t('settings.password.errors.required')
-  }
-
-  if (newPassword.value.length < MIN_PASSWORD_LENGTH) {
-    return t('settings.password.errors.minLength', { min: MIN_PASSWORD_LENGTH })
-  }
-
-  return ''
+// Сброс состояния при монтировании
+onMounted(() => {
+  ctx?.clearState()
 })
 
-const confirmPasswordValidationError = computed(() => {
-  if (!confirmNewPassword.value.trim()) {
-    return t('settings.password.errors.required')
+// Проверка загрузки
+const isSubmitting = computed(() => sectionState.value === 'loading')
+
+// Локальная валидация
+function validateLocal(): boolean {
+  localError.value = null
+
+  if (!newPassword.value) {
+    localError.value = t('settings.security.errors.newPasswordRequired')
+    return false
+  }
+  if (newPassword.value.length < 6) {
+    localError.value = t('settings.security.errors.passwordTooShort')
+    return false
+  }
+  if (newPassword.value !== confirmPassword.value) {
+    localError.value = t('settings.security.errors.passwordMismatch')
+    return false
   }
 
-  if (confirmNewPassword.value !== newPassword.value) {
-    return t('settings.password.errors.mismatch')
-  }
-
-  return ''
-})
-
-const currentPasswordError = computed(() => {
-  const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
-  if (serverError) {
-    return serverError
-  }
-
-  return submitAttempted.value ? currentPasswordValidationError.value : ''
-})
-
-const newPasswordError = computed(() => {
-  const serverError = getFieldError('newPassword') ?? getFieldError('new_password') ?? ''
-  if (serverError) {
-    return serverError
-  }
-
-  return submitAttempted.value ? newPasswordValidationError.value : ''
-})
-
-const confirmPasswordError = computed(() => {
-  const serverError = getFieldError('confirmNewPassword') ?? getFieldError('confirm_password') ?? ''
-  if (serverError) {
-    return serverError
-  }
-
-  return submitAttempted.value ? confirmPasswordValidationError.value : ''
-})
-
-const hasValidationErrors = computed(() =>
-  Boolean(
-    currentPasswordValidationError.value
-      || newPasswordValidationError.value
-      || confirmPasswordValidationError.value,
-  ),
-)
-
-const isSubmitDisabled = computed(() => isPasswordSubmitting.value || hasValidationErrors.value)
-const formError = computed(() => (submitAttempted.value ? (errorMessage.value ?? '') : ''))
-
-function resetFormValues(): void {
-  currentPassword.value = ''
-  newPassword.value = ''
-  confirmNewPassword.value = ''
-  showCurrentPassword.value = false
-  showNewPassword.value = false
-  showConfirmPassword.value = false
+  return true
 }
 
-async function handleSubmit(): Promise<void> {
-  submitAttempted.value = true
-  if (isSubmitDisabled.value) {
-    return
+// Submit
+async function handleSubmit() {
+  if (isSubmitting.value) return
+
+  ctx?.clearState()
+  localError.value = null
+
+  if (!validateLocal()) return
+
+  await ctx?.submitChangePassword(currentPassword.value, newPassword.value)
+
+  if (sectionState.value === 'success') {
+    currentPassword.value = ''
+    newPassword.value = ''
+    confirmPassword.value = ''
+    showCurrentPassword.value = false
+    showNewPassword.value = false
+    showConfirmPassword.value = false
   }
-
-  const isSetPasswordFlow = !hasPassword.value
-  const result = hasPassword.value
-    ? await submitChangePassword(currentPassword.value, newPassword.value)
-    : await submitSetPassword(authStore.phone, newPassword.value)
-
-  if (!result.ok) {
-    if (isSetPasswordFlow && (errorCode.value ?? '').toUpperCase() === 'PASSWORD_ALREADY_SET') {
-      authStore.setHasPassword(true)
-    }
-
-    return
-  }
-
-  if (isSetPasswordFlow) {
-    authStore.setHasPassword(true)
-  }
-
-  resetFormValues()
-  submitAttempted.value = false
-  clearState()
 }
 
-watch([currentPassword, newPassword, confirmNewPassword], () => {
-  if (!submitAttempted.value) {
-    return
+// Очистка ошибок при изменении полей
+watch([currentPassword, newPassword, confirmPassword], () => {
+  if (sectionState.value !== 'loading') {
+    ctx?.clearState()
+    localError.value = null
   }
-
-  clearState()
 })
 </script>
 
 <template>
-  <section class="password-settings" role="region" :aria-label="t('settings.password.sectionAriaLabel')">
+  <section class="password-settings" :aria-label="t('settings.security.password.title')">
     <div class="card">
       <div class="card-head">
         <div class="card-head-icon card-head-icon--password" aria-hidden="true">
-          <Lock :size="22" />
+          <KeyRound :size="22" />
         </div>
         <div class="card-head-text">
-          <h2 class="card-head-title">{{ t('settings.password.title') }}</h2>
-          <p class="card-head-desc">{{ t('settings.password.description') }}</p>
+          <h2 class="card-head-title">{{ t('settings.security.password.title') }}</h2>
+          <p class="card-head-desc">{{ t('settings.security.password.description') }}</p>
         </div>
       </div>
 
       <div class="card-body">
-        <form class="password-form" :aria-label="t('settings.password.changeTitle')" @submit.prevent="handleSubmit">
-          <BaseInput
-            v-if="hasPassword"
+        <SettingsSectionFeedback
+            :state="sectionState"
+            :success-message="successMessage"
+            :section-error="sectionError"
+            class="card-feedback"
+        />
+
+        <BaseInput
             v-model="currentPassword"
-            :label="t('settings.password.currentPasswordLabel')"
-            :error="currentPasswordError"
             :type="showCurrentPassword ? 'text' : 'password'"
-            :placeholder="t('settings.password.currentPasswordPlaceholder')"
+            :label="t('settings.security.password.currentLabel')"
+            :placeholder="t('settings.security.password.currentPlaceholder')"
+            :error="getFieldError('currentPassword') ?? undefined"
             autocomplete="current-password"
-          >
-            <template #suffix>
-              <button
+        >
+          <template #suffix>
+            <button
                 type="button"
                 class="toggle-password-btn"
-                :aria-label="showCurrentPassword
-                  ? t('settings.password.hidePassword')
-                  : t('settings.password.showPassword')"
+                :aria-label="showCurrentPassword ? t('settings.security.password.hidePassword') : t('settings.security.password.showPassword')"
+                :aria-pressed="showCurrentPassword"
                 @click="showCurrentPassword = !showCurrentPassword"
-              >
-                <EyeOff v-if="showCurrentPassword" :size="18" />
-                <Eye v-else :size="18" />
-              </button>
-            </template>
-          </BaseInput>
+            >
+              <EyeOff v-if="showCurrentPassword" :size="18" />
+              <Eye v-else :size="18" />
+            </button>
+          </template>
+        </BaseInput>
 
-          <BaseInput
+        <BaseInput
             v-model="newPassword"
-            :label="t('settings.password.newPasswordLabel')"
-            :error="newPasswordError"
             :type="showNewPassword ? 'text' : 'password'"
-            :placeholder="t('settings.password.newPasswordPlaceholder')"
+            :label="t('settings.security.password.newLabel')"
+            :placeholder="t('settings.security.password.newPlaceholder')"
+            :error="getFieldError('newPassword') ?? localError ?? undefined"
             autocomplete="new-password"
-          >
-            <template #suffix>
-              <button
+        >
+          <template #suffix>
+            <button
                 type="button"
                 class="toggle-password-btn"
-                :aria-label="showNewPassword
-                  ? t('settings.password.hidePassword')
-                  : t('settings.password.showPassword')"
+                :aria-label="showNewPassword ? t('settings.security.password.hidePassword') : t('settings.security.password.showPassword')"
+                :aria-pressed="showNewPassword"
                 @click="showNewPassword = !showNewPassword"
-              >
-                <EyeOff v-if="showNewPassword" :size="18" />
-                <Eye v-else :size="18" />
-              </button>
-            </template>
-          </BaseInput>
+            >
+              <EyeOff v-if="showNewPassword" :size="18" />
+              <Eye v-else :size="18" />
+            </button>
+          </template>
+        </BaseInput>
 
-          <BaseInput
-            v-model="confirmNewPassword"
-            :label="t('settings.password.confirmPasswordShortLabel')"
-            :error="confirmPasswordError"
+        <BaseInput
+            v-model="confirmPassword"
             :type="showConfirmPassword ? 'text' : 'password'"
-            :placeholder="t('settings.password.confirmNewPasswordPlaceholder')"
+            :label="t('settings.security.password.confirmLabel')"
+            :placeholder="t('settings.security.password.confirmPlaceholder')"
+            :error="(newPassword !== confirmPassword && confirmPassword.length > 0)
+            ? t('settings.security.errors.passwordMismatch')
+            : undefined"
             autocomplete="new-password"
-          >
-            <template #suffix>
-              <button
+        >
+          <template #suffix>
+            <button
                 type="button"
                 class="toggle-password-btn"
-                :aria-label="showConfirmPassword
-                  ? t('settings.password.hidePassword')
-                  : t('settings.password.showPassword')"
+                :aria-label="showConfirmPassword ? t('settings.security.password.hidePassword') : t('settings.security.password.showPassword')"
+                :aria-pressed="showConfirmPassword"
                 @click="showConfirmPassword = !showConfirmPassword"
-              >
-                <EyeOff v-if="showConfirmPassword" :size="18" />
-                <Eye v-else :size="18" />
-              </button>
-            </template>
-          </BaseInput>
+            >
+              <EyeOff v-if="showConfirmPassword" :size="18" />
+              <Eye v-else :size="18" />
+            </button>
+          </template>
+        </BaseInput>
 
-          <p v-if="formError" class="form-error">
-            {{ formError }}
-          </p>
-
-          <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
-            {{ isPasswordSubmitting ? submitLoadingLabel : t('settings.password.saveSubmit') }}
-          </button>
-        </form>
+        <button class="submit-btn" :disabled="isSubmitting" @click="handleSubmit">
+          <span v-if="isSubmitting" class="submit-btn__spinner" aria-hidden="true" />
+          {{ isSubmitting ? t('settings.security.password.savingBtn') : t('settings.security.password.saveBtn') }}
+        </button>
       </div>
     </div>
   </section>
 </template>
+
 
 <style scoped>
 .password-settings {

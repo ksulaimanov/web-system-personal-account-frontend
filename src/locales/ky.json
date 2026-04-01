@@ -23,7 +23,8 @@
       "description": "Каалаган тилиңизди тандаңыз",
       "optionRu": "Орусча",
       "optionKy": "Кыргызча",
-      "optionEn": "Англисче"
+      "optionEn": "Англисче",
+      "saved": "Тил сакталды"
     },
     "password": {
       "title": "Сырсөз",
@@ -77,6 +78,61 @@
         "required": "Бул талаа сөзсүз толтурулушу керек",
         "invalidEmail": "Туура email жазыңыз",
         "otpLength": "Код {length} сандан турушу керек"
+      }
+    },
+    "theme": {
+      "title": "Тема",
+      "description": "Жарык же караңгы теманы тандаңыз",
+      "optionLight": "Жарык",
+      "optionDark": "Карарган",
+      "saved": "Тема сакталды"
+    },
+    "security": {
+      "password": {
+        "title": "Сырсөздү өзгөртүү",
+        "description": "Жеке кабинетиңиздин сырсөзүн жаңылаңыз",
+        "currentLabel": "Учурдагы сырсөз",
+        "currentPlaceholder": "Учурдагы сырсөздү киргизиңиз",
+        "newLabel": "Жаңы сырсөз",
+        "newPlaceholder": "Жаңы сырсөздү киргизиңиз",
+        "confirmLabel": "Сырсөздү ырастаңыз",
+        "confirmPlaceholder": "Жаңы сырсөздү кайталаңыз",
+        "saveBtn": "Сырсөздү сактоо",
+        "savingBtn": "Сакталууда..."
+      },
+      "email": {
+        "title": "Email өзгөртүү",
+        "description": "Жаңы электрондук почта дарегин байлаңыз",
+        "passwordLabel": "Учурдагы сырсөз",
+        "passwordPlaceholder": "Ырастоо үчүн сырсөздү киргизиңиз",
+        "newEmailLabel": "Жаңы Email",
+        "newEmailPlaceholder": "Жаңы email киргизиңиз",
+        "saveBtn": "Email өзгөртүү",
+        "savingBtn": "Жөнөтүлүүдө..."
+      },
+      "success": {
+        "generic": "Өзгөртүүлөр сакталды",
+        "passwordSet": "Сырсөз ийгиликтүү орнотулду",
+        "passwordChanged": "Сырсөз ийгиликтүү өзгөртүлдү",
+        "emailChangeStarted": "Ырастоо коду жаңы Email'га жөнөтүлдү",
+        "emailChangeConfirmed": "Email ийгиликтүү ырасталды",
+        "emailChanged": "Email ийгиликтүү өзгөртүлдү"
+      },
+      "errors": {
+        "currentPasswordInvalid": "Учурдагы сырсөз туура эмес",
+        "emailAlreadyUsed": "Бул Email уже колдонулуп жатат",
+        "otpInvalid": "Ырастоо коду туура эмес",
+        "otpExpired": "Ырастоо кодунун мөөнөтү өттү",
+        "otpAttemptsExceeded": "Аракет саны ашып кетти. Жаңы код сураңыз",
+        "validationError": "Киргизилген маалыматтарды текшериңиз",
+        "businessError": "Операцияны аткаруу мүмкүн болгон жок",
+        "unauthorized": "Сессиянын мөөнөтү бүттү. Кайра кириңиз",
+        "serverError": "Сервер катасы. Кийинчерээк аракет кылыңыз",
+        "networkError": "Байланыш жок. Интернетти текшериңиз",
+        "unknownError": "Белгисиз ката. Кийинчерээк аракет кылыңыз",
+        "newPasswordRequired": "Жаңы сырсөздү киргизиңиз",
+        "passwordTooShort": "Сырсөз кеминде 6 символдон турушу керек",
+        "passwordMismatch": "Сырсөздөр дал келбейт"
       }
     }
   },

@@ -23,7 +23,8 @@
       "description": "Выберите предпочитаемый язык",
       "optionRu": "Русский",
       "optionKy": "Кыргызский",
-      "optionEn": "English"
+      "optionEn": "English",
+      "saved": "Язык сохранен"
     },
     "password": {
       "title": "Пароль",
@@ -77,6 +78,61 @@
         "required": "Поле обязательно для заполнения",
         "invalidEmail": "Введите корректный email",
         "otpLength": "Код должен содержать {length} цифр"
+      }
+    },
+    "theme": {
+      "title": "Тема оформления",
+      "description": "Выберите светлую или тёмную тему",
+      "optionLight": "Светлая",
+      "optionDark": "Тёмная",
+      "saved": "Тема сохранена"
+    },
+    "security": {
+      "password": {
+        "title": "Смена пароля",
+        "description": "Обновите пароль от личного кабинета",
+        "currentLabel": "Текущий пароль",
+        "currentPlaceholder": "Введите текущий пароль",
+        "newLabel": "Новый пароль",
+        "newPlaceholder": "Введите новый пароль",
+        "confirmLabel": "Подтвердите пароль",
+        "confirmPlaceholder": "Повторите новый пароль",
+        "saveBtn": "Сохранить пароль",
+        "savingBtn": "Сохранение..."
+      },
+      "email": {
+        "title": "Смена Email",
+        "description": "Привяжите новый адрес электронной почты",
+        "passwordLabel": "Текущий пароль",
+        "passwordPlaceholder": "Введите пароль для подтверждения",
+        "newEmailLabel": "Новый Email",
+        "newEmailPlaceholder": "Введите новый email",
+        "saveBtn": "Сменить Email",
+        "savingBtn": "Отправка..."
+      },
+      "success": {
+        "generic": "Изменения сохранены",
+        "passwordSet": "Пароль успешно установлен",
+        "passwordChanged": "Пароль успешно изменён",
+        "emailChangeStarted": "Код подтверждения отправлен на новый Email",
+        "emailChangeConfirmed": "Email успешно подтверждён",
+        "emailChanged": "Email успешно изменён"
+      },
+      "errors": {
+        "currentPasswordInvalid": "Неверный текущий пароль",
+        "emailAlreadyUsed": "Этот Email уже занят",
+        "otpInvalid": "Неверный код подтверждения",
+        "otpExpired": "Код подтверждения истёк",
+        "otpAttemptsExceeded": "Превышено число попыток. Запросите новый код",
+        "validationError": "Проверьте правильность введённых данных",
+        "businessError": "Не удалось выполнить операцию",
+        "unauthorized": "Сессия истекла. Войдите снова",
+        "serverError": "Ошибка сервера. Попробуйте позже",
+        "networkError": "Нет соединения. Проверьте интернет",
+        "unknownError": "Неизвестная ошибка. Попробуйте позже",
+        "newPasswordRequired": "Введите новый пароль",
+        "passwordTooShort": "Пароль должен содержать не менее 6 символов",
+        "passwordMismatch": "Пароли не совпадают"
       }
     }
   },

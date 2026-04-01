@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, provide } from 'vue'
+import {onMounted, provide} from 'vue'
 
-import EmailSettings from '@/pages/profile/EmailSettings.vue'
-import LanguageSettings from '@/pages/profile/LanguageSettings.vue'
-import PasswordSettings from '@/pages/profile/PasswordSettings.vue'
+import LanguageSettings from "@/pages/profile/LanguageSettings.vue";
+import ThemeSettings from "@/pages/profile/ThemeSettings.vue";
+import EmailSettings from "@/pages/profile/EmailSettings.vue";
+import PasswordSettings from "@/pages/profile/PasswordSettings.vue";
 import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
 import { getLoginMethods } from '@/services/authApi'
@@ -36,6 +37,7 @@ onMounted(async () => {
     <PasswordSettings />
     <EmailSettings />
     <LanguageSettings />
+    <ThemeSettings />
   </div>
 </template>
 
@@ -43,6 +45,5 @@ onMounted(async () => {
 .profile-settings-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 </style>

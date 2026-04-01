@@ -23,7 +23,8 @@
       "description": "Choose your preferred language",
       "optionRu": "Russian",
       "optionKy": "Kyrgyz",
-      "optionEn": "English"
+      "optionEn": "English",
+      "saved": "Language saved"
     },
     "password": {
       "title": "Password",
@@ -77,6 +78,61 @@
         "required": "This field is required",
         "invalidEmail": "Enter a valid email",
         "otpLength": "Code must contain {length} digits"
+      }
+    },
+    "theme": {
+      "title": "Appearance",
+      "description": "Choose light or dark theme",
+      "optionLight": "Light",
+      "optionDark": "Dark",
+      "saved": "Theme saved"
+    },
+    "security": {
+      "password": {
+        "title": "Change Password",
+        "description": "Update your account password",
+        "currentLabel": "Current password",
+        "currentPlaceholder": "Enter current password",
+        "newLabel": "New password",
+        "newPlaceholder": "Enter new password",
+        "confirmLabel": "Confirm password",
+        "confirmPlaceholder": "Repeat new password",
+        "saveBtn": "Save password",
+        "savingBtn": "Saving..."
+      },
+      "email": {
+        "title": "Change Email",
+        "description": "Link a new email address",
+        "passwordLabel": "Current password",
+        "passwordPlaceholder": "Enter password to confirm",
+        "newEmailLabel": "New Email",
+        "newEmailPlaceholder": "Enter new email",
+        "saveBtn": "Change Email",
+        "savingBtn": "Sending..."
+      },
+      "success": {
+        "generic": "Changes saved",
+        "passwordSet": "Password successfully set",
+        "passwordChanged": "Password successfully changed",
+        "emailChangeStarted": "Confirmation code sent to your new Email",
+        "emailChangeConfirmed": "Email successfully confirmed",
+        "emailChanged": "Email successfully changed"
+      },
+      "errors": {
+        "currentPasswordInvalid": "Current password is incorrect",
+        "emailAlreadyUsed": "This Email is already taken",
+        "otpInvalid": "Invalid confirmation code",
+        "otpExpired": "Confirmation code has expired",
+        "otpAttemptsExceeded": "Too many attempts. Please request a new code",
+        "validationError": "Please check the entered data",
+        "businessError": "Unable to complete the operation",
+        "unauthorized": "Session expired. Please sign in again",
+        "serverError": "Server error. Please try again later",
+        "networkError": "No connection. Check your internet",
+        "unknownError": "Unknown error. Please try again later",
+        "newPasswordRequired": "Please enter a new password",
+        "passwordTooShort": "Password must be at least 6 characters",
+        "passwordMismatch": "Passwords do not match"
       }
     }
   },
