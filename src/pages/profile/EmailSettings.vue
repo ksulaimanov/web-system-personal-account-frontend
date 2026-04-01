@@ -2,106 +2,135 @@
 import { ref, computed, inject, watch, onMounted } from 'vue'
 import { Mail, KeyRound } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-
+import { KeyRound, Mail } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
-import SettingsSectionFeedback from '@/components/ui/SettingsSectionFeedback.vue'
-import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
-import { useSettingsSectionFeedback } from '@/pages/profile/useSettingsFeedback'
-import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
+import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
+import { isValidEmail, normalizeEmail } from '@/utils/email'
 
 const OTP_LENGTH = 6
 const { t } = useI18n()
-const ctx = inject(settingsSecurityContextKey)
-const store = useSettingsSecurityStore()
 
+const otpStepVisible = ref(false)
 const currentPassword = ref('')
 const newEmail = ref('')
 const otp = ref('')
 const submitAttempted = ref(false)
-const otpStepVisible = ref(false)
 const serverFormError = ref('')
 
-const { sectionState, successMessage, sectionError, getFieldError } = useSettingsSectionFeedback(
-    {
-      state: computed(() => store.state),
-      currentOperation: computed(() => store.currentOperation),
-      lastError: computed(() => store.lastError),
-      lastOperationMeta: computed(() => store.lastOperationMeta),
-      fieldErrorsByName: computed(() => store.fieldErrorsByName),
-    },
-    { operation: 'change_email_start' }
+const {
+  isSubmitting,
+  currentOperation,
+  errorMessage,
+  getFieldError,
+  clearState,
+  startEmailChange,
+  confirmEmailOtp,
+} = useSettingsSecurity()
+
+const normalizedEmail = computed(() => normalizeEmail(newEmail.value))
+const isEmailValid = computed(() => isValidEmail(normalizedEmail.value))
+const normalizedOtp = computed(() =>
+  otp.value.replace(/\D/g, '').slice(0, OTP_LENGTH),
 )
-
-onMounted(() => {
-  ctx?.clearState()
-})
-
-const isSubmitting = computed(() =>
-    sectionState.value === 'loading' &&
-    !otpStepVisible.value
-)
-
-const normalizedEmail = computed(() => newEmail.value.trim().toLowerCase())
-const isEmailValid = computed(() => /\S+@\S+\.\S+/.test(normalizedEmail.value))
-const normalizedOtp = computed(() => otp.value.replace(/\D/g, '').slice(0, OTP_LENGTH))
 const isOtpValid = computed(() => normalizedOtp.value.length === OTP_LENGTH)
+const isEmailSubmitting = computed(() =>
+  isSubmitting.value
+  && (currentOperation.value === 'change_email_start' || currentOperation.value === 'change_email_confirm_otp'),
+)
 
 const currentPasswordError = computed(() => {
   const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
-  if (serverError) return serverError
-  if (!submitAttempted.value) return ''
-  return currentPassword.value.trim() ? '' : t('settings.security.email.errors.required')
-})
+  if (serverError) {
+    return serverError
+  }
 
+  if (!submitAttempted.value) {
+    return ''
+  }
+
+  return currentPassword.value.trim() ? '' : t('settings.email.errors.required')
+})
 const newEmailError = computed(() => {
-  const serverError = getFieldError('newEmail') ?? getFieldError('email') ?? ''
-  if (serverError) return serverError
-  if (!submitAttempted.value) return ''
-  if (!newEmail.value.trim()) return t('settings.security.email.errors.required')
-  if (!isEmailValid.value) return t('settings.security.email.errors.invalidEmail')
+  const serverError = getFieldError('newEmail') ?? getFieldError('new_email') ?? ''
+  if (serverError) {
+    return serverError
+  }
+
+  if (!submitAttempted.value) {
+    return ''
+  }
+
+  if (!newEmail.value.trim()) {
+    return t('settings.email.errors.required')
+  }
+
+  if (!isEmailValid.value) {
+    return t('settings.email.errors.invalidEmail')
+  }
+
   return ''
 })
-
 const otpError = computed(() => {
   const serverError = getFieldError('otp') ?? getFieldError('otpCode') ?? ''
-  if (serverError) return serverError
-  if (!otpStepVisible.value || !submitAttempted.value) return ''
-  if (!otp.value.trim()) return t('settings.security.email.errors.required')
-  if (!isOtpValid.value) return t('settings.security.email.errors.otpLength', { length: OTP_LENGTH })
+  if (serverError) {
+    return serverError
+  }
+
+  if (!otpStepVisible.value || !submitAttempted.value) {
+    return ''
+  }
+
+  if (!otp.value.trim()) {
+    return t('settings.email.errors.required')
+  }
+
+  if (!isOtpValid.value) {
+    return t('settings.email.errors.otpLength', { length: OTP_LENGTH })
+  }
+
   return ''
 })
 
 const isStartStepDisabled = computed(() =>
-    isSubmitting.value || !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value
+  isEmailSubmitting.value || !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value,
 )
-const isOtpStepDisabled = computed(() => isSubmitting.value || !isOtpValid.value || !otpStepVisible.value)
+const isOtpStepDisabled = computed(() => isEmailSubmitting.value || !isOtpValid.value || !otpStepVisible.value)
+const formError = computed(() => serverFormError.value || (errorMessage.value ?? ''))
 
-async function goToOtpStep() {
+async function goToOtpStep(): Promise<void> {
   submitAttempted.value = true
   serverFormError.value = ''
-  if (isStartStepDisabled.value) return
 
-  newEmail.value = normalizedEmail.value
-  await ctx?.startEmailChange(currentPassword.value, newEmail.value)
-  if (store.state !== 'success') {
-    serverFormError.value = sectionError.value ?? ''
+  if (isStartStepDisabled.value) {
+    return
+  }
+
+  const normalized = normalizedEmail.value
+  newEmail.value = normalized
+
+  const result = await startEmailChange(currentPassword.value, normalized)
+  if (!result.ok) {
+    serverFormError.value = errorMessage.value ?? ''
     return
   }
 
   otpStepVisible.value = true
   otp.value = ''
   submitAttempted.value = false
-  ctx?.clearState()
+  clearState()
 }
 
-async function submitOtpStep() {
+async function submitOtpStep(): Promise<void> {
   submitAttempted.value = true
   serverFormError.value = ''
-  if (isOtpStepDisabled.value) return
 
-  await ctx?.confirmEmailOtp(newEmail.value, normalizedOtp.value)
-  if (store.state !== 'success') {
-    serverFormError.value = sectionError.value ?? ''
+  if (isOtpStepDisabled.value) {
+    return
+  }
+
+  const result = await confirmEmailOtp(newEmail.value, normalizedOtp.value)
+  if (!result.ok) {
+    serverFormError.value = errorMessage.value ?? ''
     return
   }
 
@@ -110,50 +139,76 @@ async function submitOtpStep() {
   otp.value = ''
   otpStepVisible.value = false
   submitAttempted.value = false
-  ctx?.clearState()
+  clearState()
 }
 
 watch([currentPassword, newEmail, otp], () => {
-  if (!submitAttempted.value) return
+  if (!submitAttempted.value) {
+    return
+  }
+
   serverFormError.value = ''
-  ctx?.clearState()
+  clearState()
 })
 
 watch(otp, (value) => {
   const sanitized = value.replace(/\D/g, '').slice(0, OTP_LENGTH)
-  if (sanitized !== value) otp.value = sanitized
+  if (sanitized !== value) {
+    otp.value = sanitized
+  }
 })
 </script>
 
 <template>
-  <section class="email-settings" :aria-label="t('settings.security.email.title')">
+  <section class="email-settings" role="region" :aria-label="t('settings.email.sectionAriaLabel')">
     <div class="card">
       <div class="card-head">
         <div class="card-head-icon card-head-icon--email" aria-hidden="true">
           <Mail :size="22" />
         </div>
         <div class="card-head-text">
-          <h2 class="card-head-title">{{ t('settings.security.email.title') }}</h2>
-          <p class="card-head-desc">{{ t('settings.security.email.description') }}</p>
+          <h2 class="card-head-title">{{ t('settings.email.title') }}</h2>
+          <p class="card-head-desc">
+            {{ t('settings.email.description') }}
+          </p>
         </div>
       </div>
 
       <div class="card-body">
-        <SettingsSectionFeedback
-            :state="sectionState"
-            :success-message="successMessage"
-            :section-error="serverFormError || sectionError"
-        />
+        <form
+            class="email-form"
+            :aria-label="t('settings.email.startFormAriaLabel')"
+            autocomplete="off"
+            @submit.prevent="goToOtpStep"
+        >
+          <input
+              class="autofill-trap"
+              type="text"
+              name="settings-email-username-trap"
+              autocomplete="username"
+              tabindex="-1"
+          />
+          <input
+              class="autofill-trap"
+              type="password"
+              name="settings-email-password-trap"
+              autocomplete="current-password"
+              tabindex="-1"
+          />
 
-        <div v-if="!otpStepVisible" class="form-fields">
           <BaseInput
               v-model="currentPassword"
-              type="password"
-              :label="t('settings.security.email.passwordLabel')"
-              :placeholder="t('settings.security.email.passwordPlaceholder')"
+              :label="t('settings.email.currentPasswordLabel')"
               :error="currentPasswordError"
-              autocomplete="current-password"
-          />
+              type="password"
+              :placeholder="t('settings.email.currentPasswordPlaceholder')"
+              name="settings-email-current-password"
+              autocomplete="new-password"
+          >
+            <template #prefix>
+              <KeyRound :size="16" class="field-icon" />
+            </template>
+          </BaseInput>
 
           <BaseInput
               v-model="newEmail"
@@ -248,6 +303,15 @@ watch(otp, (value) => {
 
 .email-form {
   padding: 0;
+}
+
+.autofill-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .email-form--otp {
