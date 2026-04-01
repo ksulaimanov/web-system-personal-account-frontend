@@ -169,7 +169,8 @@ const theme = computed<Theme>({
 
 .theme-option--active .theme-option-inner {
   border-color: #f0047f;
-  background: #fff1f8;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(240, 4, 127, 0.2);
 }
 
 .theme-option-icon {
@@ -178,7 +179,7 @@ const theme = computed<Theme>({
 }
 
 .theme-option:focus-within .theme-option-inner {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid rgba(240, 4, 127, 0.35);
   outline-offset: 2px;
 }
 
@@ -186,6 +187,10 @@ const theme = computed<Theme>({
   font-size: 15px;
   font-weight: 600;
   color: #0f172a;
+}
+
+.theme-option--active .theme-option-label {
+  color: #bd0064;
 }
 
 .card-body {
@@ -219,5 +224,9 @@ html.dark .theme-option--active .theme-option-inner {
 
 html.dark .theme-option-label {
   color: #e2e8f0;
+}
+
+html.dark .theme-option--active .theme-option-label {
+  color: #ffd9ec;
 }
 </style>

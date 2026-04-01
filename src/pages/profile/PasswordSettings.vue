@@ -402,4 +402,42 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
 .toggle-password-btn:hover {
   color: #64748b;
 }
+
+html.dark .card {
+  background: #1a2740;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .card-head-title {
+  color: #f1f5f9;
+}
+
+html.dark .card-head-desc {
+  color: #b6c3dc;
+}
+
+html.dark .card-body {
+  color: #dbe6fb;
+}
+
+html.dark .toggle-password-btn {
+  color: #b9c6df;
+}
+
+html.dark .toggle-password-btn:hover {
+  color: #f1f5f9;
+}
+
+html.dark .submit-btn {
+  background: #f0047f;
+}
+
+html.dark .submit-btn:hover:not(:disabled) {
+  background: #d90371;
+}
+
+html.dark .submit-btn:disabled {
+  background: #5e6b86;
+  color: #d5deef;
+}
 </style>

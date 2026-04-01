@@ -183,4 +183,35 @@ onMounted(() => {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+html.dark .settings-state {
+  background: #1a2740;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .settings-skeleton-card {
+  background: #1a2740;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .skeleton {
+  background: linear-gradient(90deg, #2b3c5e 25%, #3a4e77 50%, #2b3c5e 75%);
+  background-size: 200% 100%;
+}
+
+html.dark .settings-state-title {
+  color: #edf3ff;
+}
+
+html.dark .settings-state-description {
+  color: #b6c3dc;
+}
+
+html.dark .settings-retry-btn {
+  background: #f0047f;
+}
+
+html.dark .settings-retry-btn:hover {
+  background: #d90371;
+}
 </style>

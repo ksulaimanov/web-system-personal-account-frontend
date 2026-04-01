@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CreditCard, WifiOff } from 'lucide-vue-next'
+import { Wallet, WifiOff } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
@@ -32,7 +32,7 @@ const store = useDashboardStore()
     <template v-else>
       <div class="card-head">
         <div class="icon-box">
-          <CreditCard :size="20" />
+          <Wallet class="balance-icon" :size="20" :stroke-width="2.2" />
         </div>
         <span class="card-label">{{ t('dashboard.balance.label') }}</span>
       </div>
@@ -84,12 +84,19 @@ const store = useDashboardStore()
   width: 45px;
   height: 45px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.balance-icon {
+  color: #ffffff;
+  fill: none;
+  stroke: currentColor;
 }
 
 .card-label {
