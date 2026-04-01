@@ -46,10 +46,37 @@
       "changeSubmitLoading": "Обновление...",
       "showPassword": "Показать пароль",
       "hidePassword": "Скрыть пароль",
+      "newPasswordHintPlaceholder": "Минимум 6 символов",
+      "confirmPasswordShortLabel": "Подтвердите пароль",
+      "confirmPasswordShortPlaceholder": "Введите пароль еще раз",
+      "saveSubmit": "Сохранить пароль",
       "errors": {
         "required": "Поле обязательно для заполнения",
         "minLength": "Пароль должен содержать минимум {min} символов",
         "mismatch": "Пароли не совпадают"
+      }
+    },
+    "email": {
+      "title": "Email",
+      "description": "Управление адресом электронной почты с подтверждением по OTP.",
+      "sectionAriaLabel": "Настройки email",
+      "startFormAriaLabel": "Форма изменения email",
+      "otpFormAriaLabel": "Форма подтверждения email по коду",
+      "currentPasswordLabel": "Текущий пароль",
+      "currentPasswordPlaceholder": "Введите текущий пароль",
+      "newEmailLabel": "Новый email",
+      "newEmailPlaceholder": "example@mail.com",
+      "startSubmit": "Сохранить email",
+      "startSubmitLoading": "Сохранение...",
+      "otpTitle": "Подтверждение email",
+      "otpLabel": "Код подтверждения",
+      "otpPlaceholder": "000000",
+      "otpSubmit": "Подтвердить email",
+      "otpSubmitLoading": "Проверка...",
+      "errors": {
+        "required": "Поле обязательно для заполнения",
+        "invalidEmail": "Введите корректный email",
+        "otpLength": "Код должен содержать {length} цифр"
       }
     }
   },

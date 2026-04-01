@@ -46,10 +46,37 @@
       "changeSubmitLoading": "Жаңыртылууда...",
       "showPassword": "Сырсөздү көрсөтүү",
       "hidePassword": "Сырсөздү жашыруу",
+      "newPasswordHintPlaceholder": "Кеминде 6 белги",
+      "confirmPasswordShortLabel": "Сырсөздү ырастаңыз",
+      "confirmPasswordShortPlaceholder": "Сырсөздү кайра жазыңыз",
+      "saveSubmit": "Сырсөздү сактоо",
       "errors": {
         "required": "Бул талаа сөзсүз толтурулушу керек",
         "minLength": "Сырсөз кеминде {min} белгиден турушу керек",
         "mismatch": "Сырсөздөр дал келбейт"
+      }
+    },
+    "email": {
+      "title": "Email",
+      "description": "Email даректи OTP аркылуу ырастоо менен башкаруу.",
+      "sectionAriaLabel": "Email жөндөөлөрү",
+      "startFormAriaLabel": "Email өзгөртүү формасы",
+      "otpFormAriaLabel": "Emailди код менен ырастоо формасы",
+      "currentPasswordLabel": "Учурдагы сырсөз",
+      "currentPasswordPlaceholder": "Учурдагы сырсөздү жазыңыз",
+      "newEmailLabel": "Жаңы email",
+      "newEmailPlaceholder": "example@mail.com",
+      "startSubmit": "Email сактоо",
+      "startSubmitLoading": "Сакталууда...",
+      "otpTitle": "Email ырастоо",
+      "otpLabel": "Ырастоо коду",
+      "otpPlaceholder": "000000",
+      "otpSubmit": "Email ырастоо",
+      "otpSubmitLoading": "Текшерилүүдө...",
+      "errors": {
+        "required": "Бул талаа сөзсүз толтурулушу керек",
+        "invalidEmail": "Туура email жазыңыз",
+        "otpLength": "Код {length} сандан турушу керек"
       }
     }
   },

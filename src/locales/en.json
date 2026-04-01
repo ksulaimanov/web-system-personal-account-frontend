@@ -46,10 +46,37 @@
       "changeSubmitLoading": "Updating...",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
+      "newPasswordHintPlaceholder": "Minimum 6 characters",
+      "confirmPasswordShortLabel": "Confirm password",
+      "confirmPasswordShortPlaceholder": "Enter password again",
+      "saveSubmit": "Save password",
       "errors": {
         "required": "This field is required",
         "minLength": "Password must contain at least {min} characters",
         "mismatch": "Passwords do not match"
+      }
+    },
+    "email": {
+      "title": "Email",
+      "description": "Manage email address with OTP confirmation.",
+      "sectionAriaLabel": "Email settings",
+      "startFormAriaLabel": "Email change form",
+      "otpFormAriaLabel": "Email OTP confirmation form",
+      "currentPasswordLabel": "Current password",
+      "currentPasswordPlaceholder": "Enter current password",
+      "newEmailLabel": "New email",
+      "newEmailPlaceholder": "example@mail.com",
+      "startSubmit": "Save email",
+      "startSubmitLoading": "Saving...",
+      "otpTitle": "Confirm email",
+      "otpLabel": "Verification code",
+      "otpPlaceholder": "000000",
+      "otpSubmit": "Confirm email",
+      "otpSubmitLoading": "Verifying...",
+      "errors": {
+        "required": "This field is required",
+        "invalidEmail": "Enter a valid email",
+        "otpLength": "Code must contain {length} digits"
       }
     }
   },

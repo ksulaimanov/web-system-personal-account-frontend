@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { KeyRound, Mail } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
 import { isValidEmail, normalizeEmail } from '@/utils/email'
 
 const OTP_LENGTH = 6
+const { t } = useI18n()
 
 const otpStepVisible = ref(false)
 const currentPassword = ref('')
@@ -40,7 +42,7 @@ const currentPasswordError = computed(() => {
     return ''
   }
 
-  return currentPassword.value.trim() ? '' : 'Поле обязательно для заполнения'
+  return currentPassword.value.trim() ? '' : t('settings.email.errors.required')
 })
 const newEmailError = computed(() => {
   const serverError = getFieldError('newEmail') ?? getFieldError('new_email') ?? ''
@@ -53,11 +55,11 @@ const newEmailError = computed(() => {
   }
 
   if (!newEmail.value.trim()) {
-    return 'Поле обязательно для заполнения'
+    return t('settings.email.errors.required')
   }
 
   if (!isEmailValid.value) {
-    return 'Введите корректный email'
+    return t('settings.email.errors.invalidEmail')
   }
 
   return ''
@@ -73,11 +75,11 @@ const otpError = computed(() => {
   }
 
   if (!otp.value.trim()) {
-    return 'Поле обязательно для заполнения'
+    return t('settings.email.errors.required')
   }
 
   if (!isOtpValid.value) {
-    return `Код должен содержать ${OTP_LENGTH} цифр`
+    return t('settings.email.errors.otpLength', { length: OTP_LENGTH })
   }
 
   return ''
@@ -152,29 +154,29 @@ watch(otp, (value) => {
 </script>
 
 <template>
-  <section class="email-settings" role="region" aria-label="Email settings">
+  <section class="email-settings" role="region" :aria-label="t('settings.email.sectionAriaLabel')">
     <div class="card">
       <div class="card-head">
         <div class="card-head-icon card-head-icon--email" aria-hidden="true">
           <Mail :size="22" />
         </div>
         <div class="card-head-text">
-          <h2 class="card-head-title">Email</h2>
+          <h2 class="card-head-title">{{ t('settings.email.title') }}</h2>
           <p class="card-head-desc">
-            Управление адресом электронной почты с подтверждением по OTP.
+            {{ t('settings.email.description') }}
           </p>
         </div>
       </div>
 
       <div class="card-body">
-        <form class="email-form" aria-label="Email change start" @submit.prevent="goToOtpStep">
+        <form class="email-form" :aria-label="t('settings.email.startFormAriaLabel')" @submit.prevent="goToOtpStep">
 
           <BaseInput
             v-model="currentPassword"
-            label="Текущий пароль"
+            :label="t('settings.email.currentPasswordLabel')"
             :error="currentPasswordError"
             type="password"
-            placeholder="Введите текущий пароль"
+            :placeholder="t('settings.email.currentPasswordPlaceholder')"
             autocomplete="current-password"
           >
             <template #prefix>
@@ -184,10 +186,10 @@ watch(otp, (value) => {
 
           <BaseInput
             v-model="newEmail"
-            label="Новый email"
+            :label="t('settings.email.newEmailLabel')"
             :error="newEmailError"
             type="email"
-            placeholder="example@mail.com"
+            :placeholder="t('settings.email.newEmailPlaceholder')"
             autocomplete="email"
           >
             <template #prefix>
@@ -196,7 +198,7 @@ watch(otp, (value) => {
           </BaseInput>
 
           <button class="submit-btn" type="submit" :disabled="isStartStepDisabled">
-            {{ isSubmitting ? 'Сохранение...' : 'Сохранить email' }}
+            {{ isSubmitting ? t('settings.email.startSubmitLoading') : t('settings.email.startSubmit') }}
           </button>
 
           <p v-if="formError" class="form-error">
@@ -207,17 +209,17 @@ watch(otp, (value) => {
         <form
           v-if="otpStepVisible"
           class="email-form email-form--otp"
-          aria-label="Email OTP confirm"
+          :aria-label="t('settings.email.otpFormAriaLabel')"
           @submit.prevent="submitOtpStep"
         >
-          <h3 class="form-title">Подтверждение email</h3>
+          <h3 class="form-title">{{ t('settings.email.otpTitle') }}</h3>
 
           <BaseInput
             v-model="otp"
-            label="Код подтверждения"
+            :label="t('settings.email.otpLabel')"
             :error="otpError"
             type="text"
-            placeholder="000000"
+            :placeholder="t('settings.email.otpPlaceholder')"
             inputmode="numeric"
             maxlength="6"
           >
@@ -227,7 +229,7 @@ watch(otp, (value) => {
           </BaseInput>
 
           <button class="submit-btn" type="submit" :disabled="isOtpStepDisabled">
-            {{ isSubmitting ? 'Проверка...' : 'Подтвердить email' }}
+            {{ isSubmitting ? t('settings.email.otpSubmitLoading') : t('settings.email.otpSubmit') }}
           </button>
 
           <p v-if="formError" class="form-error">

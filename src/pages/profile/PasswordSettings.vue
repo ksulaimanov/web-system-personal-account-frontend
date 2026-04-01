@@ -143,7 +143,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
         </div>
         <div class="card-head-text">
           <h2 class="card-head-title">{{ t('settings.password.title') }}</h2>
-          <p class="card-head-desc">Установите или измените пароль для входа</p>
+          <p class="card-head-desc">{{ t('settings.password.description') }}</p>
         </div>
       </div>
 
@@ -178,7 +178,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
             :label="t('settings.password.newPasswordLabel')"
             :error="newPasswordError"
             :type="showNewPassword ? 'text' : 'password'"
-            placeholder="Минимум 6 символов"
+            :placeholder="t('settings.password.newPasswordHintPlaceholder')"
             autocomplete="new-password"
           >
             <template #suffix>
@@ -198,10 +198,10 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
 
           <BaseInput
             v-model="confirmNewPassword"
-            label="Подтвердите пароль"
+            :label="t('settings.password.confirmPasswordShortLabel')"
             :error="confirmPasswordError"
             :type="showConfirmPassword ? 'text' : 'password'"
-            placeholder="Введите пароль еще раз"
+            :placeholder="t('settings.password.confirmPasswordShortPlaceholder')"
             autocomplete="new-password"
           >
             <template #suffix>
@@ -224,7 +224,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
           </p>
 
           <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
-            {{ isSubmitting ? submitLoadingLabel : 'Сохранить пароль' }}
+            {{ isSubmitting ? submitLoadingLabel : t('settings.password.saveSubmit') }}
           </button>
         </form>
       </div>
