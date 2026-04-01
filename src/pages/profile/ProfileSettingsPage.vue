@@ -2,16 +2,18 @@
 import { computed, onMounted, provide } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import LanguageSettings from "@/pages/profile/LanguageSettings.vue";
-import ThemeSettings from "@/pages/profile/ThemeSettings.vue";
-import EmailSettings from "@/pages/profile/EmailSettings.vue";
-import PasswordSettings from "@/pages/profile/PasswordSettings.vue";
+import EmailSettings from '@/pages/profile/EmailSettings.vue'
+import LanguageSettings from '@/pages/profile/LanguageSettings.vue'
+import PasswordSettings from '@/pages/profile/PasswordSettings.vue'
+import { profileClient } from '@/services/profileClient'
 import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
+import { useAuthStore } from '@/store/authFlowStore'
 import { useSettingsPageStore } from '@/store/settingsPageStore'
 import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
 const settingsSecurity = useSettingsSecurity()
 const settingsPageStore = useSettingsPageStore()
 const settingsSecurityStore = useSettingsSecurityStore()
@@ -31,6 +33,23 @@ async function initializeSettingsPage() {
 
   settingsPageStore.initPage()
   settingsSecurityStore.resetOperationState()
+
+  if (!authStore.phone.trim()) {
+    settingsPageStore.markPageError({
+      message: t('settings.page.missingPhone'),
+      code: 'missing_phone',
+    })
+    return
+  }
+
+  const access = await profileClient.probeAccess()
+  if (!access.ok && access.status !== 'unauthorized') {
+    settingsPageStore.markPageError({
+      message: t('settings.page.errorDescription'),
+      code: access.status,
+    })
+    return
+  }
 
   settingsPageStore.markPageReady()
 }
@@ -80,6 +99,7 @@ onMounted(() => {
 .profile-settings-page {
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
 
 .settings-state {

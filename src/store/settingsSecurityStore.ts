@@ -55,17 +55,43 @@ export const useSettingsSecurityStore = defineStore('settingsSecurity', () => {
     }
   }
 
+  function defaultErrorMessage(status: SettingsSecurityLoadState | SettingsSecurityClientResult<SettingsSecurityActionResult>['status']): string {
+    if (status === 'network_error') {
+      return 'Ошибка сети. Проверьте интернет.'
+    }
+
+    if (status === 'server_error') {
+      return 'Ошибка сервера. Попробуйте позже.'
+    }
+
+    if (status === 'unauthorized') {
+      return 'Сессия истекла. Войдите снова.'
+    }
+
+    return 'Не удалось выполнить операцию. Проверьте данные и попробуйте снова.'
+  }
+
   function toUiError(result: SettingsSecurityClientResult<SettingsSecurityActionResult>): SettingsSecurityUiError | null {
-    if (result.ok || !result.error) {
+    if (result.ok) {
       return null
     }
 
     const status = result.status === 'ok' ? 'business_error' : result.status
 
+    if (!result.error) {
+      return {
+        status,
+        code: null,
+        message: defaultErrorMessage(status),
+        traceId: null,
+        fieldErrors: [],
+      }
+    }
+
     return {
       status,
       code: result.error.code ?? null,
-      message: result.error.message ?? null,
+      message: result.error.message ?? defaultErrorMessage(status),
       traceId: result.error.traceId ?? null,
       fieldErrors: (result.error.fieldErrors ?? []).map((item) => ({
         field: item.field,

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref, inject, computed, onMounted, watch } from 'vue'
-import { KeyRound, Eye, EyeOff } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 
@@ -36,6 +35,7 @@ const submitAttempted = ref(false)
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
+const localFormError = ref('')
 
 const submitLoadingLabel = computed(() =>
   hasPassword.value
@@ -109,7 +109,9 @@ const hasValidationErrors = computed(() =>
 )
 
 const isSubmitDisabled = computed(() => isPasswordSubmitting.value || hasValidationErrors.value)
-const formError = computed(() => (submitAttempted.value ? (errorMessage.value ?? '') : ''))
+const formError = computed(() =>
+  submitAttempted.value ? (localFormError.value || errorMessage.value || '') : '',
+)
 
 function resetFormValues(): void {
   currentPassword.value = ''
@@ -122,6 +124,13 @@ function resetFormValues(): void {
 
 async function handleSubmit(): Promise<void> {
   submitAttempted.value = true
+  localFormError.value = ''
+
+  if (!authStore.phone.trim()) {
+    localFormError.value = t('settings.page.missingPhone')
+    return
+  }
+
   if (isSubmitDisabled.value) {
     return
   }
@@ -153,6 +162,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
     return
   }
 
+  localFormError.value = ''
   clearState()
 })
 </script>
@@ -171,7 +181,26 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
       </div>
 
       <div class="card-body">
-        <form class="password-form" :aria-label="t('settings.password.changeTitle')" @submit.prevent="handleSubmit">
+        <form
+          class="password-form"
+          :aria-label="t('settings.password.changeTitle')"
+          autocomplete="off"
+          @submit.prevent="handleSubmit"
+        >
+          <input
+            class="autofill-trap"
+            type="text"
+            name="settings-username-trap"
+            autocomplete="username"
+            tabindex="-1"
+          />
+          <input
+            class="autofill-trap"
+            type="password"
+            name="settings-password-trap"
+            autocomplete="current-password"
+            tabindex="-1"
+          />
           <BaseInput
             v-if="hasPassword"
             v-model="currentPassword"

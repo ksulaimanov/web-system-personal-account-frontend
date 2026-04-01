@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, inject, watch, onMounted } from 'vue'
-import { Mail, KeyRound } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { KeyRound, Mail } from 'lucide-vue-next'
+
 import BaseInput from '@/components/ui/BaseInput.vue'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
 import { isValidEmail, normalizeEmail } from '@/utils/email'
@@ -50,6 +50,7 @@ const currentPasswordError = computed(() => {
 
   return currentPassword.value.trim() ? '' : t('settings.email.errors.required')
 })
+
 const newEmailError = computed(() => {
   const serverError = getFieldError('newEmail') ?? getFieldError('new_email') ?? ''
   if (serverError) {
@@ -70,6 +71,7 @@ const newEmailError = computed(() => {
 
   return ''
 })
+
 const otpError = computed(() => {
   const serverError = getFieldError('otp') ?? getFieldError('otpCode') ?? ''
   if (serverError) {
