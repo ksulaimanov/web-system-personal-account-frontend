@@ -418,12 +418,25 @@ async function onLogout() {
 .tab--active::after { background: #2563eb; }
 
 .profile-settings {
+  position: relative;
+  z-index: 0;
   padding: 20px 0 40px;
   margin: 0 -24px;
   padding-left: 24px;
   padding-right: 24px;
-  background: #f8fafc;
   min-height: 360px;
+}
+
+.profile-settings::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: #f8fafc;
+  z-index: -1;
 }
 
 .stub {
