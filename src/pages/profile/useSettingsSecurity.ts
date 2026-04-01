@@ -1,5 +1,10 @@
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 
+import { logout as apiLogout } from '@/services/authApi'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
+import { useAuthStore } from '@/store/authFlowStore'
+import { useSessionStore } from '@/store/sessionStore'
 import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
 
 interface ChangeEmailFlowPayload {
@@ -9,7 +14,10 @@ interface ChangeEmailFlowPayload {
 }
 
 export function useSettingsSecurity() {
+  const router = useRouter()
   const store = useSettingsSecurityStore()
+  const auth = useAuthStore()
+  const session = useSessionStore()
 
   const isSubmitting = computed(() => store.isLoading)
   const hasError = computed(() => store.isError)
@@ -27,6 +35,20 @@ export function useSettingsSecurity() {
 
   function clearState() {
     store.resetOperationState()
+  }
+
+  async function performLogout(): Promise<void> {
+    try {
+      await apiLogout()
+    } catch {
+
+    } finally {
+      store.resetOperationState()
+      auth.resetSession()
+      session.logout()
+    }
+
+    await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
   }
 
   async function submitSetPassword(newPassword: string) {
