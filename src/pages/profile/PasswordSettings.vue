@@ -195,7 +195,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
             :label="t('settings.password.newPasswordLabel')"
             :error="newPasswordError"
             :type="showNewPassword ? 'text' : 'password'"
-            :placeholder="t('settings.password.newPasswordHintPlaceholder')"
+            :placeholder="t('settings.password.newPasswordPlaceholder')"
             autocomplete="new-password"
           >
             <template #suffix>
@@ -218,7 +218,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
             :label="t('settings.password.confirmPasswordShortLabel')"
             :error="confirmPasswordError"
             :type="showConfirmPassword ? 'text' : 'password'"
-            :placeholder="t('settings.password.confirmPasswordShortPlaceholder')"
+            :placeholder="t('settings.password.confirmNewPasswordPlaceholder')"
             autocomplete="new-password"
           >
             <template #suffix>
