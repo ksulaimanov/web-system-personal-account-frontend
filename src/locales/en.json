@@ -315,5 +315,35 @@
       "error": "Transaction history unavailable",
       "empty": "No transactions yet"
     }
+  },
+  "catalog": {
+    "безопасность": "Security",
+    "облачные_сервисы": "Cloud services",
+    "развлечения": "Entertainment",
+    "связь": "Communication",
+    "антивирус_касперского": "Kaspersky Antivirus",
+    "защита_от_вирусов_и_вредоносного_по": "Protection from viruses and malware",
+    "родительский_контроль": "Parental control",
+    "контроль_доступа_детей_к_интернету": "Control children's internet access",
+    "защита_от_спама": "Spam protection",
+    "фильтрация_спамсообщений": "Spam message filtering",
+    "облачное_хранилище_50_гб": "Cloud storage 50 GB",
+    "хранение_файлов_в_облаке": "Store files in the cloud",
+    "облачное_хранилище_200_гб": "Cloud storage 200 GB",
+    "расширенное_хранилище_файлов": "Extended file storage",
+    "резервное_копирование": "Backup",
+    "автоматическое_резервное_копирование_данных": "Automatic data backup",
+    "музыкальный_сервис": "Music service",
+    "доступ_к_миллионам_треков": "Access to millions of tracks",
+    "видеосервис_premium": "Video service Premium",
+    "фильмы_и_сериалы_без_рекламы": "Movies and series without ads",
+    "игровая_подписка": "Gaming subscription",
+    "доступ_к_библиотеке_игр": "Access to game library",
+    "определитель_номера": "Caller ID",
+    "определение_входящих_номеров": "Identify incoming numbers",
+    "автоответчик": "Voicemail",
+    "автоматический_ответ_на_звонки": "Automatic call answering",
+    "переадресация_вызовов": "Call forwarding",
+    "перенаправление_звонков_на_другой_номер": "Redirect calls to another number"
   }
 }
