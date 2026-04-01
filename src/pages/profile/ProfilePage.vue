@@ -421,25 +421,8 @@ async function onLogout() {
 .tab--active::after { background: #2563eb; }
 
 .profile-settings {
-  position: relative;
-  z-index: 0;
   padding: 20px 0 40px;
-  margin: 0 -24px;
-  padding-left: 24px;
-  padding-right: 24px;
   min-height: 360px;
-}
-
-.profile-settings::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: #f8fafc;
-  z-index: -1;
 }
 
 .stub {
@@ -461,9 +444,7 @@ async function onLogout() {
   .tab { padding: 14px 14px 12px; gap: 5px; font-size: 13px; }
   .container { padding: 0 16px; }
   .profile-settings {
-    margin: 0 -16px;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-top: 16px;
   }
 }
 @media (max-width: 480px) {
