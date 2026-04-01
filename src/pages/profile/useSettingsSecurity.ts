@@ -41,7 +41,7 @@ export function useSettingsSecurity() {
     try {
       await apiLogout()
     } catch {
-
+      // игнорируем ошибку сети — logout выполняем локально в любом случае
     } finally {
       store.resetOperationState()
       auth.resetSession()
@@ -56,7 +56,13 @@ export function useSettingsSecurity() {
   }
 
   async function submitChangePassword(currentPassword: string, newPassword: string) {
-    return store.changePassword({ currentPassword, newPassword })
+    const result = await store.changePassword({ currentPassword, newPassword })
+
+    if (result.ok) {
+      await performLogout()
+    }
+
+    return result
   }
 
   async function startEmailChange(currentPassword: string, newEmail: string) {
@@ -68,7 +74,13 @@ export function useSettingsSecurity() {
   }
 
   async function submitEmailChangeFlow(payload: ChangeEmailFlowPayload) {
-    return store.runChangeEmailFlow(payload)
+    const result = await store.runChangeEmailFlow(payload)
+
+    if (result.ok) {
+      await performLogout()
+    }
+
+    return result
   }
 
   return {
