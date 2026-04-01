@@ -191,7 +191,7 @@ async function onLogout() {
           <header class="topbar">
 
             <div class="brand">
-              <div class="logo" aria-hidden="true" />
+              <img src="/logo.svg" alt="" class="logo" aria-hidden="true" />
               <span class="brand-title">{{ t('profile.header.title') }}</span>
             </div>
 
@@ -319,17 +319,20 @@ async function onLogout() {
 
 .brand {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 .logo {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
-  background: #2563eb;
+  display: block;
+  object-fit: contain;
+  object-position: center;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 .brand-title {
+  line-height: 34px;
   font-weight: 600;
   font-size: 17px;
   color: #0f172a;
