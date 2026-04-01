@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -11,8 +11,10 @@ const MIN_PASSWORD_LENGTH = 6
 const { t } = useI18n()
 const {
   isSubmitting,
+  lastOperation,
   errorMessage,
   getFieldError,
+  clearState,
   submitSetPassword,
   submitChangePassword,
 } = useSettingsSecurity()
@@ -144,6 +146,7 @@ function setMode(nextMode: PasswordMode): void {
   showNewPassword.value = false
   showConfirmPassword.value = false
   submitAttempted.value = false
+  clearState()
   mode.value = nextMode
 }
 
@@ -161,6 +164,16 @@ async function handleSubmit(): Promise<void> {
 
   await submitChangePassword(currentPassword.value, newPassword.value)
 }
+
+watch([currentPassword, newPassword, confirmNewPassword], () => {
+  if (!submitAttempted.value) {
+    return
+  }
+
+  if (lastOperation.value === 'set_password' || lastOperation.value === 'change_password') {
+    clearState()
+  }
+})
 </script>
 
 <template>
