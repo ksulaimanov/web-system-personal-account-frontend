@@ -10,7 +10,7 @@ import { loginPassword } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useSessionStore } from '@/store/sessionStore'
 
-const MIN_PASSWORD_LENGTH = 6
+const MIN_PASSWORD_LENGTH = 8
 
 const router = useRouter()
 const auth = useAuthStore()

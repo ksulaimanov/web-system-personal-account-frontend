@@ -18,6 +18,7 @@ export interface SetPasswordRequestDTO {
 }
 
 export interface ChangePasswordRequestDTO {
+  phone: string
   currentPassword: string
   newPassword: string
 }

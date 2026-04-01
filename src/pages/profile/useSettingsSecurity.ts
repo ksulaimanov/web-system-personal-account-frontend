@@ -57,8 +57,8 @@ export function useSettingsSecurity() {
     return store.setPassword({ phone, password })
   }
 
-  async function submitChangePassword(currentPassword: string, newPassword: string) {
-    const result = await store.changePassword({ currentPassword, newPassword })
+  async function submitChangePassword(phone: string, currentPassword: string, newPassword: string) {
+    const result = await store.changePassword({ phone, currentPassword, newPassword })
 
     if (result.ok) {
       await performLogout()

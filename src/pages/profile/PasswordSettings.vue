@@ -4,18 +4,40 @@ import { KeyRound, Eye, EyeOff } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 
 import BaseInput from '@/components/ui/BaseInput.vue'
+import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
+import { useAuthStore } from '@/store/authFlowStore'
+
+const MIN_PASSWORD_LENGTH = 8
 import SettingsSectionFeedback from '@/components/ui/SettingsSectionFeedback.vue'
 import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
 import { useSettingsSectionFeedback } from '@/pages/profile/useSettingsFeedback'
 import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
+const {
+  isSubmitting,
+  currentOperation,
+  errorMessage,
+  errorCode,
+  getFieldError,
+  clearState,
+  submitSetPassword,
+  submitChangePassword,
+} = useSettingsSecurity()
 const ctx = inject(settingsSecurityContextKey)
 const store = useSettingsSecurityStore()
 
+const hasPassword = computed(() => authStore.hasPassword)
+const isPasswordSubmitting = computed(() =>
+    isSubmitting.value
+    && (currentOperation.value === 'set_password' || currentOperation.value === 'change_password'),
+)
+
 const currentPassword = ref('')
 const newPassword = ref('')
-const confirmPassword = ref('')
+const confirmNewPassword = ref('')
+const submitAttempted = ref(false)
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
@@ -32,6 +54,126 @@ const { sectionState, successMessage, sectionError, getFieldError } = useSetting
     },
     { operation: 'change_password' },
 )
+
+const submitLoadingLabel = computed(() =>
+    hasPassword.value
+        ? t('settings.password.changeSubmitLoading')
+        : t('settings.password.setSubmitLoading'),
+)
+
+const currentPasswordValidationError = computed(() =>
+    hasPassword.value && !currentPassword.value.trim()
+        ? t('settings.password.errors.required')
+        : '',
+)
+
+const newPasswordValidationError = computed(() => {
+  if (!newPassword.value.trim()) {
+    return t('settings.password.errors.required')
+  }
+
+  if (newPassword.value.length < MIN_PASSWORD_LENGTH) {
+    return t('settings.password.errors.minLength', { min: MIN_PASSWORD_LENGTH })
+  }
+
+  return ''
+})
+
+const confirmPasswordValidationError = computed(() => {
+  if (!confirmNewPassword.value.trim()) {
+    return t('settings.password.errors.required')
+  }
+
+  if (confirmNewPassword.value !== newPassword.value) {
+    return t('settings.password.errors.mismatch')
+  }
+
+  return ''
+})
+
+const currentPasswordError = computed(() => {
+  const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
+  if (serverError) {
+    return serverError
+  }
+
+  return submitAttempted.value ? currentPasswordValidationError.value : ''
+})
+
+const newPasswordError = computed(() => {
+  const serverError = getFieldError('newPassword') ?? getFieldError('new_password') ?? ''
+  if (serverError) {
+    return serverError
+  }
+
+  return submitAttempted.value ? newPasswordValidationError.value : ''
+})
+
+const confirmPasswordError = computed(() => {
+  const serverError = getFieldError('confirmNewPassword') ?? getFieldError('confirm_password') ?? ''
+  if (serverError) {
+    return serverError
+  }
+
+  return submitAttempted.value ? confirmPasswordValidationError.value : ''
+})
+
+const hasValidationErrors = computed(() =>
+    Boolean(
+        currentPasswordValidationError.value
+        || newPasswordValidationError.value
+        || confirmPasswordValidationError.value,
+    ),
+)
+
+const isSubmitDisabled = computed(() => isPasswordSubmitting.value || hasValidationErrors.value)
+const formError = computed(() => (submitAttempted.value ? (errorMessage.value ?? '') : ''))
+
+
+function resetFormValues(): void {
+  currentPassword.value = ''
+  newPassword.value = ''
+  confirmNewPassword.value = ''
+  showCurrentPassword.value = false
+  showNewPassword.value = false
+  showConfirmPassword.value = false
+}
+
+async function handleSubmit(): Promise<void> {
+  submitAttempted.value = true
+  if (isSubmitDisabled.value) {
+    return
+  }
+
+  const isSetPasswordFlow = !hasPassword.value
+  const result = hasPassword.value
+      ? await submitChangePassword(authStore.phone, currentPassword.value, newPassword.value)
+      : await submitSetPassword(authStore.phone, newPassword.value)
+
+  if (!result.ok) {
+    if (isSetPasswordFlow && (errorCode.value ?? '').toUpperCase() === 'PASSWORD_ALREADY_SET') {
+      authStore.setHasPassword(true)
+    }
+
+    return
+  }
+
+  if (isSetPasswordFlow) {
+    authStore.setHasPassword(true)
+  }
+
+  resetFormValues()
+  submitAttempted.value = false
+  clearState()
+}
+
+watch([currentPassword, newPassword, confirmNewPassword], () => {
+  if (!submitAttempted.value) {
+    return
+  }
+
+  clearState()
+})
 
 onMounted(() => {
   ctx?.clearState()
@@ -67,22 +209,6 @@ async function handleSubmit() {
 
   await ctx?.submitChangePassword(currentPassword.value, newPassword.value)
 
-  if (sectionState.value === 'success') {
-    currentPassword.value = ''
-    newPassword.value = ''
-    confirmPassword.value = ''
-    showCurrentPassword.value = false
-    showNewPassword.value = false
-    showConfirmPassword.value = false
-  }
-}
-
-watch([currentPassword, newPassword, confirmPassword], () => {
-  if (sectionState.value !== 'loading') {
-    ctx?.clearState()
-    localError.value = null
-  }
-})
 </script>
 
 <template>
