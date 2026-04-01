@@ -27,7 +27,7 @@
     },
     "password": {
       "title": "Password",
-      "description": "Set and change the password used to sign in.",
+      "description": "Set or change the password used to sign in",
       "sectionAriaLabel": "Password settings",
       "modeSwitchAriaLabel": "Password form mode",
       "modeSet": "Set",

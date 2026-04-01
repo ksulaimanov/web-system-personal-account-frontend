@@ -27,7 +27,7 @@
     },
     "password": {
       "title": "Пароль",
-      "description": "Установка и смена пароля для входа в личный кабинет.",
+      "description": "Установите или измените пароль для входа",
       "sectionAriaLabel": "Настройки пароля",
       "modeSwitchAriaLabel": "Режим формы пароля",
       "modeSet": "Установить",
@@ -58,7 +58,7 @@
     },
     "email": {
       "title": "Email",
-      "description": "Управление адресом электронной почты с подтверждением по OTP.",
+      "description": "Управление адресом электронной почты",
       "sectionAriaLabel": "Настройки email",
       "startFormAriaLabel": "Форма изменения email",
       "otpFormAriaLabel": "Форма подтверждения email по коду",

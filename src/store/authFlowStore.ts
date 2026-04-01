@@ -73,6 +73,10 @@ export const useAuthStore = defineStore('auth', {
       this.hasPassword = payload.hasPassword
     },
 
+    setHasPassword(value: boolean) {
+      this.hasPassword = value
+    },
+
     setOtpChannel(channel: 'EMAIL' | 'TELEGRAM') {
       this.otpChannel = channel
     },
