@@ -2,24 +2,19 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
+
 import BaseInput from '@/components/ui/BaseInput.vue'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
+import { useAuthStore } from '@/store/authFlowStore'
 
-type PasswordMode = 'set' | 'change'
 const MIN_PASSWORD_LENGTH = 6
 
 const { t } = useI18n()
-const {
-  isSubmitting,
-  lastOperation,
-  errorMessage,
-  getFieldError,
-  clearState,
-  submitSetPassword,
-  submitChangePassword,
-} = useSettingsSecurity()
+const authStore = useAuthStore()
+const { isSubmitting, errorMessage, getFieldError, clearState, submitSetPassword, submitChangePassword } = useSettingsSecurity()
 
-const mode = ref<PasswordMode>('set')
+const hasPassword = computed(() => authStore.hasPassword)
+
 const currentPassword = ref('')
 const newPassword = ref('')
 const confirmNewPassword = ref('')
@@ -28,30 +23,18 @@ const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
 
-const title = computed(() =>
-  mode.value === 'set'
-    ? t('settings.password.setTitle')
-    : t('settings.password.changeTitle'),
-)
-const submitLabel = computed(() =>
-  mode.value === 'set'
-    ? t('settings.password.setSubmit')
-    : t('settings.password.changeSubmit'),
-)
 const submitLoadingLabel = computed(() =>
-  mode.value === 'set'
-    ? t('settings.password.setSubmitLoading')
-    : t('settings.password.changeSubmitLoading'),
+  hasPassword.value
+    ? t('settings.password.changeSubmitLoading')
+    : t('settings.password.setSubmitLoading'),
 )
-const currentPasswordValidationError = computed(() => {
-  if (mode.value !== 'change') {
-    return ''
-  }
 
-  return currentPassword.value.trim()
-    ? ''
-    : t('settings.password.errors.required')
-})
+const currentPasswordValidationError = computed(() =>
+  hasPassword.value && !currentPassword.value.trim()
+    ? t('settings.password.errors.required')
+    : '',
+)
+
 const newPasswordValidationError = computed(() => {
   if (!newPassword.value.trim()) {
     return t('settings.password.errors.required')
@@ -63,6 +46,7 @@ const newPasswordValidationError = computed(() => {
 
   return ''
 })
+
 const confirmPasswordValidationError = computed(() => {
   if (!confirmNewPassword.value.trim()) {
     return t('settings.password.errors.required')
@@ -74,52 +58,34 @@ const confirmPasswordValidationError = computed(() => {
 
   return ''
 })
-const currentPasswordServerError = computed(() =>
-  mode.value === 'change'
-    ? getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
-    : '',
-)
-const newPasswordServerError = computed(() =>
-  getFieldError('newPassword') ?? getFieldError('new_password') ?? '',
-)
-const confirmPasswordServerError = computed(() =>
-  getFieldError('confirmNewPassword')
-    ?? getFieldError('confirm_password')
-    ?? '',
-)
+
 const currentPasswordError = computed(() => {
-  if (currentPasswordServerError.value) {
-    return currentPasswordServerError.value
+  const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
+  if (serverError) {
+    return serverError
   }
 
-  if (mode.value !== 'change' || !submitAttempted.value) {
-    return ''
-  }
-
-  return currentPasswordValidationError.value
+  return submitAttempted.value ? currentPasswordValidationError.value : ''
 })
+
 const newPasswordError = computed(() => {
-  if (newPasswordServerError.value) {
-    return newPasswordServerError.value
+  const serverError = getFieldError('newPassword') ?? getFieldError('new_password') ?? ''
+  if (serverError) {
+    return serverError
   }
 
-  if (!submitAttempted.value) {
-    return ''
-  }
-
-  return newPasswordValidationError.value
+  return submitAttempted.value ? newPasswordValidationError.value : ''
 })
+
 const confirmPasswordError = computed(() => {
-  if (confirmPasswordServerError.value) {
-    return confirmPasswordServerError.value
+  const serverError = getFieldError('confirmNewPassword') ?? getFieldError('confirm_password') ?? ''
+  if (serverError) {
+    return serverError
   }
 
-  if (!submitAttempted.value) {
-    return ''
-  }
-
-  return confirmPasswordValidationError.value
+  return submitAttempted.value ? confirmPasswordValidationError.value : ''
 })
+
 const hasValidationErrors = computed(() =>
   Boolean(
     currentPasswordValidationError.value
@@ -127,28 +93,9 @@ const hasValidationErrors = computed(() =>
       || confirmPasswordValidationError.value,
   ),
 )
-const isSubmitDisabled = computed(() => {
-  return isSubmitting.value || hasValidationErrors.value
-})
-const formError = computed(() => {
-  if (!submitAttempted.value) {
-    return ''
-  }
 
-  return errorMessage.value ?? ''
-})
-
-function setMode(nextMode: PasswordMode): void {
-  currentPassword.value = ''
-  newPassword.value = ''
-  confirmNewPassword.value = ''
-  showCurrentPassword.value = false
-  showNewPassword.value = false
-  showConfirmPassword.value = false
-  submitAttempted.value = false
-  clearState()
-  mode.value = nextMode
-}
+const isSubmitDisabled = computed(() => isSubmitting.value || hasValidationErrors.value)
+const formError = computed(() => (submitAttempted.value ? (errorMessage.value ?? '') : ''))
 
 function resetFormValues(): void {
   currentPassword.value = ''
@@ -161,14 +108,13 @@ function resetFormValues(): void {
 
 async function handleSubmit(): Promise<void> {
   submitAttempted.value = true
-
   if (isSubmitDisabled.value) {
     return
   }
 
-  const result = mode.value === 'set'
-    ? await submitSetPassword(newPassword.value)
-    : await submitChangePassword(currentPassword.value, newPassword.value)
+  const result = hasPassword.value
+    ? await submitChangePassword(currentPassword.value, newPassword.value)
+    : await submitSetPassword(newPassword.value)
 
   if (!result.ok) {
     return
@@ -184,9 +130,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
     return
   }
 
-  if (lastOperation.value === 'set_password' || lastOperation.value === 'change_password') {
-    clearState()
-  }
+  clearState()
 })
 </script>
 
@@ -199,39 +143,14 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
         </div>
         <div class="card-head-text">
           <h2 class="card-head-title">{{ t('settings.password.title') }}</h2>
-          <p class="card-head-desc">
-            {{ t('settings.password.description') }}
-          </p>
+          <p class="card-head-desc">Установите или измените пароль для входа</p>
         </div>
       </div>
 
       <div class="card-body">
-        <div class="mode-switch" :aria-label="t('settings.password.modeSwitchAriaLabel')">
-          <button
-            class="mode-btn"
-            :class="{ 'mode-btn--active': mode === 'set' }"
-            type="button"
-            :aria-pressed="mode === 'set'"
-            @click="setMode('set')"
-          >
-            {{ t('settings.password.modeSet') }}
-          </button>
-          <button
-            class="mode-btn"
-            :class="{ 'mode-btn--active': mode === 'change' }"
-            type="button"
-            :aria-pressed="mode === 'change'"
-            @click="setMode('change')"
-          >
-            {{ t('settings.password.modeChange') }}
-          </button>
-        </div>
-
-        <form class="password-form" :aria-label="title" @submit.prevent="handleSubmit">
-          <h3 class="form-title">{{ title }}</h3>
-
+        <form class="password-form" :aria-label="t('settings.password.changeTitle')" @submit.prevent="handleSubmit">
           <BaseInput
-            v-if="mode === 'change'"
+            v-if="hasPassword"
             v-model="currentPassword"
             :label="t('settings.password.currentPasswordLabel')"
             :error="currentPasswordError"
@@ -259,7 +178,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
             :label="t('settings.password.newPasswordLabel')"
             :error="newPasswordError"
             :type="showNewPassword ? 'text' : 'password'"
-            :placeholder="t('settings.password.newPasswordPlaceholder')"
+            placeholder="Минимум 6 символов"
             autocomplete="new-password"
           >
             <template #suffix>
@@ -279,10 +198,10 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
 
           <BaseInput
             v-model="confirmNewPassword"
-            :label="t('settings.password.confirmNewPasswordLabel')"
+            label="Подтвердите пароль"
             :error="confirmPasswordError"
             :type="showConfirmPassword ? 'text' : 'password'"
-            :placeholder="t('settings.password.confirmNewPasswordPlaceholder')"
+            placeholder="Введите пароль еще раз"
             autocomplete="new-password"
           >
             <template #suffix>
@@ -305,7 +224,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
           </p>
 
           <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
-            {{ isSubmitting ? submitLoadingLabel : submitLabel }}
+            {{ isSubmitting ? submitLoadingLabel : 'Сохранить пароль' }}
           </button>
         </form>
       </div>
@@ -367,47 +286,12 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
 }
 
 .card-body {
-  display: grid;
-  gap: 16px;
   font-size: 14px;
   color: #475569;
-}
-
-.mode-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.mode-btn {
-  height: 38px;
-  border: 1px solid #dbe3f0;
-  border-radius: 10px;
-  background: #fff;
-  color: #475569;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mode-btn--active {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #1d4ed8;
 }
 
 .password-form {
-  border: 1px dashed #d7deea;
-  border-radius: 12px;
-  padding: 14px;
-  background: #fafcff;
-}
-
-.form-title {
-  margin: 0 0 12px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #0f172a;
+  padding: 0;
 }
 
 .submit-btn {
@@ -418,13 +302,19 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
   padding: 0 14px;
   font-size: 14px;
   font-weight: 600;
-  background: #d9dee7;
-  color: #6b7280;
+  background: #2563eb;
+  color: #ffffff;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: #1d4ed8;
 }
 
 .submit-btn:disabled {
+  background: #d9dee7;
+  color: #6b7280;
   cursor: not-allowed;
 }
 
