@@ -9,6 +9,10 @@ const http = axios.create({
 })
 
 let logoutInProgress = false
+const localUnauthorizedCodes = new Set([
+  "invalid_password",
+  "current_password_invalid",
+])
 
 function clearSessionAndRedirect(): void {
   const authStore = useAuthStore()
@@ -22,8 +26,33 @@ function clearSessionAndRedirect(): void {
   }
 }
 
-function isAuthRequest(url?: string): boolean {
-  return url?.includes("/auth") ?? false
+function normalizePath(url?: string): string {
+  if (!url) {
+    return ""
+  }
+
+  const withoutQuery = url.split("?")[0] ?? ""
+  return withoutQuery.startsWith("/api") ? withoutQuery.slice(4) : withoutQuery
+}
+
+function isPublicAuthRequest(url?: string): boolean {
+  const path = normalizePath(url)
+
+  return (
+    path === "/auth/start"
+    || path === "/auth/login/password"
+    || path === "/auth/otp/email"
+    || path === "/auth/otp/telegram"
+    || path === "/auth/otp/verify"
+    || path === "/auth/password/setup"
+    || path === "/auth/logout"
+  )
+}
+
+function shouldKeepCurrentPageOnUnauthorized(error: AxiosError): boolean {
+  const responseData = error.response?.data as { code?: string } | undefined
+  const code = responseData?.code?.toLowerCase()
+  return code !== undefined && localUnauthorizedCodes.has(code)
 }
 
 http.interceptors.response.use(
@@ -33,11 +62,15 @@ http.interceptors.response.use(
     const status = error.response?.status
     const url = error.config?.url
 
-    if (isAuthRequest(url)) {
+    if (isPublicAuthRequest(url)) {
       throw error
     }
 
     if (status !== 401) {
+      throw error
+    }
+
+    if (shouldKeepCurrentPageOnUnauthorized(error)) {
       throw error
     }
 

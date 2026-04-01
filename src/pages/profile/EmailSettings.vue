@@ -96,6 +96,53 @@ const isStartStepDisabled = computed(() =>
 )
 const isOtpStepDisabled = computed(() => isEmailSubmitting.value || !isOtpValid.value || !otpStepVisible.value)
 const formError = computed(() => serverFormError.value || (errorMessage.value ?? ''))
+const startFormError = computed(() => (otpStepVisible.value ? '' : formError.value))
+const otpFormError = computed(() => (otpStepVisible.value ? formError.value : ''))
+
+function handleOtpKeydown(event: KeyboardEvent): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return
+  }
+
+  const allowedControlKeys = new Set([
+    'Backspace',
+    'Delete',
+    'Tab',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'Enter',
+  ])
+
+  if (allowedControlKeys.has(event.key)) {
+    return
+  }
+
+  if (!/^\d$/.test(event.key)) {
+    event.preventDefault()
+  }
+}
+
+function handleOtpBeforeInput(event: InputEvent): void {
+  if (!event.inputType.startsWith('insert')) {
+    return
+  }
+
+  if (event.data && /\D/.test(event.data)) {
+    event.preventDefault()
+  }
+}
+
+function handleOtpPaste(event: ClipboardEvent): void {
+  event.preventDefault()
+  const rawValue = event.clipboardData?.getData('text') ?? ''
+  otp.value = rawValue.replace(/\D/g, '').slice(0, OTP_LENGTH)
+}
+
+function handleOtpDrop(event: DragEvent): void {
+  event.preventDefault()
+}
 
 async function goToOtpStep(): Promise<void> {
   submitAttempted.value = true
@@ -227,8 +274,8 @@ watch(otp, (value) => {
             {{ isEmailSubmitting ? t('settings.email.startSubmitLoading') : t('settings.email.startSubmit') }}
           </button>
 
-          <p v-if="formError" class="form-error">
-            {{ formError }}
+          <p v-if="startFormError" class="form-error">
+            {{ startFormError }}
           </p>
         </form>
 
@@ -248,6 +295,11 @@ watch(otp, (value) => {
             :placeholder="t('settings.email.otpPlaceholder')"
             inputmode="numeric"
             maxlength="6"
+            autocomplete="one-time-code"
+            @keydown="handleOtpKeydown"
+            @beforeinput="handleOtpBeforeInput"
+            @paste="handleOtpPaste"
+            @drop="handleOtpDrop"
           >
             <template #prefix>
               <Mail :size="16" class="field-icon" />
@@ -258,8 +310,8 @@ watch(otp, (value) => {
             {{ isEmailSubmitting ? t('settings.email.otpSubmitLoading') : t('settings.email.otpSubmit') }}
           </button>
 
-          <p v-if="formError" class="form-error">
-            {{ formError }}
+          <p v-if="otpFormError" class="form-error">
+            {{ otpFormError }}
           </p>
         </form>
       </div>
