@@ -194,7 +194,6 @@ const theme = computed<Theme>({
   gap: 14px;
 }
 
-/* Dark mode */
 html.dark .card {
   background: #1e293b;
   border-color: rgba(255, 255, 255, 0.08);

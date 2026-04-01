@@ -1,8 +1,3 @@
-Использование SettingsSectionFeedback для успеха/ошибки.
-Сброс формы после успеха.
-
-Вот рабочая версия:
-
 <script setup lang="ts">
 import { ref, inject, computed, onMounted, watch } from 'vue'
 import { KeyRound, Eye, EyeOff } from 'lucide-vue-next'
@@ -18,20 +13,15 @@ const { t } = useI18n()
 const ctx = inject(settingsSecurityContextKey)
 const store = useSettingsSecurityStore()
 
-// Форма
 const currentPassword = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
-
-// Показать/скрыть пароли
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
 
-// Локальная ошибка
 const localError = ref<string | null>(null)
 
-// Feedback секции
 const { sectionState, successMessage, sectionError, getFieldError } = useSettingsSectionFeedback(
     {
       state: computed(() => store.state),
@@ -43,15 +33,11 @@ const { sectionState, successMessage, sectionError, getFieldError } = useSetting
     { operation: 'change_password' },
 )
 
-// Сброс состояния при монтировании
 onMounted(() => {
   ctx?.clearState()
 })
 
-// Проверка загрузки
 const isSubmitting = computed(() => sectionState.value === 'loading')
-
-// Локальная валидация
 function validateLocal(): boolean {
   localError.value = null
 
@@ -71,7 +57,6 @@ function validateLocal(): boolean {
   return true
 }
 
-// Submit
 async function handleSubmit() {
   if (isSubmitting.value) return
 
@@ -92,7 +77,6 @@ async function handleSubmit() {
   }
 }
 
-// Очистка ошибок при изменении полей
 watch([currentPassword, newPassword, confirmPassword], () => {
   if (sectionState.value !== 'loading') {
     ctx?.clearState()
@@ -198,7 +182,6 @@ watch([currentPassword, newPassword, confirmPassword], () => {
     </div>
   </section>
 </template>
-
 
 <style scoped>
 .password-settings {

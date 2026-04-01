@@ -73,7 +73,7 @@ withDefaults(defineProps<Props>(), {
   min-width: 0;
 }
 
-/* Transition */
+
 .feedback-slide-enter-active,
 .feedback-slide-leave-active {
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -85,7 +85,7 @@ withDefaults(defineProps<Props>(), {
   transform: translateY(-4px);
 }
 
-/* Dark mode */
+
 html.dark .section-feedback--success {
   background: rgba(21, 128, 61, 0.12);
   border-color: rgba(21, 128, 61, 0.3);

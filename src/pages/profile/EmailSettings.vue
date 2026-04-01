@@ -14,17 +14,13 @@ const { t } = useI18n()
 const ctx = inject(settingsSecurityContextKey)
 const store = useSettingsSecurityStore()
 
-// Поля формы
 const currentPassword = ref('')
 const newEmail = ref('')
 const otp = ref('')
-
-// Локальные состояния
 const submitAttempted = ref(false)
 const otpStepVisible = ref(false)
 const serverFormError = ref('')
 
-// Feedback для секции
 const { sectionState, successMessage, sectionError, getFieldError } = useSettingsSectionFeedback(
     {
       state: computed(() => store.state),
@@ -36,7 +32,6 @@ const { sectionState, successMessage, sectionError, getFieldError } = useSetting
     { operation: 'change_email_start' }
 )
 
-// Сбрасываем состояние при маунте секции
 onMounted(() => {
   ctx?.clearState()
 })
@@ -51,7 +46,6 @@ const isEmailValid = computed(() => /\S+@\S+\.\S+/.test(normalizedEmail.value))
 const normalizedOtp = computed(() => otp.value.replace(/\D/g, '').slice(0, OTP_LENGTH))
 const isOtpValid = computed(() => normalizedOtp.value.length === OTP_LENGTH)
 
-// Ошибки
 const currentPasswordError = computed(() => {
   const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
   if (serverError) return serverError
@@ -77,13 +71,11 @@ const otpError = computed(() => {
   return ''
 })
 
-// Доступность кнопок
 const isStartStepDisabled = computed(() =>
     isSubmitting.value || !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value
 )
 const isOtpStepDisabled = computed(() => isSubmitting.value || !isOtpValid.value || !otpStepVisible.value)
 
-// Actions
 async function goToOtpStep() {
   submitAttempted.value = true
   serverFormError.value = ''
@@ -121,7 +113,6 @@ async function submitOtpStep() {
   ctx?.clearState()
 }
 
-// Watchers
 watch([currentPassword, newEmail, otp], () => {
   if (!submitAttempted.value) return
   serverFormError.value = ''
