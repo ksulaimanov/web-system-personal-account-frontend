@@ -54,7 +54,7 @@
       "changeSubmitLoading": "Обновление...",
       "showPassword": "Показать пароль",
       "hidePassword": "Скрыть пароль",
-      "newPasswordHintPlaceholder": "Минимум 6 символов",
+      "newPasswordHintPlaceholder": "Минимум 8 символов",
       "confirmPasswordShortLabel": "Подтвердите пароль",
       "confirmPasswordShortPlaceholder": "Введите новый пароль еще раз",
       "saveSubmit": "Сохранить пароль",

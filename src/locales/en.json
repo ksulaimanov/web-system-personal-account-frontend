@@ -54,7 +54,7 @@
       "changeSubmitLoading": "Updating...",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
-      "newPasswordHintPlaceholder": "Minimum 6 characters",
+      "newPasswordHintPlaceholder": "Minimum 8 characters",
       "confirmPasswordShortLabel": "Confirm password",
       "confirmPasswordShortPlaceholder": "Enter password again",
       "saveSubmit": "Save password",
