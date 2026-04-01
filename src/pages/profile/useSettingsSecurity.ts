@@ -51,8 +51,9 @@ export function useSettingsSecurity() {
     await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
   }
 
-  async function submitSetPassword(newPassword: string) {
-    return store.setPassword({ newPassword })
+
+  async function submitSetPassword(phone: string, password: string) {
+    return store.setPassword({ phone, password })
   }
 
   async function submitChangePassword(currentPassword: string, newPassword: string) {

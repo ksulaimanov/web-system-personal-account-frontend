@@ -10,7 +10,7 @@ import type {
   SettingsSecurityActionResponseDTO,
 } from '@/types/api/dto'
 
-const settingsSecurityBase = '/settings'
+const authSecurityBase = '/auth'
 
 const businessErrorCodes = new Set([
   'CURRENT_PASSWORD_INVALID',
@@ -123,7 +123,7 @@ async function runRequest<TResponse, TMapped>(
 export const settingsSecurityClient = {
   async setPassword(payload: SetPasswordRequestDTO): Promise<SettingsSecurityClientResult<SettingsSecurityActionResult>> {
     return runRequest(
-      () => http.post<SettingsSecurityActionResponseDTO>(`${settingsSecurityBase}/password/set`, payload),
+      () => http.post<SettingsSecurityActionResponseDTO>(`${authSecurityBase}/password/setup`, payload),
       mapActionResult,
       { status: null, message: null, resendAfter: null, email: null },
     )
@@ -133,7 +133,7 @@ export const settingsSecurityClient = {
     payload: ChangePasswordRequestDTO,
   ): Promise<SettingsSecurityClientResult<SettingsSecurityActionResult>> {
     return runRequest(
-      () => http.post<SettingsSecurityActionResponseDTO>(`${settingsSecurityBase}/password/change`, payload),
+      () => http.post<SettingsSecurityActionResponseDTO>(`${authSecurityBase}/password/change`, payload),
       mapActionResult,
       { status: null, message: null, resendAfter: null, email: null },
     )
@@ -143,7 +143,7 @@ export const settingsSecurityClient = {
     payload: ChangeEmailStartRequestDTO,
   ): Promise<SettingsSecurityClientResult<SettingsSecurityActionResult>> {
     return runRequest(
-      () => http.post<SettingsSecurityActionResponseDTO>(`${settingsSecurityBase}/email/change`, payload),
+      () => http.post<SettingsSecurityActionResponseDTO>(`${authSecurityBase}/change-email/init`, payload),
       mapActionResult,
       { status: null, message: null, resendAfter: null, email: null },
     )
@@ -153,7 +153,7 @@ export const settingsSecurityClient = {
     payload: ChangeEmailConfirmOtpRequestDTO,
   ): Promise<SettingsSecurityClientResult<SettingsSecurityActionResult>> {
     return runRequest(
-      () => http.post<SettingsSecurityActionResponseDTO>(`${settingsSecurityBase}/email/confirm-otp`, payload),
+      () => http.post<SettingsSecurityActionResponseDTO>(`${authSecurityBase}/change-email/confirm`, payload),
       mapActionResult,
       { status: null, message: null, resendAfter: null, email: null },
     )

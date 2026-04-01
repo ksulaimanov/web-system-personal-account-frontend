@@ -13,7 +13,8 @@ export interface ApiFieldErrorDTO {
 }
 
 export interface SetPasswordRequestDTO {
-  newPassword: string
+  phone: string
+  password: string
 }
 
 export interface ChangePasswordRequestDTO {

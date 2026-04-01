@@ -114,7 +114,7 @@ async function handleSubmit(): Promise<void> {
 
   const result = hasPassword.value
     ? await submitChangePassword(currentPassword.value, newPassword.value)
-    : await submitSetPassword(newPassword.value)
+    : await submitSetPassword(authStore.phone, newPassword.value)
 
   if (!result.ok) {
     return
