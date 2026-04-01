@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 const PHONE_STORAGE_KEY = 'wspa.auth.phone'
+const HAS_PASSWORD_STORAGE_KEY = 'wspa.auth.hasPassword'
 
 type OtpEntryRouteName =
   | typeof ROUTE_NAMES.LOGIN_PHONE
@@ -15,6 +16,14 @@ function readStoredPhone(): string {
   }
 
   return window.localStorage.getItem(PHONE_STORAGE_KEY) ?? ''
+}
+
+function readStoredHasPassword(): boolean {
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  return window.localStorage.getItem(HAS_PASSWORD_STORAGE_KEY) === '1'
 }
 
 interface AuthState {
@@ -34,7 +43,7 @@ export const useAuthStore = defineStore('auth', {
     email: '',
     emailRequired: false,
     telegramSubscribed: false,
-    hasPassword: false,
+    hasPassword: readStoredHasPassword(),
     otpChannel: null,
     otpEntryRouteName: null,
     resendAvailableAt: null,
@@ -71,10 +80,18 @@ export const useAuthStore = defineStore('auth', {
     setLoginMethods(payload: { telegramSubscribed: boolean; hasPassword: boolean }) {
       this.telegramSubscribed = payload.telegramSubscribed
       this.hasPassword = payload.hasPassword
+
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(HAS_PASSWORD_STORAGE_KEY, payload.hasPassword ? '1' : '0')
+      }
     },
 
     setHasPassword(value: boolean) {
       this.hasPassword = value
+
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(HAS_PASSWORD_STORAGE_KEY, value ? '1' : '0')
+      }
     },
 
     setOtpChannel(channel: 'EMAIL' | 'TELEGRAM') {
@@ -105,6 +122,7 @@ export const useAuthStore = defineStore('auth', {
 
       if (typeof window !== 'undefined') {
         window.localStorage.removeItem(PHONE_STORAGE_KEY)
+        window.localStorage.removeItem(HAS_PASSWORD_STORAGE_KEY)
       }
     },
   },

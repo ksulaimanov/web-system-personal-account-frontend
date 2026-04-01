@@ -41,8 +41,13 @@ export interface GetLoginMethodsResponse {
 
 type RawGetLoginMethodsResponse = {
   telegramSubscribed?: boolean
+  telegram_subscribed?: boolean
   hasPassword?: boolean
+  has_password?: boolean
+  passwordSet?: boolean
+  password_set?: boolean
   emailOtpAvailable?: boolean
+  email_otp_available?: boolean
   requiresEmail?: boolean
   telegramOtpAvailable?: boolean
   passwordAvailable?: boolean
@@ -72,19 +77,24 @@ const normalizeDefaultMethod = (
 const normalizeLoginMethods = (
   payload: RawGetLoginMethodsResponse
 ): GetLoginMethodsResponse => {
-  const availableMethods = payload.available_methods ?? []
+  const availableMethods = (payload.available_methods ?? []).map((method) => method.toLowerCase())
   const telegramSubscribed =
     payload.telegramSubscribed ??
+    payload.telegram_subscribed ??
     payload.telegramOtpAvailable ??
     availableMethods.includes("telegram_otp")
 
   const emailOtpAvailable =
     payload.emailOtpAvailable ??
+    payload.email_otp_available ??
     availableMethods.includes("email_otp") ??
     true
 
   const hasPassword =
     payload.hasPassword ??
+    payload.has_password ??
+    payload.passwordSet ??
+    payload.password_set ??
     payload.passwordAvailable ??
     availableMethods.includes("password")
 
