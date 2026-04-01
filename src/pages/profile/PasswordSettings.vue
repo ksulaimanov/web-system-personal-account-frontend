@@ -252,7 +252,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
                 <Eye v-else :size="18" />
               </button>
             </template>
-          />
+          </BaseInput>
 
           <BaseInput
             v-model="newPassword"
@@ -275,7 +275,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
                 <Eye v-else :size="18" />
               </button>
             </template>
-          />
+          </BaseInput>
 
           <BaseInput
             v-model="confirmNewPassword"
@@ -298,7 +298,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
                 <Eye v-else :size="18" />
               </button>
             </template>
-          />
+          </BaseInput>
 
           <p v-if="formError" class="form-error">
             {{ formError }}
