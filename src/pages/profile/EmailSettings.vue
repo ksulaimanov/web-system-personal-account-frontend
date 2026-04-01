@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { KeyRound, Mail } from 'lucide-vue-next'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
@@ -30,8 +30,11 @@ const stepTitle = computed(() =>
     : 'Подтверждение email',
 )
 const normalizedEmail = computed(() => normalizeEmail(newEmail.value))
-const isEmailValid = computed(() => isValidEmail(newEmail.value))
-const isOtpValid = computed(() => otp.value.trim().length === OTP_LENGTH)
+const isEmailValid = computed(() => isValidEmail(normalizedEmail.value))
+const normalizedOtp = computed(() =>
+  otp.value.replace(/\D/g, '').slice(0, OTP_LENGTH),
+)
+const isOtpValid = computed(() => normalizedOtp.value.length === OTP_LENGTH)
 
 const currentPasswordError = computed(() => {
   const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
@@ -99,6 +102,16 @@ function goToStartStep(): void {
   clearState()
 }
 
+function goToOtpView(): void {
+  if (!newEmail.value.trim()) {
+    goToStartStep()
+    return
+  }
+
+  submitAttempted.value = false
+  step.value = 'otp'
+}
+
 async function goToOtpStep(): Promise<void> {
   submitAttempted.value = true
   serverFormError.value = ''
@@ -116,8 +129,7 @@ async function goToOtpStep(): Promise<void> {
     return
   }
 
-  step.value = 'otp'
-  submitAttempted.value = false
+  goToOtpView()
   clearState()
 }
 
@@ -129,7 +141,7 @@ async function submitOtpStep(): Promise<void> {
     return
   }
 
-  const result = await confirmEmailOtp(newEmail.value, otp.value.trim())
+  const result = await confirmEmailOtp(newEmail.value, normalizedOtp.value)
   if (!result.ok) {
     serverFormError.value = errorMessage.value ?? ''
     return
@@ -142,6 +154,22 @@ async function submitOtpStep(): Promise<void> {
   submitAttempted.value = false
   clearState()
 }
+
+watch([currentPassword, newEmail, otp], () => {
+  if (!submitAttempted.value) {
+    return
+  }
+
+  serverFormError.value = ''
+  clearState()
+})
+
+watch(otp, (value) => {
+  const sanitized = value.replace(/\D/g, '').slice(0, OTP_LENGTH)
+  if (sanitized !== value) {
+    otp.value = sanitized
+  }
+})
 </script>
 
 <template>
@@ -175,7 +203,7 @@ async function submitOtpStep(): Promise<void> {
             :class="{ 'step-btn--active': step === 'otp' }"
             type="button"
             :aria-pressed="step === 'otp'"
-            @click="step = 'otp'"
+            @click="goToOtpView"
           >
             Шаг 2
           </button>
