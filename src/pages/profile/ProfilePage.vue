@@ -212,7 +212,7 @@ async function onLogout() {
           </header>
         </div>
       </div>
-</div>
+
       <div class="header-tabs" :class="{ 'header-tabs--hidden': isScrollingDown }">
         <div class="container">
           <nav class="tabs" role="tablist" :aria-label="t('profile.navAriaLabel')">
@@ -232,7 +232,8 @@ async function onLogout() {
           </nav>
         </div>
       </div>
-    
+    </div>
+
     <div class="container">
 
       <DashboardPage
