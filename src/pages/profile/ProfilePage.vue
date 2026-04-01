@@ -422,7 +422,7 @@ async function onLogout() {
   margin: 0 -24px;
   padding-left: 24px;
   padding-right: 24px;
-  background: #f1f5f9;
+  background: #f8fafc;
   min-height: 360px;
 }
 

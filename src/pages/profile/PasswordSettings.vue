@@ -255,9 +255,9 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
-  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 18px;
 }
 

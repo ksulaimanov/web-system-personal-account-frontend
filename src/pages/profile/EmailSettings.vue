@@ -252,9 +252,9 @@ watch(otp, (value) => {
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
-  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 18px;
 }
 
@@ -305,14 +305,11 @@ watch(otp, (value) => {
 }
 
 .email-form {
-  border: 1px solid #e6eaf2;
-  border-radius: 12px;
-  padding: 14px;
-  background: #fff;
+  padding: 0;
 }
 
 .email-form--otp {
-  margin-top: -2px;
+  margin-top: 0;
 }
 
 .form-title {
