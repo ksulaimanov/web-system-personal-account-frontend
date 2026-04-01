@@ -150,6 +150,15 @@ function setMode(nextMode: PasswordMode): void {
   mode.value = nextMode
 }
 
+function resetFormValues(): void {
+  currentPassword.value = ''
+  newPassword.value = ''
+  confirmNewPassword.value = ''
+  showCurrentPassword.value = false
+  showNewPassword.value = false
+  showConfirmPassword.value = false
+}
+
 async function handleSubmit(): Promise<void> {
   submitAttempted.value = true
 
@@ -157,12 +166,17 @@ async function handleSubmit(): Promise<void> {
     return
   }
 
-  if (mode.value === 'set') {
-    await submitSetPassword(newPassword.value)
+  const result = mode.value === 'set'
+    ? await submitSetPassword(newPassword.value)
+    : await submitChangePassword(currentPassword.value, newPassword.value)
+
+  if (!result.ok) {
     return
   }
 
-  await submitChangePassword(currentPassword.value, newPassword.value)
+  resetFormValues()
+  submitAttempted.value = false
+  clearState()
 }
 
 watch([currentPassword, newPassword, confirmNewPassword], () => {
