@@ -15,6 +15,7 @@ const {
   isSubmitting,
   currentOperation,
   errorMessage,
+  errorCode,
   getFieldError,
   clearState,
   submitSetPassword,
@@ -130,6 +131,10 @@ async function handleSubmit(): Promise<void> {
     : await submitSetPassword(authStore.phone, newPassword.value)
 
   if (!result.ok) {
+    if (isSetPasswordFlow && (errorCode.value ?? '').toUpperCase() === 'PASSWORD_ALREADY_SET') {
+      authStore.setHasPassword(true)
+    }
+
     return
   }
 
