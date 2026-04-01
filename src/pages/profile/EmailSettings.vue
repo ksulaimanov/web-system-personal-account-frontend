@@ -176,34 +176,34 @@ watch(otp, (value) => {
 
       <div class="card-body">
         <form
-            class="email-form"
-            :aria-label="t('settings.email.startFormAriaLabel')"
-            autocomplete="off"
-            @submit.prevent="goToOtpStep"
+          class="email-form"
+          :aria-label="t('settings.email.startFormAriaLabel')"
+          autocomplete="off"
+          @submit.prevent="goToOtpStep"
         >
           <input
-              class="autofill-trap"
-              type="text"
-              name="settings-email-username-trap"
-              autocomplete="username"
-              tabindex="-1"
+            class="autofill-trap"
+            type="text"
+            name="settings-email-username-trap"
+            autocomplete="username"
+            tabindex="-1"
           />
           <input
-              class="autofill-trap"
-              type="password"
-              name="settings-email-password-trap"
-              autocomplete="current-password"
-              tabindex="-1"
+            class="autofill-trap"
+            type="password"
+            name="settings-email-password-trap"
+            autocomplete="current-password"
+            tabindex="-1"
           />
 
           <BaseInput
-              v-model="currentPassword"
-              :label="t('settings.email.currentPasswordLabel')"
-              :error="currentPasswordError"
-              type="password"
-              :placeholder="t('settings.email.currentPasswordPlaceholder')"
-              name="settings-email-current-password"
-              autocomplete="new-password"
+            v-model="currentPassword"
+            :label="t('settings.email.currentPasswordLabel')"
+            :error="currentPasswordError"
+            type="password"
+            :placeholder="t('settings.email.currentPasswordPlaceholder')"
+            name="settings-email-current-password"
+            autocomplete="new-password"
           >
             <template #prefix>
               <KeyRound :size="16" class="field-icon" />
@@ -211,33 +211,57 @@ watch(otp, (value) => {
           </BaseInput>
 
           <BaseInput
-              v-model="newEmail"
-              type="email"
-              :label="t('settings.security.email.newEmailLabel')"
-              :placeholder="t('settings.security.email.newEmailPlaceholder')"
-              :error="newEmailError"
-              autocomplete="email"
-          />
+            v-model="newEmail"
+            :label="t('settings.email.newEmailLabel')"
+            :error="newEmailError"
+            type="email"
+            placeholder="example@mail.com"
+            autocomplete="email"
+          >
+            <template #prefix>
+              <Mail :size="16" class="field-icon" />
+            </template>
+          </BaseInput>
 
-          <button class="submit-btn" :disabled="isStartStepDisabled" @click="goToOtpStep">
-            {{ isSubmitting ? t('settings.security.email.savingBtn') : t('settings.security.email.saveBtn') }}
+          <button class="submit-btn" type="submit" :disabled="isStartStepDisabled">
+            {{ isEmailSubmitting ? t('settings.email.startSubmitLoading') : t('settings.email.startSubmit') }}
           </button>
-        </div>
 
-        <div v-if="otpStepVisible" class="form-fields">
+          <p v-if="formError" class="form-error">
+            {{ formError }}
+          </p>
+        </form>
+
+        <form
+          v-if="otpStepVisible"
+          class="email-form email-form--otp"
+          :aria-label="t('settings.email.otpFormAriaLabel')"
+          @submit.prevent="submitOtpStep"
+        >
+          <h3 class="form-title">{{ t('settings.email.otpTitle') }}</h3>
+
           <BaseInput
-              v-model="otp"
-              type="text"
-              :label="t('settings.security.email.otpLabel')"
-              :placeholder="t('settings.security.email.otpPlaceholder')"
-              :error="otpError"
-              inputmode="numeric"
-              maxlength="6"
-          />
-          <button class="submit-btn" :disabled="isOtpStepDisabled" @click="submitOtpStep">
-            {{ isSubmitting ? t('settings.security.email.savingBtn') : t('settings.security.email.confirmOtpBtn') }}
+            v-model="otp"
+            :label="t('settings.email.otpLabel')"
+            :error="otpError"
+            type="text"
+            :placeholder="t('settings.email.otpPlaceholder')"
+            inputmode="numeric"
+            maxlength="6"
+          >
+            <template #prefix>
+              <Mail :size="16" class="field-icon" />
+            </template>
+          </BaseInput>
+
+          <button class="submit-btn" type="submit" :disabled="isOtpStepDisabled">
+            {{ isEmailSubmitting ? t('settings.email.otpSubmitLoading') : t('settings.email.otpSubmit') }}
           </button>
-        </div>
+
+          <p v-if="formError" class="form-error">
+            {{ formError }}
+          </p>
+        </form>
       </div>
     </div>
   </section>

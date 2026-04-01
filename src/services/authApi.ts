@@ -1,4 +1,3 @@
-import axios from "axios"
 import http from "@/services/http"
 
 const authBase = "/auth"
@@ -39,86 +38,46 @@ export interface GetLoginMethodsResponse {
   defaultMethod?: "EMAIL" | "TELEGRAM" | "PASSWORD"
 }
 
-type RawGetLoginMethodsResponse = {
-  telegramSubscribed?: boolean
-  telegram_subscribed?: boolean
-  hasPassword?: boolean
-  has_password?: boolean
-  passwordSet?: boolean
-  password_set?: boolean
-  emailOtpAvailable?: boolean
-  email_otp_available?: boolean
-  requiresEmail?: boolean
-  telegramOtpAvailable?: boolean
-  passwordAvailable?: boolean
-  requires_email?: boolean
-  available_methods?: string[]
-  default?: string
-}
-
-const normalizeDefaultMethod = (
-  value?: string
-): GetLoginMethodsResponse["defaultMethod"] | undefined => {
-  if (value === "telegram_otp" || value === "telegram") {
-    return "TELEGRAM"
-  }
-
-  if (value === "email_otp" || value === "email") {
-    return "EMAIL"
-  }
-
-  if (value === "password") {
-    return "PASSWORD"
-  }
-
-  return undefined
-}
-
-const normalizeLoginMethods = (
-  payload: RawGetLoginMethodsResponse
+const mapStartAuthToLoginMethods = (
+  result: StartAuthResponse
 ): GetLoginMethodsResponse => {
-  const availableMethods = (payload.available_methods ?? []).map((method) => method.toLowerCase())
-  const telegramSubscribed =
-    payload.telegramSubscribed ??
-    payload.telegram_subscribed ??
-    payload.telegramOtpAvailable ??
-    availableMethods.includes("telegram_otp")
+  if (result.status === "SELECT_METHOD") {
+    return {
+      telegramSubscribed: false,
+      emailOtpAvailable: true,
+      hasPassword: true,
+      requiresEmail: false,
+      defaultMethod: "PASSWORD",
+    }
+  }
 
-  const emailOtpAvailable =
-    payload.emailOtpAvailable ??
-    payload.email_otp_available ??
-    availableMethods.includes("email_otp") ??
-    true
+  if (result.status === "NEED_EMAIL") {
+    return {
+      telegramSubscribed: false,
+      emailOtpAvailable: true,
+      hasPassword: false,
+      requiresEmail: true,
+      defaultMethod: "EMAIL",
+    }
+  }
 
-  const hasPassword =
-    payload.hasPassword ??
-    payload.has_password ??
-    payload.passwordSet ??
-    payload.password_set ??
-    payload.passwordAvailable ??
-    availableMethods.includes("password")
-
-  const requiresEmail =
-    payload.requiresEmail ??
-    payload.requires_email ??
-    (!telegramSubscribed && !hasPassword)
+  if (result.status === "OTP_SENT") {
+    const isTelegram = result.channel === "TELEGRAM"
+    return {
+      telegramSubscribed: isTelegram,
+      emailOtpAvailable: true,
+      hasPassword: false,
+      requiresEmail: !isTelegram,
+      defaultMethod: isTelegram ? "TELEGRAM" : "EMAIL",
+    }
+  }
 
   return {
-    telegramSubscribed,
-    emailOtpAvailable,
-    hasPassword,
-    requiresEmail,
-    defaultMethod: normalizeDefaultMethod(payload.default),
+    telegramSubscribed: false,
+    emailOtpAvailable: true,
+    hasPassword: false,
+    requiresEmail: true,
   }
-}
-
-const shouldTryFallback = (error: unknown): boolean => {
-  if (!axios.isAxiosError(error)) {
-    return false
-  }
-
-  const status = error.response?.status
-  return status === 404 || status === 405
 }
 
 interface VerifyOtpRequest {
@@ -179,27 +138,8 @@ export const sendEmailOtp = async (
 export const getLoginMethods = async (
     phone: string
 ): Promise<GetLoginMethodsResponse> => {
-  try {
-    const { data } = await http.post<RawGetLoginMethodsResponse>(
-      `${authBase}/check-methods`,
-      { phone }
-    )
-
-    return normalizeLoginMethods(data)
-  } catch (error: unknown) {
-    if (!shouldTryFallback(error)) {
-      throw error
-    }
-  }
-
-  const { data } = await http.get<RawGetLoginMethodsResponse>(
-    `${authBase}/login-methods`,
-    {
-      params: { phone }
-    }
-  )
-
-  return normalizeLoginMethods(data)
+  const result = await startAuth(phone)
+  return mapStartAuthToLoginMethods(result)
 }
 
 export const verifyOtp = async (

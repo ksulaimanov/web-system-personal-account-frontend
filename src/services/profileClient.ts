@@ -6,12 +6,15 @@ import type {
   OpenTicketDTO,
   PageResponseDTO,
   ProfileResponseDTO,
-  ServiceCategoryDTO,
-  ServiceDTO,
   TariffDTO,
   TariffPlanDTO,
   TransactionDTO,
 } from '@/types/api/dto'
+import type {
+  ServiceAvailableDTO,
+  ServiceCategoryDTO as ServicesCategoryDTO,
+  ServiceEnabledDTO,
+} from '@/types/api/services'
 import type {
   Profile,
   Service,
@@ -74,35 +77,37 @@ function mapProfileFromBalance(balance: BalanceDTO | null | undefined): Profile 
   }
 }
 
-function mapService(dto: ServiceDTO): Service {
+function mapService(dto: ServiceEnabledDTO): Service {
   return {
-    id: dto.id,
-    title: dto.title ?? dto.name ?? '',
-    desc: dto.subTitle ?? dto.description ?? '',
-    // Endpoint /services возвращает только подключенные услуги.
+    id: String(dto.id),
+    title: dto.title,
+    desc: dto.subTitle ?? '',
     enabled: true,
-    price: dto.price ?? dto.cost ?? null,
-    currency: dto.currency ?? null,
+    price: dto.cost ?? null,
+    currency: null,
   }
 }
 
-function mapServiceCatalogItem(dto: ServiceDTO, enabled: boolean): ServiceCatalogItem {
+function mapServiceCatalogItem(
+  dto: ServiceEnabledDTO | ServiceAvailableDTO,
+  enabled: boolean,
+): ServiceCatalogItem {
   return {
-    id: dto.id,
-    title: dto.name,
-    desc: dto.description ?? '',
+    id: String(dto.id),
+    title: dto.title,
+    desc: dto.subTitle ?? '',
     enabled,
-    price: dto.price ?? null,
-    currency: dto.currency ?? null,
-    categoryId: dto.categoryId ?? null,
-    categoryName: dto.categoryName ?? null,
+    price: dto.cost ?? null,
+    currency: null,
+    categoryId: dto.categoryId !== null && dto.categoryId !== undefined ? String(dto.categoryId) : null,
+    categoryName: null,
   }
 }
 
-function mapServiceCategory(dto: ServiceCategoryDTO): ServiceCategory {
+function mapServiceCategory(dto: ServicesCategoryDTO): ServiceCategory {
   return {
-    id: dto.id,
-    name: dto.name,
+    id: String(dto.id),
+    name: dto.title,
   }
 }
 
@@ -251,7 +256,7 @@ export const profileClient = {
 
   async getServices(): Promise<ProfileClientResult<Service[]>> {
     return runRequest(
-      () => http.get<ServiceDTO[]>('/services'),
+      () => http.get<ServiceEnabledDTO[]>('/services/enabled'),
       (response) => response.data.map(mapService),
       [],
     )
@@ -259,7 +264,7 @@ export const profileClient = {
 
   async getConnectedServicesCatalog(): Promise<ProfileClientResult<ServiceCatalogItem[]>> {
     return runRequest(
-      () => http.get<ServiceDTO[]>('/services'),
+      () => http.get<ServiceEnabledDTO[]>('/services/enabled'),
       (response) => response.data.map((service) => mapServiceCatalogItem(service, true)),
       [],
     )
@@ -267,7 +272,7 @@ export const profileClient = {
 
   async getAvailableServices(): Promise<ProfileClientResult<ServiceCatalogItem[]>> {
     return runRequest(
-      () => http.get<ServiceDTO[]>('/services/available'),
+      () => http.get<ServiceAvailableDTO[]>('/services/available'),
       (response) => response.data.map((service) => mapServiceCatalogItem(service, false)),
       [],
     )
@@ -275,8 +280,10 @@ export const profileClient = {
 
   async getServiceCategories(): Promise<ProfileClientResult<ServiceCategory[]>> {
     return runRequest(
-      () => http.get<ServiceCategoryDTO[]>('/services/categories'),
-      (response) => response.data.map(mapServiceCategory),
+      () => http.get<ServicesCategoryDTO[]>('/services/categories'),
+      (response) => response.data
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map(mapServiceCategory),
       [],
     )
   },

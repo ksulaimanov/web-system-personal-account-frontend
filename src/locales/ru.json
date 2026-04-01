@@ -73,7 +73,6 @@
       "currentPasswordLabel": "Текущий пароль",
       "currentPasswordPlaceholder": "Введите текущий пароль",
       "newEmailLabel": "Новый email",
-      "newEmailPlaceholder": "example@mail.com",
       "startSubmit": "Сохранить email",
       "startSubmitLoading": "Сохранение...",
       "otpTitle": "Подтверждение email",
@@ -264,7 +263,8 @@
   "services": {
     "page": {
       "title": "Управление услугами",
-      "subtitle": "Подключайте и отключайте дополнительные услуги"
+      "subtitle": "Подключайте и отключайте дополнительные услуги",
+      "currency": "сом/мес"
     },
     "summary": {
       "activeCount": "Активных услуг",

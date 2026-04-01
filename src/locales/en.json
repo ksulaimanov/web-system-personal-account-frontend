@@ -73,7 +73,6 @@
       "currentPasswordLabel": "Current password",
       "currentPasswordPlaceholder": "Enter current password",
       "newEmailLabel": "New email",
-      "newEmailPlaceholder": "example@mail.com",
       "startSubmit": "Save email",
       "startSubmitLoading": "Saving...",
       "otpTitle": "Confirm email",
@@ -264,7 +263,8 @@
   "services": {
     "page": {
       "title": "Manage services",
-      "subtitle": "Connect and disconnect additional services"
+      "subtitle": "Connect and disconnect additional services",
+      "currency": "som/mo"
     },
     "summary": {
       "activeCount": "Active services",

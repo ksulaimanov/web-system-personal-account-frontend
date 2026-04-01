@@ -8,14 +8,11 @@ import EmailSettings from "@/pages/profile/EmailSettings.vue";
 import PasswordSettings from "@/pages/profile/PasswordSettings.vue";
 import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
-import { getLoginMethods } from '@/services/authApi'
-import { useAuthStore } from '@/store/authFlowStore'
 import { useSettingsPageStore } from '@/store/settingsPageStore'
 import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
 
 const { t } = useI18n()
 const settingsSecurity = useSettingsSecurity()
-const authStore = useAuthStore()
 const settingsPageStore = useSettingsPageStore()
 const settingsSecurityStore = useSettingsSecurityStore()
 
@@ -34,19 +31,6 @@ async function initializeSettingsPage() {
 
   settingsPageStore.initPage()
   settingsSecurityStore.resetOperationState()
-
-  const phone = authStore.phone.trim()
-  if (phone) {
-    try {
-      const methods = await getLoginMethods(phone)
-      authStore.setLoginMethods({
-        telegramSubscribed: methods.telegramSubscribed,
-        hasPassword: methods.hasPassword,
-      })
-    } catch {
-      // Keep current auth state and allow opening settings page.
-    }
-  }
 
   settingsPageStore.markPageReady()
 }

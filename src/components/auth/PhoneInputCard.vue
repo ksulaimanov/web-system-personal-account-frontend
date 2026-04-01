@@ -7,10 +7,8 @@ import { Info, Phone } from 'lucide-vue-next'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import {
-  getLoginMethods,
   startAuth,
-  type AuthApiErrorResponse,
-  type GetLoginMethodsResponse
+  type AuthApiErrorResponse
 } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 
@@ -56,22 +54,6 @@ type StartAuthErrorCode =
   | 'not_found'
   | 'service_unavailable'
   | 'validation_error'
-
-const resolveLoginMethods = async (
-  phoneValue: string,
-  channel?: 'EMAIL' | 'TELEGRAM'
-): Promise<GetLoginMethodsResponse> => {
-  try {
-    return await getLoginMethods(phoneValue)
-  } catch {
-    return {
-      telegramSubscribed: channel === 'TELEGRAM',
-      emailOtpAvailable: true,
-      hasPassword: false,
-      requiresEmail: channel !== 'TELEGRAM',
-    }
-  }
-}
 
 const resolveStartAuthError = (exception: unknown): string => {
   if (!axios.isAxiosError(exception)) {
@@ -162,10 +144,9 @@ const handleContinue = async () => {
         return
       }
 
-      const methods = await resolveLoginMethods(normalizedPhone.value, result.channel)
       auth.setLoginMethods({
-        telegramSubscribed: methods.telegramSubscribed,
-        hasPassword: methods.hasPassword,
+        telegramSubscribed: result.channel === 'TELEGRAM',
+        hasPassword: false,
       })
       auth.setOtpChannel(result.channel)
       auth.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_PHONE)
