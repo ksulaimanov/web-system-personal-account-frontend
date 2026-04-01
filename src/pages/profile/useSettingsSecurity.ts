@@ -20,6 +20,7 @@ export function useSettingsSecurity() {
   const session = useSessionStore()
 
   const isSubmitting = computed(() => store.isLoading)
+  const currentOperation = computed(() => store.currentOperation)
   const hasError = computed(() => store.isError)
   const errorMessage = computed(() => store.lastError?.message ?? null)
   const errorCode = computed(() => store.lastError?.code ?? null)
@@ -86,6 +87,7 @@ export function useSettingsSecurity() {
 
   return {
     isSubmitting,
+    currentOperation,
     hasError,
     errorMessage,
     errorCode,

@@ -11,9 +11,21 @@ const MIN_PASSWORD_LENGTH = 6
 
 const { t } = useI18n()
 const authStore = useAuthStore()
-const { isSubmitting, errorMessage, getFieldError, clearState, submitSetPassword, submitChangePassword } = useSettingsSecurity()
+const {
+  isSubmitting,
+  currentOperation,
+  errorMessage,
+  getFieldError,
+  clearState,
+  submitSetPassword,
+  submitChangePassword,
+} = useSettingsSecurity()
 
 const hasPassword = computed(() => authStore.hasPassword)
+const isPasswordSubmitting = computed(() =>
+  isSubmitting.value
+  && (currentOperation.value === 'set_password' || currentOperation.value === 'change_password'),
+)
 
 const currentPassword = ref('')
 const newPassword = ref('')
@@ -94,7 +106,7 @@ const hasValidationErrors = computed(() =>
   ),
 )
 
-const isSubmitDisabled = computed(() => isSubmitting.value || hasValidationErrors.value)
+const isSubmitDisabled = computed(() => isPasswordSubmitting.value || hasValidationErrors.value)
 const formError = computed(() => (submitAttempted.value ? (errorMessage.value ?? '') : ''))
 
 function resetFormValues(): void {
@@ -224,7 +236,7 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
           </p>
 
           <button class="submit-btn" type="submit" :disabled="isSubmitDisabled">
-            {{ isSubmitting ? submitLoadingLabel : t('settings.password.saveSubmit') }}
+            {{ isPasswordSubmitting ? submitLoadingLabel : t('settings.password.saveSubmit') }}
           </button>
         </form>
       </div>

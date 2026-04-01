@@ -18,6 +18,7 @@ const serverFormError = ref('')
 
 const {
   isSubmitting,
+  currentOperation,
   errorMessage,
   getFieldError,
   clearState,
@@ -31,6 +32,10 @@ const normalizedOtp = computed(() =>
   otp.value.replace(/\D/g, '').slice(0, OTP_LENGTH),
 )
 const isOtpValid = computed(() => normalizedOtp.value.length === OTP_LENGTH)
+const isEmailSubmitting = computed(() =>
+  isSubmitting.value
+  && (currentOperation.value === 'change_email_start' || currentOperation.value === 'change_email_confirm_otp'),
+)
 
 const currentPasswordError = computed(() => {
   const serverError = getFieldError('currentPassword') ?? getFieldError('current_password') ?? ''
@@ -86,9 +91,9 @@ const otpError = computed(() => {
 })
 
 const isStartStepDisabled = computed(() =>
-  isSubmitting.value || !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value,
+  isEmailSubmitting.value || !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value,
 )
-const isOtpStepDisabled = computed(() => isSubmitting.value || !isOtpValid.value || !otpStepVisible.value)
+const isOtpStepDisabled = computed(() => isEmailSubmitting.value || !isOtpValid.value || !otpStepVisible.value)
 const formError = computed(() => serverFormError.value || (errorMessage.value ?? ''))
 
 async function goToOtpStep(): Promise<void> {
@@ -198,7 +203,7 @@ watch(otp, (value) => {
           </BaseInput>
 
           <button class="submit-btn" type="submit" :disabled="isStartStepDisabled">
-            {{ isSubmitting ? t('settings.email.startSubmitLoading') : t('settings.email.startSubmit') }}
+            {{ isEmailSubmitting ? t('settings.email.startSubmitLoading') : t('settings.email.startSubmit') }}
           </button>
 
           <p v-if="formError" class="form-error">
@@ -229,7 +234,7 @@ watch(otp, (value) => {
           </BaseInput>
 
           <button class="submit-btn" type="submit" :disabled="isOtpStepDisabled">
-            {{ isSubmitting ? t('settings.email.otpSubmitLoading') : t('settings.email.otpSubmit') }}
+            {{ isEmailSubmitting ? t('settings.email.otpSubmitLoading') : t('settings.email.otpSubmit') }}
           </button>
 
           <p v-if="formError" class="form-error">
