@@ -9,6 +9,11 @@ export interface SettingsSectionError {
     code: string | null
 }
 
+export interface SettingsPageError {
+    message: string | null
+    code: string | null
+}
+
 export interface SettingsFormDrafts {
     currentPassword: string
     newPassword: string

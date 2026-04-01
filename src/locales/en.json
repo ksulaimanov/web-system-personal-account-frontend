@@ -18,6 +18,13 @@
     }
   },
   "settings": {
+    "page": {
+      "loadingTitle": "Loading settings",
+      "errorTitle": "Failed to open settings",
+      "errorDescription": "Primary initialization failed. Please try again.",
+      "missingPhone": "Phone number is unavailable for settings initialization.",
+      "retryBtn": "Retry"
+    },
     "language": {
       "title": "Interface language",
       "description": "Choose your preferred language",

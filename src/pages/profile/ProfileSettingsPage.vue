@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {onMounted, provide} from 'vue'
+import { computed, onMounted, provide } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import LanguageSettings from "@/pages/profile/LanguageSettings.vue";
 import ThemeSettings from "@/pages/profile/ThemeSettings.vue";
@@ -9,35 +10,85 @@ import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityCont
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
 import { getLoginMethods } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
+import { useSettingsPageStore } from '@/store/settingsPageStore'
+import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
 
+const { t } = useI18n()
 const settingsSecurity = useSettingsSecurity()
 const authStore = useAuthStore()
+const settingsPageStore = useSettingsPageStore()
+const settingsSecurityStore = useSettingsSecurityStore()
+
 provide(settingsSecurityContextKey, settingsSecurity)
 
-onMounted(async () => {
-  const phone = authStore.phone.trim()
-  if (!phone) {
+const isPageLoading = computed(() => settingsPageStore.pageState === 'loading')
+const isPageError = computed(() => settingsPageStore.pageState === 'error')
+const pageErrorMessage = computed(() =>
+  settingsPageStore.pageError.message ?? t('settings.page.errorDescription'),
+)
+
+async function initializeSettingsPage() {
+  if (settingsPageStore.pageState === 'loading') {
     return
   }
 
-  try {
-    const methods = await getLoginMethods(phone)
-    authStore.setLoginMethods({
-      telegramSubscribed: methods.telegramSubscribed,
-      hasPassword: methods.hasPassword,
-    })
-  } catch {
-    // Keep current auth state if methods request fails.
+  settingsPageStore.initPage()
+  settingsSecurityStore.resetOperationState()
+
+  const phone = authStore.phone.trim()
+  if (phone) {
+    try {
+      const methods = await getLoginMethods(phone)
+      authStore.setLoginMethods({
+        telegramSubscribed: methods.telegramSubscribed,
+        hasPassword: methods.hasPassword,
+      })
+    } catch {
+      // Keep current auth state and allow opening settings page.
+    }
   }
+
+  settingsPageStore.markPageReady()
+}
+
+function retryInitialization() {
+  void initializeSettingsPage()
+}
+
+onMounted(() => {
+  void initializeSettingsPage()
 })
 </script>
 
 <template>
   <div class="profile-settings-page">
-    <PasswordSettings />
-    <EmailSettings />
-    <LanguageSettings />
-    <ThemeSettings />
+    <div
+      v-if="isPageLoading"
+      class="settings-state settings-state--loading"
+      :aria-label="t('settings.page.loadingTitle')"
+      aria-live="polite"
+    >
+      <div v-for="index in 3" :key="index" class="settings-skeleton-card">
+        <div class="skeleton skeleton--title" />
+        <div class="skeleton skeleton--text" />
+        <div class="skeleton skeleton--text skeleton--short" />
+      </div>
+    </div>
+
+    <div v-else-if="isPageError" class="settings-state settings-state--error" role="alert">
+      <h2 class="settings-state-title">{{ t('settings.page.errorTitle') }}</h2>
+      <p class="settings-state-description">{{ pageErrorMessage }}</p>
+      <button class="settings-retry-btn" type="button" @click="retryInitialization">
+        {{ t('settings.page.retryBtn') }}
+      </button>
+    </div>
+
+    <template v-else>
+      <PasswordSettings />
+      <EmailSettings />
+      <LanguageSettings />
+      <ThemeSettings />
+    </template>
   </div>
 </template>
 
@@ -45,5 +96,86 @@ onMounted(async () => {
 .profile-settings-page {
   display: flex;
   flex-direction: column;
+}
+
+.settings-state {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 18px;
+}
+
+.settings-state--loading {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-skeleton-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 50%, #eef2f7 75%);
+  background-size: 200% 100%;
+  animation: settingsShimmer 1.25s linear infinite;
+}
+
+.skeleton--title {
+  width: 180px;
+  height: 20px;
+}
+
+.skeleton--text {
+  width: 100%;
+  height: 14px;
+}
+
+.skeleton--short {
+  width: 72%;
+}
+
+.settings-state--error {
+  text-align: left;
+}
+
+.settings-state-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.settings-state-description {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.settings-retry-btn {
+  margin-top: 14px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 14px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-retry-btn:hover {
+  background: #1d4ed8;
+}
+
+@keyframes settingsShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 </style>

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 
 import type {
     SettingsFormDrafts,
+    SettingsPageError,
     SettingsPageLoadState,
     SettingsSection,
     SettingsSectionError,
@@ -27,8 +28,14 @@ const defaultSectionErrors = (): Record<SettingsSection, SettingsSectionError> =
     email: { message: null, code: null },
 })
 
+const defaultPageError = (): SettingsPageError => ({
+    message: null,
+    code: null,
+})
+
 export const useSettingsPageStore = defineStore('settingsPage', () => {
     const pageState = ref<SettingsPageLoadState>('idle')
+    const pageError = ref<SettingsPageError>(defaultPageError())
     const savingSection = ref<SettingsSection | null>(null)
     const sectionModes = ref<Record<SettingsSection, SettingsSectionMode>>(defaultSectionModes())
     const sectionErrors = ref<Record<SettingsSection, SettingsSectionError>>(defaultSectionErrors())
@@ -36,11 +43,20 @@ export const useSettingsPageStore = defineStore('settingsPage', () => {
 
     function initPage() {
         pageState.value = 'loading'
+        pageError.value = defaultPageError()
         savingSection.value = null
         sectionModes.value = defaultSectionModes()
         sectionErrors.value = defaultSectionErrors()
         formDrafts.value = defaultFormDrafts()
+    }
+
+    function markPageReady() {
         pageState.value = 'ready'
+    }
+
+    function markPageError(error: SettingsPageError) {
+        pageError.value = error
+        pageState.value = 'error'
     }
 
     function setSectionMode(section: SettingsSection, mode: SettingsSectionMode) {
@@ -72,6 +88,7 @@ export const useSettingsPageStore = defineStore('settingsPage', () => {
 
     function reset() {
         pageState.value = 'idle'
+        pageError.value = defaultPageError()
         savingSection.value = null
         sectionModes.value = defaultSectionModes()
         sectionErrors.value = defaultSectionErrors()
@@ -80,11 +97,14 @@ export const useSettingsPageStore = defineStore('settingsPage', () => {
 
     return {
         pageState,
+        pageError,
         savingSection,
         sectionModes,
         sectionErrors,
         formDrafts,
         initPage,
+        markPageReady,
+        markPageError,
         setSectionMode,
         setSectionError,
         clearSectionError,
