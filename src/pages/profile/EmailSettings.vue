@@ -5,10 +5,9 @@ import BaseInput from '@/components/ui/BaseInput.vue'
 import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
 import { isValidEmail, normalizeEmail } from '@/utils/email'
 
-type EmailStep = 'start' | 'otp'
 const OTP_LENGTH = 6
 
-const step = ref<EmailStep>('start')
+const otpStepVisible = ref(false)
 const currentPassword = ref('')
 const newEmail = ref('')
 const otp = ref('')
@@ -24,11 +23,6 @@ const {
   confirmEmailOtp,
 } = useSettingsSecurity()
 
-const stepTitle = computed(() =>
-  step.value === 'start'
-    ? 'Смена email'
-    : 'Подтверждение email',
-)
 const normalizedEmail = computed(() => normalizeEmail(newEmail.value))
 const isEmailValid = computed(() => isValidEmail(normalizedEmail.value))
 const normalizedOtp = computed(() =>
@@ -42,7 +36,7 @@ const currentPasswordError = computed(() => {
     return serverError
   }
 
-  if (step.value !== 'start' || !submitAttempted.value) {
+  if (!submitAttempted.value) {
     return ''
   }
 
@@ -54,7 +48,7 @@ const newEmailError = computed(() => {
     return serverError
   }
 
-  if (step.value !== 'start' || !submitAttempted.value) {
+  if (!submitAttempted.value) {
     return ''
   }
 
@@ -74,7 +68,7 @@ const otpError = computed(() => {
     return serverError
   }
 
-  if (step.value !== 'otp' || !submitAttempted.value) {
+  if (!otpStepVisible.value || !submitAttempted.value) {
     return ''
   }
 
@@ -92,25 +86,8 @@ const otpError = computed(() => {
 const isStartStepDisabled = computed(() =>
   isSubmitting.value || !currentPassword.value.trim() || !newEmail.value.trim() || !isEmailValid.value,
 )
-const isOtpStepDisabled = computed(() => isSubmitting.value || !isOtpValid.value)
+const isOtpStepDisabled = computed(() => isSubmitting.value || !isOtpValid.value || !otpStepVisible.value)
 const formError = computed(() => serverFormError.value || (errorMessage.value ?? ''))
-
-function goToStartStep(): void {
-  step.value = 'start'
-  submitAttempted.value = false
-  serverFormError.value = ''
-  clearState()
-}
-
-function goToOtpView(): void {
-  if (!newEmail.value.trim()) {
-    goToStartStep()
-    return
-  }
-
-  submitAttempted.value = false
-  step.value = 'otp'
-}
 
 async function goToOtpStep(): Promise<void> {
   submitAttempted.value = true
@@ -129,7 +106,9 @@ async function goToOtpStep(): Promise<void> {
     return
   }
 
-  goToOtpView()
+  otpStepVisible.value = true
+  otp.value = ''
+  submitAttempted.value = false
   clearState()
 }
 
@@ -150,7 +129,7 @@ async function submitOtpStep(): Promise<void> {
   currentPassword.value = ''
   newEmail.value = ''
   otp.value = ''
-  step.value = 'start'
+  otpStepVisible.value = false
   submitAttempted.value = false
   clearState()
 }
@@ -188,34 +167,7 @@ watch(otp, (value) => {
       </div>
 
       <div class="card-body">
-        <div class="step-switch" aria-label="Email step">
-          <button
-            class="step-btn"
-            :class="{ 'step-btn--active': step === 'start' }"
-            type="button"
-            :aria-pressed="step === 'start'"
-            @click="goToStartStep"
-          >
-            Шаг 1
-          </button>
-          <button
-            class="step-btn"
-            :class="{ 'step-btn--active': step === 'otp' }"
-            type="button"
-            :aria-pressed="step === 'otp'"
-            @click="goToOtpView"
-          >
-            Шаг 2
-          </button>
-        </div>
-
-        <form
-          v-if="step === 'start'"
-          class="email-form"
-          aria-label="Email change start"
-          @submit.prevent="goToOtpStep"
-        >
-          <h3 class="form-title">{{ stepTitle }}</h3>
+        <form class="email-form" aria-label="Email change start" @submit.prevent="goToOtpStep">
 
           <BaseInput
             v-model="currentPassword"
@@ -244,12 +196,21 @@ watch(otp, (value) => {
           </BaseInput>
 
           <button class="submit-btn" type="submit" :disabled="isStartStepDisabled">
-            {{ isSubmitting ? 'Отправка...' : 'Продолжить' }}
+            {{ isSubmitting ? 'Сохранение...' : 'Сохранить email' }}
           </button>
+
+          <p v-if="formError" class="form-error">
+            {{ formError }}
+          </p>
         </form>
 
-        <form v-else class="email-form" aria-label="Email OTP confirm" @submit.prevent="submitOtpStep">
-          <h3 class="form-title">{{ stepTitle }}</h3>
+        <form
+          v-if="otpStepVisible"
+          class="email-form email-form--otp"
+          aria-label="Email OTP confirm"
+          @submit.prevent="submitOtpStep"
+        >
+          <h3 class="form-title">Подтверждение email</h3>
 
           <BaseInput
             v-model="otp"
@@ -336,34 +297,15 @@ watch(otp, (value) => {
   gap: 16px;
 }
 
-.step-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.step-btn {
-  height: 38px;
-  border: 1px solid #dbe3f0;
-  border-radius: 10px;
-  background: #fff;
-  color: #475569;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.step-btn--active {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #1d4ed8;
-}
-
 .email-form {
-  border: 1px dashed #d7deea;
+  border: 1px solid #e6eaf2;
   border-radius: 12px;
   padding: 14px;
-  background: #fafcff;
+  background: #fff;
+}
+
+.email-form--otp {
+  margin-top: -2px;
 }
 
 .form-title {
@@ -385,17 +327,19 @@ watch(otp, (value) => {
   padding: 0 14px;
   font-size: 14px;
   font-weight: 600;
-  background: #d9dee7;
-  color: #6b7280;
+  background: #2563eb;
+  color: #ffffff;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .submit-btn:hover:not(:disabled) {
-  background: #cfd6e2;
+  background: #1d4ed8;
 }
 
 .submit-btn:disabled {
+  background: #d9dee7;
+  color: #6b7280;
   cursor: not-allowed;
 }
 
