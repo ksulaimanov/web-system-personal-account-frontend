@@ -2,6 +2,17 @@ import axios, { AxiosError, AxiosResponse } from "axios"
 import router from "@/app/router"
 import { useAuthStore } from "@/store/authFlowStore"
 import { useSessionStore } from "@/store/sessionStore"
+import { useLocaleStore } from "@/store/localeStore"
+
+const LOCALE_MAP: Record<string, string> = {
+  ru: "RU",
+  en: "EN",
+  ky: "KY",
+}
+
+function toBackendLocale(locale: string): string {
+  return LOCALE_MAP[locale] ?? "RU"
+}
 
 const http = axios.create({
   baseURL: "/api",
@@ -54,6 +65,15 @@ function shouldKeepCurrentPageOnUnauthorized(error: AxiosError): boolean {
   const code = responseData?.code?.toLowerCase()
   return code !== undefined && localUnauthorizedCodes.has(code)
 }
+
+http.interceptors.request.use((config) => {
+  const localeStore = useLocaleStore()
+
+  const locale = localeStore.locale
+  config.headers["Accept-Language"] = toBackendLocale(locale)
+
+  return config
+})
 
 http.interceptors.response.use(
   (response: AxiosResponse) => response,

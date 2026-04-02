@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { defineStore } from 'pinia'
 import { reactive } from 'vue'
+import { useDashboardStore } from '@/store/dashboardStore'
 import { supportClient, type SupportTicketDetails } from '@/services/supportClient'
 
 export type TicketDetailsState = 'idle' | 'loading' | 'success' | 'error' | 'not_found'
@@ -55,7 +56,15 @@ export const useSupportTicketsStore = defineStore('support-tickets', () => {
     }
 
     const savedRating = await supportClient.rateTicket(ticketId, rating)
+
     detailsById[ticketId] = { ...details, rating: savedRating }
+
+    const dashboardStore = useDashboardStore()
+    const ticket = dashboardStore.tickets.find(t => t.id === ticketId)
+
+    if (ticket) {
+      ticket.rating = savedRating
+    }
   }
 
   return {

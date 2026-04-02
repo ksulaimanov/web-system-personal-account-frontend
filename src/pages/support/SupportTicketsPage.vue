@@ -124,11 +124,10 @@ function statusClass(status: TicketStatus): string {
   return 'status-badge status-badge--open'
 }
 
-function ticketRating(ticket: Ticket): number | null {
+function getRating(ticket: Ticket): number | null {
   if (typeof ticket.rating !== 'number') return null
   if (!Number.isFinite(ticket.rating)) return null
-  const normalized = Math.max(1, Math.min(5, Math.round(ticket.rating)))
-  return normalized
+  return Math.max(1, Math.min(5, Math.round(ticket.rating)))
 }
 
 function ticketRatingHint(ticket: Ticket): string {
@@ -186,19 +185,23 @@ defineExpose<TicketsPageExposed>({
 <template>
   <section class="tickets-shell">
     <div v-if="flow === 'list'" class="tickets-view">
+
       <div class="tickets-head">
         <h1 class="tickets-title">История заявок</h1>
+
         <button class="create-btn" type="button" @click="navigateToCreate">
           <Plus :size="20" />
           <span>Подать заявку</span>
         </button>
       </div>
 
+
       <div class="tickets-card">
+
         <div class="filters-grid">
           <label class="field-group">
             <span class="field-label">Статус</span>
-            <select v-model="statusFilter" class="field-control" aria-label="Фильтр по статусу">
+            <select v-model="statusFilter" class="field-control">
               <option value="all">Все заявки</option>
               <option value="open">Открыта</option>
               <option value="in_progress">В обработке</option>
@@ -209,74 +212,87 @@ defineExpose<TicketsPageExposed>({
 
           <label class="field-group">
             <span class="field-label">Дата начала</span>
-            <input v-model="startDate" class="field-control" type="date" aria-label="Дата начала" />
+            <input v-model="startDate" class="field-control" type="date" />
           </label>
 
           <label class="field-group">
             <span class="field-label">Дата окончания</span>
-            <input v-model="endDate" class="field-control" type="date" aria-label="Дата окончания" />
+            <input v-model="endDate" class="field-control" type="date" />
           </label>
         </div>
 
-        <div
-          v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'"
-          class="tickets-loading"
-          aria-live="polite"
-          aria-label="Загрузка заявок"
-        >
-          <article v-for="n in 3" :key="`ticket-skeleton-${n}`" class="ticket-item ticket-item--skeleton">
+        <div v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'" class="tickets-loading">
+          <article v-for="n in 3" :key="n" class="ticket-item">
             <div class="ticket-main">
               <SkeletonBlock height="18px" width="220px" style="margin-bottom: 14px" />
-              <div class="ticket-meta">
-                <SkeletonBlock height="14px" width="180px" />
-                <SkeletonBlock height="14px" width="180px" />
-              </div>
-              <SkeletonBlock height="14px" width="150px" style="margin-top: 14px" />
-            </div>
-
-            <div class="ticket-side ticket-side--skeleton">
-              <SkeletonBlock width="88px" height="30px" radius="999px" />
-              <SkeletonBlock width="72px" height="16px" />
+              <SkeletonBlock height="14px" width="180px" />
             </div>
           </article>
         </div>
-        <div v-else-if="store.ticketsState === 'error'" class="list-error">Не удалось загрузить историю заявок.</div>
-        <div v-else-if="filteredTickets.length === 0" class="list-placeholder">Заявки по выбранным фильтрам не найдены.</div>
+
+        <div v-else-if="store.ticketsState === 'error'" class="list-error">
+          Не удалось загрузить историю заявок.
+        </div>
+
+        <div v-else-if="filteredTickets.length === 0" class="list-placeholder">
+          Заявки не найдены.
+        </div>
 
         <div v-else class="tickets-list">
           <article
-            v-for="(ticket, index) in filteredTickets"
-            :key="`${ticket.id}-${index}`"
-            class="ticket-item"
+              v-for="(ticket, index) in filteredTickets"
+              :key="`${ticket.id}-${index}`"
+              class="ticket-item"
           >
             <div class="ticket-main">
               <h3 class="ticket-subject">{{ ticket.title }}</h3>
+
               <div class="ticket-meta">
                 <span class="meta-line">
                   <CalendarDays :size="17" />
                   Создана: {{ formatDisplayDate(ticket.createdAt) }}
                 </span>
+
                 <span class="meta-line">
                   <CalendarDays :size="17" />
                   Изменена: {{ formatDisplayDate(ticket.updatedAt || ticket.createdAt) }}
                 </span>
               </div>
 
-              <div v-if="ticketRating(ticket)" class="ticket-rating" aria-label="Оценка">
+              <div v-if="getRating(ticket) !== null" class="ticket-rating">
                 <span
-                  v-for="starIndex in 5"
-                  :key="`star-${ticket.id}-${starIndex}`"
-                  :class="{ 'star--active': starIndex <= (ticketRating(ticket) ?? 0) }"
+                    v-for="starIndex in 5"
+                    :key="starIndex"
+                    class="star"
+                    :class="{ 'star--active': starIndex <= (getRating(ticket) ?? 0) }"
                 >
-                  ★
+                  <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 640 640"
+                      fill="currentColor"
+                      width="20"
+                      height="20"
+                  >
+                    <path d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
+                  </svg>
                 </span>
               </div>
-              <p v-else class="ticket-rating-empty">{{ ticketRatingHint(ticket) }}</p>
+
+              <p v-else class="ticket-rating-empty">
+                {{ ticketRatingHint(ticket) }}
+              </p>
             </div>
 
             <div class="ticket-side">
-              <span :class="statusClass(ticket.status)">{{ statusText(ticket.status) }}</span>
-              <button type="button" class="details-btn" @click="openTicketDetails(ticket.id)">
+              <span :class="statusClass(ticket.status)">
+                {{ statusText(ticket.status) }}
+              </span>
+
+              <button
+                  type="button"
+                  class="details-btn"
+                  @click="openTicketDetails(ticket.id)"
+              >
                 <Eye :size="17" />
                 Детали
               </button>
@@ -287,10 +303,10 @@ defineExpose<TicketsPageExposed>({
     </div>
 
     <SupportTicketDetailsPage
-      v-else-if="flow === 'details' && selectedTicketId"
-      :ticket-id="selectedTicketId"
-      :embedded="true"
-      @back="openList"
+        v-else-if="flow === 'details' && selectedTicketId"
+        :ticket-id="selectedTicketId"
+        :embedded="true"
+        @back="openList"
     />
   </section>
 </template>
@@ -464,6 +480,19 @@ defineExpose<TicketsPageExposed>({
 
 .ticket-side--skeleton {
   justify-content: space-between;
+}
+
+.star {
+  display: inline-flex;
+  color: #d1d5db;
+}
+
+.star svg {
+  display: block;
+}
+
+.star--active {
+  color: #facc15;
 }
 
 .status-badge {

@@ -178,11 +178,6 @@ const theme = computed<Theme>({
   color: #f59e0b;
 }
 
-.theme-option:focus-within .theme-option-inner {
-  outline: 2px solid rgba(240, 4, 127, 0.35);
-  outline-offset: 2px;
-}
-
 .theme-option-label {
   font-size: 15px;
   font-weight: 600;

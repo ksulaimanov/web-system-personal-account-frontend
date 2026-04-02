@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useLocaleStore } from '@/store/localeStore'
 import { profileClient } from '@/services/profileClient'
 import { billingClient } from '@/services/billingClient'
 import { supportClient } from '@/services/supportClient'
@@ -17,7 +18,6 @@ import type {
 export type LoadState = 'idle' | 'loading' | 'success' | 'error'
 
 export const useDashboardStore = defineStore('dashboard', () => {
-
   const profileState = ref<LoadState>('idle')
   const profile = ref<Profile | null>(null)
   const servicesState = ref<LoadState>('idle')
@@ -196,6 +196,17 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (transactionsState.value === 'idle' || transactionsState.value === 'error') loadTransactions()
     if (ticketsState.value === 'idle' || ticketsState.value === 'error') loadTickets()
   }
+
+  const localeStore = useLocaleStore()
+
+  watch(
+    () => localeStore.locale,
+    () => {
+      loadTariff()
+      loadServicesCatalog()
+      loadProfile()
+    }
+  )
 
   return {
     profileState, profile,

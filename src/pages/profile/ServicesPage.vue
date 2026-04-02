@@ -330,7 +330,7 @@ watch(() => store.catalogState, (state) => {
   box-shadow: 0 2px 6px rgba(16, 24, 40, 0.14);
   transition: transform 0.2s;
 }
-.toggle input:checked + .slider { background: #f0047f; }
+.toggle input:checked + .slider { background: #22c55e; }
 .toggle input:checked + .slider::after { transform: translateX(20px); }
 .toggle input:disabled { cursor: not-allowed; }
 .toggle--pending {
@@ -484,7 +484,7 @@ html.dark .slider {
 }
 
 html.dark .toggle input:checked + .slider {
-  background: #f0047f;
+  background: #22c55e;
 }
 
 html.dark .summary-row--total {

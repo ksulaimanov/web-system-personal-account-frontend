@@ -176,7 +176,6 @@ async function submit(): Promise<void> {
 
     <div class="container">
       <section class="create-shell">
-        <!-- Step 1: category picker -->
         <div v-if="step === 'category'" class="create-view">
           <div class="flow-head">
             <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
@@ -202,7 +201,6 @@ async function submit(): Promise<void> {
           </div>
         </div>
 
-        <!-- Step 2: form -->
         <div v-else class="create-view">
           <div class="flow-head">
             <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
