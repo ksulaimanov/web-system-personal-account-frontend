@@ -231,8 +231,8 @@ const selectedLocale = computed<AppLocale>({
 
 /* Dark mode */
 html.dark .card {
-  background: #1e293b;
-  border-color: rgba(255, 255, 255, 0.08);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 html.dark .card-head-title {

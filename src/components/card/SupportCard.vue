@@ -11,6 +11,9 @@ import { ref, computed } from 'vue'
 const { t } = useI18n()
 const store = useDashboardStore()
 const router = useRouter()
+const emit = defineEmits<{
+  (e: 'create-ticket'): void
+}>()
 const showAllTickets = ref(false)
 
 function badgeText(s: TicketStatus): string {
@@ -235,4 +238,9 @@ function formatDate(iso: string): string {
 }
 
 .block-msg--error .err-icon { color: #f97316; }
+
+html.dark .ticket-row:hover {
+  background: var(--card);
+  border-color: var(--border);
+}
 </style>

@@ -109,7 +109,7 @@ onMounted(() => {
   margin-top: 30px;
   font-size: 24px;
   font-weight: 600;
-  color: #111827;
+  color: var(--card-foreground);
 }
 
 .settings-state {
@@ -194,17 +194,17 @@ onMounted(() => {
 }
 
 html.dark .settings-state {
-  background: #1a2740;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 html.dark .settings-skeleton-card {
-  background: #1a2740;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 html.dark .skeleton {
-  background: linear-gradient(90deg, #2b3c5e 25%, #3a4e77 50%, #2b3c5e 75%);
+  background: linear-gradient(90deg, #2d323a 25%, #3a404a 50%, #2d323a 75%);
   background-size: 200% 100%;
 }
 
