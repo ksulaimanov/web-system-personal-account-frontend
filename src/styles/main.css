@@ -136,18 +136,16 @@ html.dark .lk {
 html.dark .header-wrapper,
 html.dark .header-top,
 html.dark .header-tabs {
-    /* background: linear-gradient(180deg, #272d36 0%, #252b33 55%, #242a32 100%); */
     background: #252a32;
     border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
 html.dark .header-wrapper {
-    /* box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22); */
     box-shadow: none;
 }
 
 html.dark .header-tabs {
-    /* border-top: 1px solid rgba(255, 255, 255, 0.03); */
+     border-top: 1px solid rgba(255, 255, 255, 0.03);
 }
 
 html.dark .brand-title {
