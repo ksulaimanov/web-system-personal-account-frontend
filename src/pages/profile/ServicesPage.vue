@@ -62,11 +62,6 @@ watch(() => store.catalogState, (state) => {
 <template>
   <main class="services-page">
 
-    <div class="page-header">
-      <h1 class="page-title">{{ t('services.page.title') }}</h1>
-      <p class="page-subtitle">{{ t('services.page.subtitle') }}</p>
-    </div>
-
     <div v-if="store.catalogState === 'loading'" class="skeleton-list">
       <div v-for="n in 3" :key="n" class="card skeleton-card">
         <SkeletonBlock width="180px" height="20px" style="margin-bottom: 16px" />
@@ -95,6 +90,12 @@ watch(() => store.catalogState, (state) => {
 
     <template v-else>
       <div class="catalog">
+
+        <div class="page-header">
+          <h1 class="page-title">{{ t('services.page.title') }}</h1>
+          <p class="page-subtitle">{{ t('services.page.subtitle') }}</p>
+        </div>
+
         <section
             v-for="group in store.catalog"
             :key="group.category.id"
@@ -107,7 +108,6 @@ watch(() => store.catalogState, (state) => {
               @click="toggleCategory(group.category.id)"
           >
             <span class="category-title">{{ t(`catalog.${serviceKey(group.category.title)}`, group.category.title) }}</span>
-            <span class="category-badge">{{ group.enabled.length + group.available.length }}</span>
             <ChevronDown
                 :size="18"
                 class="chevron"
@@ -168,18 +168,25 @@ watch(() => store.catalogState, (state) => {
 
 <style scoped>
 .services-page {
-  padding: 22px 0 40px;
+  padding: 30px 0 40px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 30px;
+}
+
+.catalog {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
 }
 
 .page-header {
-  margin-bottom: 2px;
+  margin-bottom: 30px;
 }
 .page-title {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
   margin: 0 0 4px;
 }
@@ -190,9 +197,6 @@ watch(() => store.catalogState, (state) => {
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
-  border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
 }
 
@@ -214,23 +218,26 @@ watch(() => store.catalogState, (state) => {
 .category-card {
   overflow: hidden;
   margin-bottom: 20px;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
 }
 
 .category-header {
+  background: #fbf9fa;
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 18px 24px;
+  padding: 20px;
   border: none;
-  background: transparent;
   cursor: pointer;
   text-align: left;
   transition: background 0.15s;
 }
+
 .category-header:hover {
   background: #f8fafc;
 }
+
 .category-title {
   font-size: 18px;
   font-weight: 600;
@@ -263,14 +270,15 @@ watch(() => store.catalogState, (state) => {
 }
 
 .service-row {
+  background: #fbf9fa;
   border: 1px solid #eef2f7;
   border-radius: 14px;
+  margin-top: 15px;
   padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #fff;
   transition: border-color 0.15s;
 }
 .service-row:hover {
