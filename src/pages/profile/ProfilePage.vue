@@ -13,7 +13,6 @@ import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
 import TicketsPage from '@/pages/support/SupportTicketsPage.vue'
 import type { TicketsPageExposed } from '@/pages/support/SupportTicketsPage.vue'
-import ThemeSettings from '@/pages/profile/ThemeSettings.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useDashboardStore } from '@/store/dashboardStore'
@@ -183,6 +182,7 @@ async function onLogout() {
 </script>
 
 <template>
+
   <div class="lk">
 
     <div class="header-wrapper">
@@ -191,7 +191,7 @@ async function onLogout() {
           <header class="topbar">
 
             <div class="brand">
-              <img src="/logo.svg" alt="" class="logo" aria-hidden="true" />
+              <div class="logo" aria-hidden="true" />
               <span class="brand-title">{{ t('profile.header.title') }}</span>
             </div>
 
@@ -212,11 +212,11 @@ async function onLogout() {
           </header>
         </div>
       </div>
-
-      <div class="header-tabs" :class="{ 'header-tabs--hidden': isScrollingDown }">
-        <div class="container">
-          <nav class="tabs" role="tablist" :aria-label="t('profile.navAriaLabel')">
-            <button
+    </div>
+    <div class="header-tabs" :class="{ 'header-tabs--hidden': isScrollingDown }">
+      <div class="container">
+        <nav class="tabs" role="tablist" :aria-label="t('profile.navAriaLabel')">
+          <button
               v-for="tab in tabs"
               :key="tab.key"
               type="button"
@@ -225,33 +225,31 @@ async function onLogout() {
               :class="{ 'tab--active': activeTab === tab.key }"
               :aria-selected="activeTab === tab.key"
               @click="onTabClick(tab.key)"
-            >
-              <component :is="tab.icon" :size="15" aria-hidden="true" />
-              <span class="tab-text">{{ tab.label }}</span>
-            </button>
-          </nav>
-        </div>
+          >
+            <component :is="tab.icon" :size="15" aria-hidden="true" />
+            <span class="tab-text">{{ tab.label }}</span>
+          </button>
+        </nav>
       </div>
     </div>
 
     <div class="container">
 
       <DashboardPage
-        v-if="activeTab === 'home'"
-        @tab="onDashboardTab"
+          v-if="activeTab === 'home'"
+          @tab="onDashboardTab"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
 
       <TicketsPage v-else-if="activeTab === 'tickets'" ref="ticketsPageRef" />
 
       <div
-        v-else-if="activeTab === 'settings'"
-        class="profile-settings"
-        role="tabpanel"
-        :aria-label="t('profile.settingsPanelAriaLabel')"
+          v-else-if="activeTab === 'settings'"
+          class="profile-settings"
+          role="tabpanel"
+          :aria-label="t('profile.settingsPanelAriaLabel')"
       >
         <ProfileSettingsPage />
-        <ThemeSettings />
       </div>
 
       <div v-else class="stub" role="tabpanel">
@@ -276,13 +274,7 @@ async function onLogout() {
 .container {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 24px;
-}
-
-.header-shell {
-  background: #fff;
-  border-bottom: 1px solid #e6eaf2;
-  width: 100%;
+  padding: 0 20px;
 }
 
 .header-top {
@@ -320,20 +312,17 @@ async function onLogout() {
 
 .brand {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 .logo {
   width: 34px;
   height: 34px;
-  display: block;
-  object-fit: contain;
-  object-position: center;
+  border-radius: 8px;
+  background: #2563eb;
   flex-shrink: 0;
-  margin-top: 2px;
 }
 .brand-title {
-  line-height: 34px;
   font-weight: 600;
   font-size: 17px;
   color: #0f172a;
@@ -421,11 +410,6 @@ async function onLogout() {
 .tab--active { color: #2563eb; }
 .tab--active::after { background: #2563eb; }
 
-.profile-settings {
-  padding: 20px 0 40px;
-  min-height: 360px;
-}
-
 .stub {
   display: flex;
   flex-direction: column;
@@ -445,7 +429,9 @@ async function onLogout() {
   .tab { padding: 14px 14px 12px; gap: 5px; font-size: 13px; }
   .container { padding: 0 16px; }
   .profile-settings {
-    padding-top: 16px;
+    margin: 0 -16px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 @media (max-width: 480px) {
