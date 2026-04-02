@@ -163,9 +163,9 @@ html.dark .contract {
 }
 
 
-html.dark .card,
-html.dark [class$="-card"],
-html.dark [class*="-card "] {
+html.dark .lk .card,
+html.dark .lk [class$="-card"],
+html.dark .lk [class*="-card "] {
     background: #1e293b;
     color: #e2e8f0;
 }
