@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import type { Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, LogOut } from 'lucide-vue-next'
+import { ArrowLeft, House, Sliders, FileText, DollarSign, Settings } from 'lucide-vue-next'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
+import ProfileHeaderNav from '@/components/layout/ProfileHeaderNav.vue'
 import { supportClient } from '@/services/supportClient'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { useAuthStore } from '@/store/authFlowStore'
@@ -36,6 +38,23 @@ const { t } = useI18n()
 const dashboardStore = useDashboardStore()
 const auth = useAuthStore()
 const session = useSessionStore()
+
+interface Tab { key: string; label: string; icon: Component }
+
+const tabs = computed<Tab[]>(() => [
+  { key: 'home', label: t('profile.tabs.home'), icon: House },
+  { key: 'services', label: t('profile.tabs.services'), icon: Sliders },
+  { key: 'tickets', label: t('profile.tabs.tickets'), icon: FileText },
+  { key: 'details', label: t('profile.tabs.details'), icon: DollarSign },
+  { key: 'settings', label: t('profile.tabs.settings'), icon: Settings },
+])
+
+function onTabClick(tabKey: string): void {
+  void router.push({
+    name: ROUTE_NAMES.PROFILE,
+    query: { tab: tabKey },
+  })
+}
 
 const contractNumber = computed(() => {
   const fromProfile = dashboardStore.profile?.contractNumber?.trim()
@@ -141,25 +160,19 @@ async function submit(): Promise<void> {
 
 <template>
   <div class="lk">
-    <div class="header-wrapper">
-      <div class="header-top">
-        <div class="container">
-          <header class="topbar">
-            <div class="brand">
-              <img class="logo" src="/logo.svg" alt="" aria-hidden="true" />
-              <span class="brand-title">{{ t('profile.header.title') }}</span>
-            </div>
-            <div class="top-right">
-              <div class="contract">{{ contractNumber }}</div>
-              <button class="logout-btn" type="button" :disabled="logoutPending" @click="onLogout">
-                <LogOut :size="15" />
-                <span class="logout-text">{{ t('profile.header.logout') }}</span>
-              </button>
-            </div>
-          </header>
-        </div>
-      </div>
-    </div>
+    <ProfileHeaderNav
+      :title="t('profile.header.title')"
+      :logout-text="t('profile.header.logout')"
+      :contract="contractNumber"
+      :logout-pending="logoutPending"
+      :show-tabs="true"
+      :tabs="tabs"
+      active-tab="tickets"
+      :nav-aria-label="t('profile.navAriaLabel')"
+      :container-padding-x="24"
+      @logout="onLogout"
+      @tab-click="onTabClick"
+    />
 
     <div class="container">
       <section class="create-shell">
@@ -256,7 +269,7 @@ async function submit(): Promise<void> {
 <style scoped>
 .lk {
   min-height: 100vh;
-  padding-top: 65px;
+  padding-top: 64px;
   background: #fbf9fa;
   color: #0f172a;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -267,76 +280,6 @@ async function submit(): Promise<void> {
   margin: 0 auto;
   padding: 0 24px;
 }
-
-.header-wrapper {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-  background: #fff;
-}
-
-.header-top {
-  height: 64px;
-}
-
-.topbar {
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.logo {
-  width: 34px;
-  height: 34px;
-  display: block;
-  object-fit: contain;
-  transform: translateY(2px);
-  flex-shrink: 0;
-}
-.brand-title {
-  font-weight: 600;
-  font-size: 17px;
-  color: #0f172a;
-}
-
-.top-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.contract {
-  font-size: 13px;
-  color: #64748b;
-  min-width: 100px;
-  display: flex;
-  align-items: center;
-}
-
-.logout-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  color: #0f172a;
-  padding: 6px 10px;
-  border-radius: 8px;
-  transition: background 0.15s;
-}
-.logout-btn:hover:not(:disabled) { background: #f1f5f9; }
-.logout-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .create-shell {
   padding: 24px 0 40px;
@@ -508,13 +451,8 @@ async function submit(): Promise<void> {
 }
 
 @media (max-width: 768px) {
-  .brand-title { display: none; }
   .container { padding: 0 16px; }
 }
 
-@media (max-width: 480px) {
-  .logout-text { display: none; }
-  .contract { min-width: auto; }
-}
 </style>
 

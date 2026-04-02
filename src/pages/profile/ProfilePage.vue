@@ -3,11 +3,12 @@ import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
-  House, Sliders, FileText, DollarSign, Settings, LogOut,
+  House, Sliders, FileText, DollarSign, Settings,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
+import ProfileHeaderNav from '@/components/layout/ProfileHeaderNav.vue'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
 import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
@@ -185,53 +186,20 @@ async function onLogout() {
 
   <div class="lk">
 
-    <div class="header-wrapper">
-      <div class="header-top" :class="{ 'header-top--hidden': isScrollingDown }">
-        <div class="container">
-          <header class="topbar">
-
-            <div class="brand">
-              <img class="logo" src="/logo.svg" alt="" aria-hidden="true" />
-              <span class="brand-title">{{ t('profile.header.title') }}</span>
-            </div>
-
-            <div class="top-right">
-              <div class="contract">
-                <span v-if="store.profileState === 'loading'" class="contract-skeleton" />
-                <template v-else>
-                  {{ contractNumber }}
-                </template>
-              </div>
-
-              <button class="logout-btn" type="button" :disabled="logoutPending" @click="onLogout">
-                <LogOut :size="15" />
-                <span class="logout-text">{{ t('profile.header.logout') }}</span>
-              </button>
-            </div>
-
-          </header>
-        </div>
-      </div>
-    </div>
-    <div class="header-tabs" :class="{ 'header-tabs--hidden': isScrollingDown }">
-      <div class="container">
-        <nav class="tabs" role="tablist" :aria-label="t('profile.navAriaLabel')">
-          <button
-              v-for="tab in tabs"
-              :key="tab.key"
-              type="button"
-              role="tab"
-              class="tab"
-              :class="{ 'tab--active': activeTab === tab.key }"
-              :aria-selected="activeTab === tab.key"
-              @click="onTabClick(tab.key)"
-          >
-            <component :is="tab.icon" :size="15" aria-hidden="true" />
-            <span class="tab-text">{{ tab.label }}</span>
-          </button>
-        </nav>
-      </div>
-    </div>
+    <ProfileHeaderNav
+      :title="t('profile.header.title')"
+      :logout-text="t('profile.header.logout')"
+      :contract="contractNumber"
+      :logout-pending="logoutPending"
+      :is-contract-loading="store.profileState === 'loading'"
+      :show-tabs="true"
+      :tabs="tabs"
+      :active-tab="activeTab"
+      :nav-aria-label="t('profile.navAriaLabel')"
+      :hide-on-scroll="isScrollingDown"
+      @logout="onLogout"
+      @tab-click="onTabClick"
+    />
 
     <div class="container">
 
@@ -277,142 +245,6 @@ async function onLogout() {
   padding: 0 20px;
 }
 
-.header-top {
-  height: 64px;
-  transition: transform 0.25s ease;
-}
-
-.header-wrapper {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-  background: #fff;
-}
-
-.header-tabs {
-  background: #fff;
-  height: 48px;
-  transition: transform 0.25s ease, opacity 0.2s;
-}
-
-.header-tabs--hidden {
-  transform: translateY(-48px);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.topbar {
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.logo {
-  width: 34px;
-  height: 34px;
-  display: block;
-  object-fit: contain;
-  transform: translateY(2px);
-  flex-shrink: 0;
-}
-.brand-title {
-  font-weight: 600;
-  font-size: 17px;
-  color: #0f172a;
-}
-
-.top-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.contract {
-  font-size: 13px;
-  color: #64748b;
-  min-width: 100px;
-  display: flex;
-  align-items: center;
-}
-.contract-skeleton {
-  display: inline-block;
-  width: 130px;
-  height: 14px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #f0f2f5 25%, #e4e8ee 50%, #f0f2f5 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
-}
-@keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-.logout-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  color: #0f172a;
-  padding: 6px 10px;
-  border-radius: 8px;
-  transition: background 0.15s;
-}
-.logout-btn:hover:not(:disabled) { background: #f1f5f9; }
-.logout-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.tabs {
-  display: flex;
-  align-items: stretch;
-  height: 48px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 0 2px;
-}
-.tabs::-webkit-scrollbar { display: none; }
-
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 100%;
-  padding: 0 18px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-size: 16px;
-  color: #64748b;
-  white-space: nowrap;
-  position: relative;
-  flex-shrink: 0;
-  transition: color 0.15s;
-}
-.tab::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 4px; right: 4px;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: transparent;
-  transition: background 0.15s;
-}
-.tab:hover { color: #2563eb; }
-.tab:hover::after { background: #bfdbfe; }
-.tab--active { color: #2563eb; }
-.tab--active::after { background: #2563eb; }
-
 .stub {
   display: flex;
   flex-direction: column;
@@ -428,19 +260,11 @@ async function onLogout() {
 .stub-sub   { font-size: 14px; color: #94a3b8; margin: 0; }
 
 @media (max-width: 768px) {
-  .brand-title { display: none; }
-  .tab { padding: 0 14px; gap: 5px; font-size: 13px; }
   .container { padding: 0 16px; }
   .profile-settings {
     margin: 0 -16px;
     padding-left: 16px;
     padding-right: 16px;
   }
-}
-@media (max-width: 480px) {
-  .logout-text { display: none; }
-  .contract    { min-width: auto; }
-  .tab-text    { display: none; }
-  .tab         { padding: 0 16px; }
 }
 </style>
