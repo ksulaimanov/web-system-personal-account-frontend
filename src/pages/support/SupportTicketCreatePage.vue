@@ -146,7 +146,7 @@ async function submit(): Promise<void> {
         <div class="container">
           <header class="topbar">
             <div class="brand">
-              <div class="logo" aria-hidden="true" />
+              <img class="logo" src="/logo.svg" alt="" aria-hidden="true" />
               <span class="brand-title">{{ t('profile.header.title') }}</span>
             </div>
             <div class="top-right">
@@ -296,8 +296,9 @@ async function submit(): Promise<void> {
 .logo {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
-  background: #2563eb;
+  display: block;
+  object-fit: contain;
+  transform: translateY(2px);
   flex-shrink: 0;
 }
 .brand-title {
