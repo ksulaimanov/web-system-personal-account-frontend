@@ -265,7 +265,7 @@ async function onLogout() {
 <style scoped>
 .lk {
   min-height: 100vh;
-  padding-top: 65px;
+  padding-top: 64px;
   background: #fbf9fa;
   color: #0f172a;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -375,6 +375,7 @@ async function onLogout() {
 .tabs {
   display: flex;
   align-items: stretch;
+  height: 48px;
   overflow-x: auto;
   scrollbar-width: none;
   padding: 0 2px;
@@ -385,7 +386,8 @@ async function onLogout() {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 16px 18px 14px;
+  height: 100%;
+  padding: 0 18px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -426,7 +428,7 @@ async function onLogout() {
 
 @media (max-width: 768px) {
   .brand-title { display: none; }
-  .tab { padding: 14px 14px 12px; gap: 5px; font-size: 13px; }
+  .tab { padding: 0 14px; gap: 5px; font-size: 13px; }
   .container { padding: 0 16px; }
   .profile-settings {
     margin: 0 -16px;
@@ -438,6 +440,6 @@ async function onLogout() {
   .logout-text { display: none; }
   .contract    { min-width: auto; }
   .tab-text    { display: none; }
-  .tab         { padding: 14px 16px 12px; }
+  .tab         { padding: 0 16px; }
 }
 </style>
