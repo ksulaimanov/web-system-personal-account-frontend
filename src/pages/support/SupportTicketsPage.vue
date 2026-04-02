@@ -8,6 +8,7 @@ export interface TicketsPageExposed {
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { CalendarDays, Eye, Plus } from 'lucide-vue-next'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
@@ -23,6 +24,7 @@ type TicketFilterStatus = 'all' | TicketStatus
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const store = useDashboardStore()
 const flow = ref<TicketsFlow>('list')
 const selectedTicketId = ref<string | null>(null)
@@ -111,10 +113,10 @@ function formatDisplayDate(raw: string | undefined): string {
 }
 
 function statusText(status: TicketStatus): string {
-  if (status === 'in_progress') return 'В обработке'
-  if (status === 'resolved') return 'Решена'
-  if (status === 'closed') return 'Закрыта'
-  return 'Открыта'
+  if (status === 'in_progress') return t('tickets.page.statusLabel.inProgress')
+  if (status === 'resolved') return t('tickets.page.statusLabel.resolved')
+  if (status === 'closed') return t('tickets.page.statusLabel.closed')
+  return t('tickets.page.statusLabel.open')
 }
 
 function statusClass(status: TicketStatus): string {
@@ -132,10 +134,9 @@ function getRating(ticket: Ticket): number | null {
 
 function ticketRatingHint(ticket: Ticket): string {
   if (ticket.status === 'resolved' || ticket.status === 'closed') {
-    return 'Оценка не выставлена'
+    return t('tickets.page.ticket.ratingEmpty')
   }
-
-  return 'Оценка после решения'
+  return t('tickets.page.ticket.ratingAfter')
 }
 
 function syncTicketsQuery(ticketId = ''): void {
@@ -187,11 +188,11 @@ defineExpose<TicketsPageExposed>({
     <div v-if="flow === 'list'" class="tickets-view">
 
       <div class="tickets-head">
-        <h1 class="tickets-title">История заявок</h1>
+        <h1 class="tickets-title">{{ t('tickets.page.title') }}</h1>
 
         <button class="create-btn" type="button" @click="navigateToCreate">
           <Plus :size="20" />
-          <span>Подать заявку</span>
+          <span>{{ t('tickets.page.createBtn') }}</span>
         </button>
       </div>
 
@@ -200,23 +201,23 @@ defineExpose<TicketsPageExposed>({
 
         <div class="filters-grid">
           <label class="field-group">
-            <span class="field-label">Статус</span>
+            <span class="field-label">{{ t('tickets.page.filters.status') }}</span>
             <select v-model="statusFilter" class="field-control">
-              <option value="all">Все заявки</option>
-              <option value="open">Открыта</option>
-              <option value="in_progress">В обработке</option>
-              <option value="resolved">Решена</option>
-              <option value="closed">Закрыта</option>
+              <option value="all">{{ t('tickets.page.filters.allTickets') }}</option>
+              <option value="open">{{ t('tickets.page.statusLabel.open') }}</option>
+              <option value="in_progress">{{ t('tickets.page.statusLabel.inProgress') }}</option>
+              <option value="resolved">{{ t('tickets.page.statusLabel.resolved') }}</option>
+              <option value="closed">{{ t('tickets.page.statusLabel.closed') }}</option>
             </select>
           </label>
 
           <label class="field-group">
-            <span class="field-label">Дата начала</span>
+            <span class="field-label">{{ t('tickets.page.filters.startDate') }}</span>
             <input v-model="startDate" class="field-control" type="date" />
           </label>
 
           <label class="field-group">
-            <span class="field-label">Дата окончания</span>
+            <span class="field-label">{{ t('tickets.page.filters.endDate') }}</span>
             <input v-model="endDate" class="field-control" type="date" />
           </label>
         </div>
@@ -231,11 +232,11 @@ defineExpose<TicketsPageExposed>({
         </div>
 
         <div v-else-if="store.ticketsState === 'error'" class="list-error">
-          Не удалось загрузить историю заявок.
+          {{ t('tickets.page.loadError') }}
         </div>
 
         <div v-else-if="filteredTickets.length === 0" class="list-placeholder">
-          Заявки не найдены.
+          {{ t('tickets.page.empty') }}
         </div>
 
         <div v-else class="tickets-list">
@@ -250,12 +251,12 @@ defineExpose<TicketsPageExposed>({
               <div class="ticket-meta">
                 <span class="meta-line">
                   <CalendarDays :size="17" />
-                  Создана: {{ formatDisplayDate(ticket.createdAt) }}
+                  {{ t('tickets.page.ticket.createdAt') }} {{ formatDisplayDate(ticket.createdAt) }}
                 </span>
 
                 <span class="meta-line">
                   <CalendarDays :size="17" />
-                  Изменена: {{ formatDisplayDate(ticket.updatedAt || ticket.createdAt) }}
+                  {{ t('tickets.page.ticket.updatedAt') }} {{ formatDisplayDate(ticket.updatedAt || ticket.createdAt) }}
                 </span>
               </div>
 
@@ -294,7 +295,7 @@ defineExpose<TicketsPageExposed>({
                   @click="openTicketDetails(ticket.id)"
               >
                 <Eye :size="17" />
-                Детали
+                {{ t('tickets.page.ticket.details') }}
               </button>
             </div>
           </article>
