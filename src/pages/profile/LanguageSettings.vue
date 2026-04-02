@@ -1,27 +1,34 @@
 <script setup lang="ts">
 import { Globe } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import type { AppLocale } from '@/i18n/localeStorage'
 import { useLocaleStore } from '@/store/localeStore'
+import SettingsSectionFeedback from '@/components/ui/SettingsSectionFeedback.vue'
 
 const { t, locale } = useI18n()
 const localeStore = useLocaleStore()
+
+const savedState = ref<'idle' | 'success'>('idle')
+let successTimer: ReturnType<typeof setTimeout> | null = null
 
 const selectedLocale = computed<AppLocale>({
   get: () => locale.value as AppLocale,
   set: (v) => {
     localeStore.setLocale(v)
+    savedState.value = 'success'
+    if (successTimer) clearTimeout(successTimer)
+    successTimer = setTimeout(() => { savedState.value = 'idle' }, 3000)
   },
 })
 </script>
 
 <template>
   <section
-    class="language-settings"
-    role="tabpanel"
-    :aria-label="t('settings.language.title')"
+      class="language-settings"
+      role="tabpanel"
+      :aria-label="t('settings.language.title')"
   >
     <div class="card">
       <div class="card-head">
@@ -38,56 +45,63 @@ const selectedLocale = computed<AppLocale>({
         </div>
       </div>
 
-      <div
-        class="language-pick"
-        role="radiogroup"
-        aria-labelledby="settings-language-heading"
-      >
-        <label
-          class="language-option"
-          :class="{ 'language-option--active': selectedLocale === 'ru' }"
+      <div class="card-body">
+        <SettingsSectionFeedback
+            :state="savedState"
+            :success-message="t('settings.language.saved')"
+        />
+
+        <div
+            class="language-pick"
+            role="radiogroup"
+            aria-labelledby="settings-language-heading"
         >
-          <input
-            v-model="selectedLocale"
-            class="language-option-input"
-            type="radio"
-            name="app-locale"
-            value="ru"
-          />
-          <span class="language-option-inner">
-            <span class="language-option-label">{{ t('settings.language.optionRu') }}</span>
-          </span>
-        </label>
-        <label
-          class="language-option"
-          :class="{ 'language-option--active': selectedLocale === 'ky' }"
-        >
-          <input
-            v-model="selectedLocale"
-            class="language-option-input"
-            type="radio"
-            name="app-locale"
-            value="ky"
-          />
-          <span class="language-option-inner">
-            <span class="language-option-label">{{ t('settings.language.optionKy') }}</span>
-          </span>
-        </label>
-        <label
-          class="language-option"
-          :class="{ 'language-option--active': selectedLocale === 'en' }"
-        >
-          <input
-            v-model="selectedLocale"
-            class="language-option-input"
-            type="radio"
-            name="app-locale"
-            value="en"
-          />
-          <span class="language-option-inner">
-            <span class="language-option-label">{{ t('settings.language.optionEn') }}</span>
-          </span>
-        </label>
+          <label
+              class="language-option"
+              :class="{ 'language-option--active': selectedLocale === 'ru' }"
+          >
+            <input
+                v-model="selectedLocale"
+                class="language-option-input"
+                type="radio"
+                name="app-locale"
+                value="ru"
+            />
+            <span class="language-option-inner">
+              <span class="language-option-label">{{ t('settings.language.optionRu') }}</span>
+            </span>
+          </label>
+          <label
+              class="language-option"
+              :class="{ 'language-option--active': selectedLocale === 'ky' }"
+          >
+            <input
+                v-model="selectedLocale"
+                class="language-option-input"
+                type="radio"
+                name="app-locale"
+                value="ky"
+            />
+            <span class="language-option-inner">
+              <span class="language-option-label">{{ t('settings.language.optionKy') }}</span>
+            </span>
+          </label>
+          <label
+              class="language-option"
+              :class="{ 'language-option--active': selectedLocale === 'en' }"
+          >
+            <input
+                v-model="selectedLocale"
+                class="language-option-input"
+                type="radio"
+                name="app-locale"
+                value="en"
+            />
+            <span class="language-option-inner">
+              <span class="language-option-label">{{ t('settings.language.optionEn') }}</span>
+            </span>
+          </label>
+        </div>
       </div>
     </div>
   </section>
@@ -99,9 +113,9 @@ const selectedLocale = computed<AppLocale>({
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
-  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 18px;
 }
 
@@ -181,9 +195,9 @@ const selectedLocale = computed<AppLocale>({
   border: 2px solid #e6eaf2;
   background: #fff;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+      background 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
 }
 
 .language-option--active .language-option-inner {
@@ -207,6 +221,44 @@ const selectedLocale = computed<AppLocale>({
 
 .language-option--active .language-option-label {
   color: #2563eb;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Dark mode */
+html.dark .card {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .card-head-title {
+  color: #f1f5f9;
+}
+
+html.dark .card-head-desc {
+  color: #94a3b8;
+}
+
+html.dark .language-option-inner {
+  background: #0f172a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .language-option--active .language-option-inner {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+html.dark .language-option-label {
+  color: #e2e8f0;
+}
+
+html.dark .language-option--active .language-option-label {
+  color: #93c5fd;
 }
 
 @media (max-width: 520px) {

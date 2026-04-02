@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Zap, WifiOff } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
 </script>
@@ -22,11 +24,11 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
 
     <div v-else-if="store.tariffState === 'error'" class="block-error">
       <WifiOff :size="22" class="err-icon" />
-      <span>Тариф недоступен</span>
+      <span>{{ t('dashboard.tariff.error') }}</span>
     </div>
 
     <div v-else-if="!store.tariff" class="block-error">
-      Тариф не подключён
+      {{ t('dashboard.tariff.noData') }}
     </div>
 
     <template v-else>
@@ -34,13 +36,13 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
         <div class="icon-box icon-box--green">
           <Zap :size="20" />
         </div>
-        <span class="card-label">Тарифный план</span>
+        <span class="card-label">{{ t('dashboard.tariff.label') }}</span>
       </div>
       <div class="tariff-name">{{ store.tariff.name }}</div>
-      <div class="card-price">Стоимость: {{ store.tariff.price }} сом/мес</div>
-      <div class="card-sub">Следующее списание: {{ store.tariff.until }}</div>
+      <div class="card-price">{{ t('dashboard.tariff.price', { price: store.tariff.price }) }}</div>
+      <div class="card-sub">{{ t('dashboard.tariff.nextCharge', { date: store.tariff.until }) }}</div>
       <button class="action-btn" type="button" @click="emit('change-tariff')">
-        Изменить тариф
+        {{ t('dashboard.tariff.changeBtn') }}
       </button>
     </template>
 

@@ -191,7 +191,7 @@ async function onLogout() {
           <header class="topbar">
 
             <div class="brand">
-              <div class="logo" aria-hidden="true" />
+              <img src="/logo.svg" alt="" class="logo" aria-hidden="true" />
               <span class="brand-title">{{ t('profile.header.title') }}</span>
             </div>
 
@@ -212,7 +212,7 @@ async function onLogout() {
           </header>
         </div>
       </div>
-</div>
+
       <div class="header-tabs" :class="{ 'header-tabs--hidden': isScrollingDown }">
         <div class="container">
           <nav class="tabs" role="tablist" :aria-label="t('profile.navAriaLabel')">
@@ -232,7 +232,8 @@ async function onLogout() {
           </nav>
         </div>
       </div>
-    
+    </div>
+
     <div class="container">
 
       <DashboardPage
@@ -319,17 +320,20 @@ async function onLogout() {
 
 .brand {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 .logo {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
-  background: #2563eb;
+  display: block;
+  object-fit: contain;
+  object-position: center;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 .brand-title {
+  line-height: 34px;
   font-weight: 600;
   font-size: 17px;
   color: #0f172a;
@@ -419,10 +423,6 @@ async function onLogout() {
 
 .profile-settings {
   padding: 20px 0 40px;
-  margin: 0 -24px;
-  padding-left: 24px;
-  padding-right: 24px;
-  background: #f1f5f9;
   min-height: 360px;
 }
 
@@ -445,9 +445,7 @@ async function onLogout() {
   .tab { padding: 14px 14px 12px; gap: 5px; font-size: 13px; }
   .container { padding: 0 16px; }
   .profile-settings {
-    margin: 0 -16px;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-top: 16px;
   }
 }
 @media (max-width: 480px) {

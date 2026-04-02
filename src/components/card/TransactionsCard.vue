@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { WifiOff, ReceiptText } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'go-to-details'): void }>()
 
@@ -11,7 +13,7 @@ function formatAmount(amount: number): string {
 }
 
 function formatCurrency(currency: string): string {
-  return currency === 'KGS' ? 'сом' : currency
+  return currency === 'KGS' ? t('transactions.card.currencyKgs') : currency
 }
 </script>
 
@@ -19,14 +21,14 @@ function formatCurrency(currency: string): string {
   <section class="card">
 
     <div class="section-head">
-      <h2 class="section-title">Последние транзакции</h2>
+      <h2 class="section-title">{{ t('transactions.card.title') }}</h2>
     </div>
 
     <template v-if="store.transactionsState === 'loading'">
       <div class="table-head">
-        <span>Дата</span>
-        <span>Описание</span>
-        <span class="right">Сумма</span>
+        <span>{{ t('transactions.card.tableDate') }}</span>
+        <span>{{ t('transactions.card.tableDesc') }}</span>
+        <span class="right">{{ t('transactions.card.tableAmount') }}</span>
       </div>
       <div v-for="n in 4" :key="n" class="row row--skeleton">
         <SkeletonBlock width="90px"  height="14px" />
@@ -37,19 +39,19 @@ function formatCurrency(currency: string): string {
 
     <div v-else-if="store.transactionsState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="22" class="err-icon" />
-      <span>История транзакций недоступна</span>
+      <span>{{ t('transactions.states.error') }}</span>
     </div>
 
     <div v-else-if="store.transactions.length === 0" class="block-msg">
       <ReceiptText :size="28" />
-      <span>Транзакций пока нет</span>
+      <span>{{ t('transactions.states.empty') }}</span>
     </div>
 
     <template v-else>
       <div class="table-head">
-        <span>Дата</span>
-        <span>Описание</span>
-        <span class="right">Сумма</span>
+        <span>{{ t('transactions.card.tableDate') }}</span>
+        <span>{{ t('transactions.card.tableDesc') }}</span>
+        <span class="right">{{ t('transactions.card.tableAmount') }}</span>
       </div>
       <div v-for="tr in store.transactions" :key="tr.id" class="row">
         <div class="cell date-cell">{{ tr.date }}</div>
@@ -60,7 +62,7 @@ function formatCurrency(currency: string): string {
       </div>
 
       <button class="details-btn" type="button" @click="emit('go-to-details')">
-        Вся детализация расходов
+        {{ t('transactions.card.detailsBtn') }}
       </button>
     </template>
 

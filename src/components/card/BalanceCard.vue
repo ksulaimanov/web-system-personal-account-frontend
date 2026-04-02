@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { CreditCard, WifiOff } from 'lucide-vue-next'
+import { Wallet, WifiOff } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 </script>
 
@@ -20,22 +22,22 @@ const store = useDashboardStore()
 
     <div v-else-if="store.profileState === 'error'" class="block-error">
       <WifiOff :size="22" />
-      <span>Баланс недоступен</span>
+      <span>{{ t('dashboard.balance.error') }}</span>
     </div>
 
     <div v-else-if="!store.profile" class="block-error">
-      Нет данных о балансе
+      {{ t('dashboard.balance.noData') }}
     </div>
 
     <template v-else>
       <div class="card-head">
         <div class="icon-box">
-          <CreditCard :size="20" />
+          <Wallet class="balance-icon" :size="20" :stroke-width="2.2" />
         </div>
-        <span class="card-label">Баланс</span>
+        <span class="card-label">{{ t('dashboard.balance.label') }}</span>
       </div>
       <div class="amount">{{ store.profile.balance }}&nbsp;<span class="currency">⃀</span></div>
-      <div class="hint">Доступно для использования</div>
+      <div class="hint">{{ t('dashboard.balance.hint') }}</div>
     </template>
 
   </article>
@@ -82,12 +84,19 @@ const store = useDashboardStore()
   width: 45px;
   height: 45px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.balance-icon {
+  color: #ffffff;
+  fill: none;
+  stroke: currentColor;
 }
 
 .card-label {

@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import type { AuthApiErrorResponse } from '@/services/authApi'
-import { getLoginMethods, sendEmailOtp, sendTelegramOtp } from '@/services/authApi'
+import { sendEmailOtp, sendTelegramOtp } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 
 const authStore = useAuthStore()
@@ -38,18 +38,6 @@ const isAuthApiError = (error: unknown): error is AuthApiError =>
 const DEFAULT_SERVER_ERROR = 'Ошибка сервера. Попробуйте позже.'
 const NETWORK_ERROR = 'Ошибка сети. Проверьте интернет и попробуйте снова.'
 
-const resolveRequestError = (error: unknown): string => {
-  if (!isAuthApiError(error)) {
-    return DEFAULT_SERVER_ERROR
-  }
-
-  if (!error.response) {
-    return NETWORK_ERROR
-  }
-
-  return DEFAULT_SERVER_ERROR
-}
-
 const loadLoginMethods = async () => {
   const phone = authStore.phone
 
@@ -62,25 +50,8 @@ const loadLoginMethods = async () => {
     return
   }
 
-  loadingMethods.value = true
-  errorMessage.value = ''
-
-  try {
-    const methods = await getLoginMethods(phone)
-
-    authStore.setLoginMethods({
-      telegramSubscribed: methods.telegramSubscribed,
-      hasPassword: methods.hasPassword,
-    })
-
-    if (methods.requiresEmail || (!methods.telegramSubscribed && !methods.hasPassword)) {
-      authStore.setEmailRequired(true)
-      await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
-    }
-  } catch (error: unknown) {
-    errorMessage.value = resolveRequestError(error)
-  } finally {
-    loadingMethods.value = false
+  if (!authStore.telegramSubscribed && !authStore.hasPassword) {
+    await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
   }
 }
 

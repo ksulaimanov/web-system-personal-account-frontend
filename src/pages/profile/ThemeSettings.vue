@@ -1,62 +1,78 @@
 <script setup lang="ts">
 import { Moon, Palette, Sun } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { useThemeStore } from '@/store/themeStore'
 import type { Theme } from '@/store/themeStore'
+import SettingsSectionFeedback from '@/components/ui/SettingsSectionFeedback.vue'
 
+const { t } = useI18n()
 const themeStore = useThemeStore()
+
+const savedState = ref<'idle' | 'success'>('idle')
+let successTimer: ReturnType<typeof setTimeout> | null = null
 
 const theme = computed<Theme>({
   get: () => themeStore.theme,
   set: (value) => {
     themeStore.setTheme(value)
+    savedState.value = 'success'
+    if (successTimer) clearTimeout(successTimer)
+    successTimer = setTimeout(() => { savedState.value = 'idle' }, 3000)
   },
 })
 </script>
 
 <template>
-  <section class="theme-settings" role="tabpanel" aria-label="Настройки темы">
+  <section class="theme-settings" role="tabpanel" :aria-label="t('settings.theme.title')">
     <div class="card">
       <div class="card-head">
         <div class="card-head-icon" aria-hidden="true">
           <Palette :size="22" />
         </div>
         <div class="card-head-text">
-          <h2 id="theme-appearance-heading" class="card-head-title">Тема оформления</h2>
-          <p class="card-head-desc">Выберите светлую или тёмную тему</p>
+          <h2 id="theme-appearance-heading" class="card-head-title">{{ t('settings.theme.title') }}</h2>
+          <p class="card-head-desc">{{ t('settings.theme.description') }}</p>
         </div>
       </div>
 
-      <div
-        class="theme-pick"
-        role="radiogroup"
-        aria-labelledby="theme-appearance-heading"
-      >
-        <label
-          class="theme-option"
-          :class="{ 'theme-option--active': theme === 'light' }"
+      <div class="card-body">
+        <SettingsSectionFeedback
+            :state="savedState"
+            :success-message="t('settings.theme.saved')"
+        />
+
+        <div
+            class="theme-pick"
+            role="radiogroup"
+            aria-labelledby="theme-appearance-heading"
         >
-          <input v-model="theme" class="theme-option-input" type="radio" value="light" />
-          <span class="theme-option-inner">
-            <span class="theme-option-icon" aria-hidden="true">
-              <Sun :size="28" />
+          <label
+              class="theme-option"
+              :class="{ 'theme-option--active': theme === 'light' }"
+          >
+            <input v-model="theme" class="theme-option-input" type="radio" value="light" />
+            <span class="theme-option-inner">
+              <span class="theme-option-icon" aria-hidden="true">
+                <Sun :size="28" />
+              </span>
+              <span class="theme-option-label">{{ t('settings.theme.optionLight') }}</span>
             </span>
-            <span class="theme-option-label">Светлая</span>
-          </span>
-        </label>
-        <label
-          class="theme-option"
-          :class="{ 'theme-option--active': theme === 'dark' }"
-        >
-          <input v-model="theme" class="theme-option-input" type="radio" value="dark" />
-          <span class="theme-option-inner">
-            <span class="theme-option-icon" aria-hidden="true">
-              <Moon :size="28" />
+          </label>
+          <label
+              class="theme-option"
+              :class="{ 'theme-option--active': theme === 'dark' }"
+          >
+            <input v-model="theme" class="theme-option-input" type="radio" value="dark" />
+            <span class="theme-option-inner">
+              <span class="theme-option-icon" aria-hidden="true">
+                <Moon :size="28" />
+              </span>
+              <span class="theme-option-label">{{ t('settings.theme.optionDark') }}</span>
             </span>
-            <span class="theme-option-label">Тёмная</span>
-          </span>
-        </label>
+          </label>
+        </div>
       </div>
     </div>
   </section>
@@ -152,8 +168,9 @@ const theme = computed<Theme>({
 }
 
 .theme-option--active .theme-option-inner {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: #f0047f;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(240, 4, 127, 0.2);
 }
 
 .theme-option-icon {
@@ -162,7 +179,7 @@ const theme = computed<Theme>({
 }
 
 .theme-option:focus-within .theme-option-inner {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid rgba(240, 4, 127, 0.35);
   outline-offset: 2px;
 }
 
@@ -170,5 +187,46 @@ const theme = computed<Theme>({
   font-size: 15px;
   font-weight: 600;
   color: #0f172a;
+}
+
+.theme-option--active .theme-option-label {
+  color: #bd0064;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html.dark .card {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .card-head-title {
+  color: #f1f5f9;
+}
+
+html.dark .card-head-desc {
+  color: #94a3b8;
+}
+
+html.dark .theme-option-inner {
+  background: #0f172a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .theme-option--active .theme-option-inner {
+  border-color: #f0047f;
+  background: rgba(240, 4, 127, 0.18);
+}
+
+html.dark .theme-option-label {
+  color: #e2e8f0;
+}
+
+html.dark .theme-option--active .theme-option-label {
+  color: #ffd9ec;
 }
 </style>

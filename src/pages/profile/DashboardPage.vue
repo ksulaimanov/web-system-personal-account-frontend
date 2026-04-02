@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { X } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { billingClient, type TariffPlan } from '@/services/billingClient'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { useServicesStore } from '@/store/servicesStore'
@@ -11,6 +12,7 @@ import ServicesCard from '@/components/card/ServicesCard.vue'
 import SupportCard from '@/components/card/SupportCard.vue'
 import TransactionsCard from '@/components/card/TransactionsCard.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const servicesStore = useServicesStore()
 const emit  = defineEmits<{ (e: 'tab', tab: string): void }>()
@@ -31,7 +33,7 @@ async function loadAvailableTariffs() {
   try {
     availableTariffs.value = await billingClient.getAvailableTariffs()
   } catch {
-    tariffError.value = 'Не удалось загрузить доступные тарифы.'
+    tariffError.value = t('dashboard.tariffModal.errorLoad')
   } finally {
     tariffLoading.value = false
   }
@@ -58,7 +60,7 @@ async function submitTariffChange(tariffId: string) {
     showTariffModal.value = false
     await store.loadTariff()
   } catch {
-    tariffError.value = 'Не удалось отправить заявку на смену тарифа.'
+    tariffError.value = t('dashboard.tariffModal.errorChange')
   } finally {
     tariffSubmitId.value = null
   }
@@ -82,7 +84,8 @@ onMounted(() => {
     <ServicesCard @go-to-services="emit('tab', 'services')" />
 
     <SupportCard
-      @go-to-support="emit('tab', 'tickets')"
+        @create-ticket="emit('tab', 'tickets')"
+        @go-to-support="emit('tab', 'tickets')"
     />
 
     <TransactionsCard @go-to-details="emit('tab', 'details')" />
@@ -90,39 +93,39 @@ onMounted(() => {
     <Teleport to="body">
       <Transition name="modal">
         <div
-          v-if="showTariffModal"
-          class="overlay"
-          @click.self="closeTariffModal"
+            v-if="showTariffModal"
+            class="overlay"
+            @click.self="closeTariffModal"
         >
           <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tariff-modal-title">
 
             <div class="modal-head">
-              <h3 id="tariff-modal-title" class="modal-title">Выберите тарифный план</h3>
-              <button class="modal-close" type="button" @click="closeTariffModal" aria-label="Закрыть">
+              <h3 id="tariff-modal-title" class="modal-title">{{ t('dashboard.tariffModal.title') }}</h3>
+              <button class="modal-close" type="button" @click="closeTariffModal" :aria-label="t('dashboard.tariffModal.closeAriaLabel')">
                 <X :size="18" />
               </button>
             </div>
 
-            <div v-if="tariffLoading" class="modal-placeholder">Загрузка тарифов...</div>
+            <div v-if="tariffLoading" class="modal-placeholder">{{ t('dashboard.tariffModal.loading') }}</div>
             <div v-else-if="tariffError" class="error-msg">{{ tariffError }}</div>
-            <div v-else-if="availableTariffs.length === 0" class="modal-placeholder">Нет доступных тарифов</div>
+            <div v-else-if="availableTariffs.length === 0" class="modal-placeholder">{{ t('dashboard.tariffModal.empty') }}</div>
 
             <div v-else class="tariff-list">
               <button
-                v-for="plan in availableTariffs"
-                :key="plan.id"
-                class="tariff-option"
-                type="button"
-                :disabled="tariffSubmitId !== null"
-                @click="submitTariffChange(plan.id)"
+                  v-for="plan in availableTariffs"
+                  :key="plan.id"
+                  class="tariff-option"
+                  type="button"
+                  :disabled="tariffSubmitId !== null"
+                  @click="submitTariffChange(plan.id)"
               >
                 <div class="tariff-option-main">
                   <div class="tariff-option-name">{{ plan.name }}</div>
-                  <div class="tariff-option-desc">{{ plan.description || 'Без описания' }}</div>
+                  <div class="tariff-option-desc">{{ plan.description || t('dashboard.tariffModal.noDescription') }}</div>
                 </div>
                 <div class="tariff-option-side">
-                  <span class="tariff-option-cost">{{ formatTariffCost(plan.cost) }} сом</span>
-                  <span v-if="tariffSubmitId === plan.id" class="tariff-option-progress">Отправляем...</span>
+                  <span class="tariff-option-cost">{{ formatTariffCost(plan.cost) }} {{ t('dashboard.tariffModal.currency') }}</span>
+                  <span v-if="tariffSubmitId === plan.id" class="tariff-option-progress">{{ t('dashboard.tariffModal.submitting') }}</span>
                 </div>
               </button>
             </div>

@@ -7,10 +7,8 @@ import { Info, Phone } from 'lucide-vue-next'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import {
-  getLoginMethods,
   startAuth,
-  type AuthApiErrorResponse,
-  type GetLoginMethodsResponse
+  type AuthApiErrorResponse
 } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 
@@ -25,7 +23,7 @@ import {
 const router = useRouter()
 const auth = useAuthStore()
 
-const phone = ref('')
+const phone = ref(extractLocalKgPhone(auth.phone))
 const error = ref('')
 const showTestNumbers = ref(false)
 const touched = ref(false)
@@ -48,6 +46,51 @@ const isValid = computed(() => isValidKgPhone(phone.value))
 
 const normalizedPhone = computed(() => normalizeKgPhone(phone.value))
 
+function handlePhoneKeydown(event: KeyboardEvent): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return
+  }
+
+  const allowedControlKeys = new Set([
+    'Backspace',
+    'Delete',
+    'Tab',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'Enter',
+  ])
+
+  if (allowedControlKeys.has(event.key)) {
+    return
+  }
+
+  if (!/^\d$/.test(event.key)) {
+    event.preventDefault()
+  }
+}
+
+function handlePhoneBeforeInput(event: InputEvent): void {
+  if (!event.inputType.startsWith('insert')) {
+    return
+  }
+
+  if (event.data && /\D/.test(event.data)) {
+    event.preventDefault()
+  }
+}
+
+function handlePhonePaste(event: ClipboardEvent): void {
+  event.preventDefault()
+  const rawValue = event.clipboardData?.getData('text') ?? ''
+  displayPhone.value = rawValue
+}
+
+function handlePhoneDrop(event: DragEvent): void {
+  event.preventDefault()
+}
+
 type StartAuthErrorCode =
   | 'bad_request'
   | 'conflict'
@@ -56,22 +99,6 @@ type StartAuthErrorCode =
   | 'not_found'
   | 'service_unavailable'
   | 'validation_error'
-
-const resolveLoginMethods = async (
-  phoneValue: string,
-  channel?: 'EMAIL' | 'TELEGRAM'
-): Promise<GetLoginMethodsResponse> => {
-  try {
-    return await getLoginMethods(phoneValue)
-  } catch {
-    return {
-      telegramSubscribed: channel === 'TELEGRAM',
-      emailOtpAvailable: true,
-      hasPassword: false,
-      requiresEmail: channel !== 'TELEGRAM',
-    }
-  }
-}
 
 const resolveStartAuthError = (exception: unknown): string => {
   if (!axios.isAxiosError(exception)) {
@@ -162,10 +189,9 @@ const handleContinue = async () => {
         return
       }
 
-      const methods = await resolveLoginMethods(normalizedPhone.value, result.channel)
       auth.setLoginMethods({
-        telegramSubscribed: methods.telegramSubscribed,
-        hasPassword: methods.hasPassword,
+        telegramSubscribed: result.channel === 'TELEGRAM',
+        hasPassword: false,
       })
       auth.setOtpChannel(result.channel)
       auth.setOtpEntryRouteName(ROUTE_NAMES.LOGIN_PHONE)
@@ -191,7 +217,7 @@ const handleContinue = async () => {
     <h1>Вход в личный кабинет</h1>
     <p class="subtitle">Введите номер телефона для входа</p>
 
-    <form class="form-container" @submit.prevent="handleContinue">
+    <form class="form-container" autocomplete="on" @submit.prevent="handleContinue">
       <BaseInput
           label="Номер телефона"
           v-model="displayPhone"
@@ -199,6 +225,16 @@ const handleContinue = async () => {
           maxlength="12"
           :error="error"
           type="tel"
+          name="phone"
+          autocomplete="tel-national"
+          inputmode="numeric"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          @keydown="handlePhoneKeydown"
+          @beforeinput="handlePhoneBeforeInput"
+          @paste="handlePhonePaste"
+          @drop="handlePhoneDrop"
           @blur="handleBlur"
       >
         <template #prefix>
