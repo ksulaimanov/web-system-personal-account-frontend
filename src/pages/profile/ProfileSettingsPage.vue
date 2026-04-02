@@ -66,6 +66,7 @@ onMounted(() => {
 
 <template>
   <div class="profile-settings-page">
+    <h1 class="settings-title">Настройки профиля</h1>
     <div
       v-if="isPageLoading"
       class="settings-state settings-state--loading"
@@ -97,10 +98,18 @@ onMounted(() => {
 </template>
 
 <style scoped>
+
 .profile-settings-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 30px;
+}
+
+.settings-title {
+  margin-top: 30px;
+  font-size: 24px;
+  font-weight: 600;
+  color: #111827;
 }
 
 .settings-state {
