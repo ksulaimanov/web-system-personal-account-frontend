@@ -3,10 +3,19 @@ import { ArrowRight, WifiOff, PackageOpen } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useServicesStore } from '@/store/servicesStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
+import { ref, computed } from 'vue'
 
 const { t } = useI18n()
 const store = useServicesStore()
 const emit  = defineEmits<{ (e: 'go-to-services'): void }>()
+const showAll = ref(false)
+
+const visibleServices = computed(() => {
+  if (showAll.value) {
+    return store.enabledServices
+  }
+  return store.enabledServices.slice(0, 4)
+})
 
 function serviceKey(str: string): string {
   return str
@@ -48,7 +57,7 @@ function serviceKey(str: string): string {
 
     <div v-else class="grid">
       <div
-          v-for="svc in store.enabledServices"
+          v-for="svc in visibleServices"
           :key="svc.id"
           class="service-row"
           :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
@@ -71,6 +80,11 @@ function serviceKey(str: string): string {
         </label>
       </div>
     </div>
+    <div v-if="store.enabledServices.length > 4" class="show-more">
+      <button class="show-more-btn" @click="showAll = !showAll">
+        {{ showAll ? 'Скрыть' : 'Показать все активные услуги' }}
+      </button>
+    </div>
 
   </section>
 </template>
@@ -82,6 +96,21 @@ function serviceKey(str: string): string {
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 22px 24px;
+}
+
+.show-more {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.show-more-btn {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .section-head {
