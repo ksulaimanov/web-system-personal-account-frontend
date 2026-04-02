@@ -275,7 +275,7 @@ defineExpose<TicketsPageExposed>({
 
 <style scoped>
 .tickets-shell {
-  padding: 24px 0 40px;
+  padding: 30px 0 40px;
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -367,9 +367,10 @@ defineExpose<TicketsPageExposed>({
 }
 
 .ticket-item {
+  height: 120px;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 16px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -384,7 +385,7 @@ defineExpose<TicketsPageExposed>({
 }
 
 .ticket-subject {
-  margin: 0 0 6px;
+  margin: 0 0 15px;
   font-size: 16px;
   font-weight: 600;
   color: #111827;
@@ -405,7 +406,7 @@ defineExpose<TicketsPageExposed>({
 }
 
 .ticket-rating {
-  margin-top: 6px;
+  margin-top: 10px;
   font-size: 24px;
   color: #d1d5db;
 }
@@ -415,7 +416,7 @@ defineExpose<TicketsPageExposed>({
 }
 
 .ticket-rating-empty {
-  margin: 8px 0 0;
+  margin: 15px 0 0;
   font-size: 13px;
   color: #6b7280;
 }
@@ -423,7 +424,7 @@ defineExpose<TicketsPageExposed>({
 .ticket-side {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: end;
   gap: 15px;
   flex-shrink: 0;
   min-width: 136px;
@@ -457,6 +458,7 @@ defineExpose<TicketsPageExposed>({
 }
 
 .details-btn {
+  margin-top: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -467,7 +469,12 @@ defineExpose<TicketsPageExposed>({
   color: #2563eb;
   font-weight: 600;
   cursor: pointer;
-  padding: 0;
+  padding-right: 10px;
+}
+
+.details-btn:hover {
+  background: #f8fafc;
+  border-radius: 200px;
 }
 
 .list-placeholder,

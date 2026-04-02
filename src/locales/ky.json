@@ -294,7 +294,8 @@
       "status": {
         "open": "Ачык",
         "inProgress": "Иштелип жатат",
-        "closed": "Жабык"
+        "closed": "Жабык",
+        "resolved": "Чечилген"
       }
     },
     "states": {

@@ -294,7 +294,8 @@
       "status": {
         "open": "Открыта",
         "inProgress": "В обработке",
-        "closed": "Закрыта"
+        "closed": "Закрыта",
+        "resolved": "Решена"
       }
     },
     "states": {
