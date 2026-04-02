@@ -514,8 +514,8 @@ html.dark .tickets-title {
 }
 
 html.dark .tickets-card {
-  background: #1a2740;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
   box-shadow: none;
 }
 
@@ -524,8 +524,8 @@ html.dark .field-label {
 }
 
 html.dark .field-control {
-  background: #0f1b32;
-  border-color: #304362;
+  background: #252a32;
+  border-color: #3a414d;
   color: #e6ecf7;
 }
 
@@ -547,8 +547,8 @@ html.dark .field-control[type='date']::-webkit-calendar-picker-indicator {
 }
 
 html.dark .ticket-item {
-  background: #0f1b32;
-  border-color: #304362;
+  background: #252a32;
+  border-color: #3a414d;
 }
 
 html.dark .ticket-subject {
@@ -593,8 +593,8 @@ html.dark .details-btn:hover {
 
 html.dark .list-placeholder,
 html.dark .list-error {
-  border-color: #304362;
-  background: #0f1b32;
+  border-color: #3a414d;
+  background: #252a32;
   color: #9eb0cf;
 }
 

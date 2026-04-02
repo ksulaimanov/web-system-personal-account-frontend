@@ -423,22 +423,22 @@ html.dark .page-subtitle {
 }
 
 html.dark .catalog {
-  background: #1a2740;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 html.dark .card {
-  background: #1a2740;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
   box-shadow: none;
 }
 
 html.dark .category-card {
-  border-color: #304362;
+  border-color: #3a414d;
 }
 
 html.dark .category-header {
-  background: #1f2f4a;
+  background: #252a32;
 }
 
 html.dark .category-header:hover {
@@ -459,8 +459,8 @@ html.dark .chevron {
 }
 
 html.dark .service-row {
-  background: #0f1b32;
-  border-color: #2a3a59;
+  background: #252a32;
+  border-color: #3a414d;
 }
 
 html.dark .service-row:hover {
