@@ -422,10 +422,23 @@ html.dark .page-subtitle {
   color: #b6c3dc;
 }
 
+html.dark .catalog {
+  background: #1a2740;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
 html.dark .card {
   background: #1a2740;
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: none;
+}
+
+html.dark .category-card {
+  border-color: #304362;
+}
+
+html.dark .category-header {
+  background: #1f2f4a;
 }
 
 html.dark .category-header:hover {
