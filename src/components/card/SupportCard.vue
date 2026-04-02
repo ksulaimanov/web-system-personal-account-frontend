@@ -30,6 +30,16 @@ function badgeClass(s: TicketStatus): string {
   return 'badge--open'
 }
 
+function openTicket(ticketId: string) {
+  router.push({
+    name: ROUTE_NAMES.PROFILE,
+    query: {
+      tab: 'tickets',
+      ticketId,
+    },
+  })
+}
+
 function formatDate(iso: string): string {
   const parts = iso.split('-')
   if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`
@@ -69,7 +79,12 @@ function formatDate(iso: string): string {
     </div>
 
     <div v-else class="list">
-      <div v-for="ticket in store.tickets" :key="ticket.id" class="ticket-row">
+      <div
+          v-for="ticket in store.tickets"
+          :key="ticket.id"
+          class="ticket-row"
+          @click="openTicket(ticket.id)"
+      >
         <div class="ticket-info">
           <div class="ticket-title">{{ ticket.title }}</div>
           <div class="ticket-date">{{ t('tickets.card.createdAt', { date: formatDate(ticket.createdAt) }) }}</div>
@@ -125,12 +140,12 @@ function formatDate(iso: string): string {
 }
 .btn-primary:hover { background: #1d4ed8; }
 
-.list { display: flex; flex-direction: column; gap: 10px; }
+.list { display: flex; flex-direction: column; gap: 12px; }
 
 .ticket-row {
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,13 +154,14 @@ function formatDate(iso: string): string {
 }
 
 .ticket-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--card-foreground);
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
+
 .ticket-date {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted-foreground);
 }
 
@@ -161,6 +177,16 @@ function formatDate(iso: string): string {
 .badge--open     { background: #fff7ed; color: #f59e0b; border-color: #fde68a; }
 .badge--progress { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
 .badge--closed   { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+.ticket-row {
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ticket-row:hover {
+  background: #f8fafc;
+  border-color: #2563eb;
+}
 
 .block-msg {
   display: flex;
