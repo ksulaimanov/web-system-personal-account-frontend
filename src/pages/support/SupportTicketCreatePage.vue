@@ -27,10 +27,10 @@ interface TopicOption {
 type Step = 'category' | 'form'
 
 const TOPIC_OPTIONS: TopicOption[] = [
-  { issueType: 'TECH', title: 'Технические проблемы', fieldsCount: 3 },
-  { issueType: 'TARIFF', title: 'Вопросы по тарифам', fieldsCount: 2 },
-  { issueType: 'FINANCE', title: 'Финансовые вопросы', fieldsCount: 3 },
-  { issueType: 'OTHER', title: 'Другое', fieldsCount: 2 },
+  { issueType: 'TECH', title: 'TECH', fieldsCount: 3 },
+  { issueType: 'TARIFF', title: 'TARIFF', fieldsCount: 2 },
+  { issueType: 'FINANCE', title: 'FINANCE', fieldsCount: 3 },
+  { issueType: 'OTHER', title: 'OTHER', fieldsCount: 2 },
 ]
 
 const router = useRouter()
@@ -151,7 +151,7 @@ async function submit(): Promise<void> {
       query: { tab: 'tickets', ticketId },
     })
   } catch {
-    submitError.value = 'Не удалось отправить заявку. Попробуйте снова.'
+    submitError.value = t('tickets.create.form.submitError')
   } finally {
     submitPending.value = false
   }
@@ -161,41 +161,41 @@ async function submit(): Promise<void> {
 <template>
   <div class="lk">
     <ProfileHeaderNav
-      :title="t('profile.header.title')"
-      :logout-text="t('profile.header.logout')"
-      :contract="contractNumber"
-      :logout-pending="logoutPending"
-      :show-tabs="true"
-      :tabs="tabs"
-      active-tab="tickets"
-      :nav-aria-label="t('profile.navAriaLabel')"
-      :container-padding-x="24"
-      @logout="onLogout"
-      @tab-click="onTabClick"
+        :title="t('profile.header.title')"
+        :logout-text="t('profile.header.logout')"
+        :contract="contractNumber"
+        :logout-pending="logoutPending"
+        :show-tabs="true"
+        :tabs="tabs"
+        active-tab="tickets"
+        :nav-aria-label="t('profile.navAriaLabel')"
+        :container-padding-x="24"
+        @logout="onLogout"
+        @tab-click="onTabClick"
     />
 
     <div class="container">
       <section class="create-shell">
         <div v-if="step === 'category'" class="create-view">
           <div class="flow-head">
-            <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
+            <button class="back-icon" type="button" :aria-label="t('tickets.create.back')" @click="handleBack">
               <ArrowLeft :size="20" />
             </button>
-            <h1 class="page-title">Подать заявку</h1>
+            <h1 class="page-title">{{ t('tickets.create.pageTitle') }}</h1>
           </div>
 
           <div class="topics-card">
-            <h2 class="topics-title">Выберите тематику обращения</h2>
+            <h2 class="topics-title">{{ t('tickets.create.chooseTopic') }}</h2>
             <div class="topics-grid">
               <button
-                v-for="topic in TOPIC_OPTIONS"
-                :key="topic.issueType"
-                type="button"
-                class="topic-btn"
-                @click="chooseTopic(topic)"
+                  v-for="topic in TOPIC_OPTIONS"
+                  :key="topic.issueType"
+                  type="button"
+                  class="topic-btn"
+                  @click="chooseTopic(topic)"
               >
-                <span class="topic-name">{{ topic.title }}</span>
-                <span class="topic-meta">{{ topic.fieldsCount }} полей для заполнения</span>
+                <span class="topic-name">{{ t('tickets.create.topics.' + topic.issueType) }}</span>
+                <span class="topic-meta">{{ t('tickets.create.fieldsCount', { count: topic.fieldsCount }) }}</span>
               </button>
             </div>
           </div>
@@ -203,59 +203,59 @@ async function submit(): Promise<void> {
 
         <div v-else class="create-view">
           <div class="flow-head">
-            <button class="back-icon" type="button" aria-label="Назад" @click="handleBack">
+            <button class="back-icon" type="button" :aria-label="t('tickets.create.back')" @click="handleBack">
               <ArrowLeft :size="20" />
             </button>
             <div class="flow-title-box">
-              <h1 class="page-title">Новая заявка</h1>
-              <p class="flow-subtitle">{{ selectedTopic?.title }}</p>
+              <h1 class="page-title">{{ t('tickets.create.newTicket') }}</h1>
+              <p class="flow-subtitle">{{ t('tickets.create.topics.' + selectedTopic?.issueType) }}</p>
             </div>
           </div>
 
           <form class="form-card" @submit.prevent="submit">
             <label class="field-group">
-              <span class="field-label">Тема</span>
+              <span class="field-label">{{ t('tickets.create.form.subject') }}</span>
               <input
-                v-model="form.subject"
-                class="field-control"
-                type="text"
-                maxlength="200"
-                placeholder="Кратко опишите проблему"
+                  v-model="form.subject"
+                  class="field-control"
+                  type="text"
+                  maxlength="200"
+                  :placeholder="t('tickets.create.form.subjectPlaceholder')"
               />
             </label>
 
             <label v-if="selectedTopic?.issueType === 'TECH'" class="field-group">
-              <span class="field-label">Приоритет</span>
+              <span class="field-label">{{ t('tickets.create.form.priority') }}</span>
               <select v-model="form.priority" class="field-control">
-                <option value="HIGH">Высокий</option>
-                <option value="MEDIUM">Средний</option>
-                <option value="LOW">Низкий</option>
+                <option value="HIGH">{{ t('tickets.create.form.priorityHigh') }}</option>
+                <option value="MEDIUM">{{ t('tickets.create.form.priorityMedium') }}</option>
+                <option value="LOW">{{ t('tickets.create.form.priorityLow') }}</option>
               </select>
             </label>
 
             <label v-if="selectedTopic?.issueType === 'FINANCE'" class="field-group">
-              <span class="field-label">Тип обращения</span>
+              <span class="field-label">{{ t('tickets.create.form.financeType') }}</span>
               <select v-model="form.financeType" class="field-control">
-                <option value="BILL_QUESTION">Вопрос по счёту</option>
-                <option value="REFUND">Возврат</option>
-                <option value="DEBIT_ERROR">Ошибка списания</option>
+                <option value="BILL_QUESTION">{{ t('tickets.create.form.billQuestion') }}</option>
+                <option value="REFUND">{{ t('tickets.create.form.refund') }}</option>
+                <option value="DEBIT_ERROR">{{ t('tickets.create.form.debitError') }}</option>
               </select>
             </label>
 
             <label class="field-group">
-              <span class="field-label">Описание</span>
+              <span class="field-label">{{ t('tickets.create.form.description') }}</span>
               <textarea
-                v-model="form.description"
-                class="field-control field-textarea"
-                rows="5"
-                placeholder="Подробно опишите ситуацию"
+                  v-model="form.description"
+                  class="field-control field-textarea"
+                  rows="5"
+                  :placeholder="t('tickets.create.form.descriptionPlaceholder')"
               />
             </label>
 
             <p v-if="submitError" class="error-msg">{{ submitError }}</p>
 
             <button type="submit" class="submit-btn" :disabled="!canSubmit">
-              {{ submitPending ? 'Отправка...' : 'Отправить' }}
+              {{ submitPending ? t('tickets.create.form.submitting') : t('tickets.create.form.submit') }}
             </button>
           </form>
         </div>
@@ -527,4 +527,3 @@ html.dark .submit-btn:disabled {
 }
 
 </style>
-
