@@ -508,4 +508,99 @@ defineExpose<TicketsPageExposed>({
     width: 100%;
   }
 }
+
+html.dark .tickets-title {
+  color: #edf3ff;
+}
+
+html.dark .tickets-card {
+  background: #1a2740;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+html.dark .field-label {
+  color: #b6c3dc;
+}
+
+html.dark .field-control {
+  background: #0f1b32;
+  border-color: #304362;
+  color: #e6ecf7;
+}
+
+html.dark .field-control::placeholder {
+  color: #8ea0c0;
+}
+
+html.dark .field-control:focus {
+  border-color: #f0047f;
+  box-shadow: 0 0 0 2px rgba(240, 4, 127, 0.16);
+}
+
+html.dark .field-control[type='date'] {
+  color-scheme: dark;
+}
+
+html.dark .field-control[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.92);
+}
+
+html.dark .ticket-item {
+  background: #0f1b32;
+  border-color: #304362;
+}
+
+html.dark .ticket-subject {
+  color: #f8fafc;
+}
+
+html.dark .meta-line {
+  color: #9eb0cf;
+}
+
+html.dark .ticket-rating-empty {
+  color: #9eb0cf;
+}
+
+html.dark .status-badge--progress {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+
+html.dark .status-badge--resolved {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+
+html.dark .status-badge--closed {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+html.dark .status-badge--open {
+  background: rgba(245, 158, 11, 0.22);
+  color: #facc15;
+}
+
+html.dark .details-btn {
+  color: #93c5fd;
+}
+
+html.dark .details-btn:hover {
+  background: rgba(147, 197, 253, 0.14);
+}
+
+html.dark .list-placeholder,
+html.dark .list-error {
+  border-color: #304362;
+  background: #0f1b32;
+  color: #9eb0cf;
+}
+
+html.dark .list-error {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: rgba(127, 29, 29, 0.25);
+  color: #fecaca;
+}
 </style>
