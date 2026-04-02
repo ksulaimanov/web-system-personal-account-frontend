@@ -301,6 +301,88 @@
     "states": {
       "error": "Support temporarily unavailable",
       "empty": "No active tickets"
+    },
+    "page": {
+      "title": "Ticket history",
+      "createBtn": "Submit a ticket",
+      "filters": {
+        "status": "Status",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "allTickets": "All tickets"
+      },
+      "statusLabel": {
+        "open": "Open",
+        "inProgress": "In progress",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "ticket": {
+        "createdAt": "Created:",
+        "updatedAt": "Updated:",
+        "details": "Details",
+        "ratingEmpty": "No rating yet",
+        "ratingAfter": "Rating after resolution"
+      },
+      "loadError": "Failed to load ticket history.",
+      "empty": "No tickets found."
+    },
+    "create": {
+      "pageTitle": "Submit a ticket",
+      "newTicket": "New ticket",
+      "back": "Back",
+      "chooseTopic": "Select a topic",
+      "fieldsCount": "{count} fields to fill",
+      "topics": {
+        "TECH": "Technical issues",
+        "TARIFF": "Tariff questions",
+        "FINANCE": "Financial questions",
+        "OTHER": "Other"
+      },
+      "form": {
+        "subject": "Subject",
+        "subjectPlaceholder": "Briefly describe the issue",
+        "priority": "Priority",
+        "priorityHigh": "High",
+        "priorityMedium": "Medium",
+        "priorityLow": "Low",
+        "financeType": "Request type",
+        "billQuestion": "Billing question",
+        "refund": "Refund",
+        "debitError": "Incorrect charge",
+        "description": "Description",
+        "descriptionPlaceholder": "Describe the situation in detail",
+        "submit": "Submit",
+        "submitting": "Submitting...",
+        "submitError": "Failed to submit the ticket. Please try again."
+      }
+    },
+    "details": {
+      "back": "Back",
+      "notFound": "Ticket not found",
+      "notFoundHint": "Check the link or return to the ticket list.",
+      "toList": "To list",
+      "loadError": "Failed to load the ticket",
+      "retry": "Retry",
+      "createdAt": "Submitted on",
+      "status": "Status",
+      "description": "Description",
+      "resolution": "Resolution",
+      "rating": "Rating",
+      "yourRating": "Your rating",
+      "ratingLocked": "Rating will be available after the ticket is resolved.",
+      "ratingError": "Failed to save rating. Please try again.",
+      "noSubject": "No subject",
+      "ticketTitle": "Ticket #{number}",
+      "ticketTitleNoNum": "Ticket",
+      "connectionError": "Check your connection and try again.",
+      "category": {
+        "support": "Support",
+        "TECH": "Technical issues",
+        "TARIFF": "Tariff questions",
+        "FINANCE": "Financial questions",
+        "OTHER": "Other"
+      }
     }
   },
   "transactions": {

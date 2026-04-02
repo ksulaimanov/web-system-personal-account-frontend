@@ -301,6 +301,88 @@
     "states": {
       "error": "Колдоо убактылуу жеткиликсиз",
       "empty": "Активдүү кайрылуулар жок"
+    },
+    "page": {
+      "title": "Кайрылуулар тарыхы",
+      "createBtn": "Кайрылуу жөнөтүү",
+      "filters": {
+        "status": "Статус",
+        "startDate": "Башталуу күнү",
+        "endDate": "Аяктоо күнү",
+        "allTickets": "Бардык кайрылуулар"
+      },
+      "statusLabel": {
+        "open": "Ачык",
+        "inProgress": "Каралууда",
+        "resolved": "Чечилген",
+        "closed": "Жабык"
+      },
+      "ticket": {
+        "createdAt": "Түзүлдү:",
+        "updatedAt": "Өзгөртүлдү:",
+        "details": "Деталдар",
+        "ratingEmpty": "Баа берилген жок",
+        "ratingAfter": "Чечимден кийин баа"
+      },
+      "loadError": "Кайрылуулар тарыхын жүктөө мүмкүн болгон жок.",
+      "empty": "Кайрылуулар табылган жок."
+    },
+    "create": {
+      "pageTitle": "Кайрылуу жөнөтүү",
+      "newTicket": "Жаңы кайрылуу",
+      "back": "Артка",
+      "chooseTopic": "Кайрылуу темасын тандаңыз",
+      "fieldsCount": "{count} толтуруу талаасы",
+      "topics": {
+        "TECH": "Техникалык көйгөйлөр",
+        "TARIFF": "Тариф боюнча суроолор",
+        "FINANCE": "Каржы маселелери",
+        "OTHER": "Башка"
+      },
+      "form": {
+        "subject": "Тема",
+        "subjectPlaceholder": "Маселени кыскача сүрөттөңүз",
+        "priority": "Артыкчылык",
+        "priorityHigh": "Жогору",
+        "priorityMedium": "Орточо",
+        "priorityLow": "Төмөн",
+        "financeType": "Кайрылуу түрү",
+        "billQuestion": "Эсеп боюнча суроо",
+        "refund": "Кайтарып берүү",
+        "debitError": "Эсептен алуу катасы",
+        "description": "Сүрөттөмө",
+        "descriptionPlaceholder": "Кырдаалды толук сүрөттөңүз",
+        "submit": "Жөнөтүү",
+        "submitting": "Жөнөтүлүүдө...",
+        "submitError": "Кайрылууну жөнөтүү мүмкүн болгон жок. Кайра аракет кылыңыз."
+      }
+    },
+    "details": {
+      "back": "Артка",
+      "notFound": "Кайрылуу табылган жок",
+      "notFoundHint": "Шилтемени текшериңиз же тизмеге кайтыңыз.",
+      "toList": "Тизмеге",
+      "loadError": "Кайрылууну жүктөө мүмкүн болгон жок",
+      "retry": "Кайталоо",
+      "createdAt": "Берилген күнү",
+      "status": "Статус",
+      "description": "Сүрөттөмө",
+      "resolution": "Чечим",
+      "rating": "Баа",
+      "yourRating": "Сиздин баа",
+      "ratingLocked": "Баа «Чечилген» статусунан кийин жеткиликтүү болот.",
+      "ratingError": "Бааны сактоо мүмкүн болгон жок. Кайра аракет кылыңыз.",
+      "noSubject": "Тема жок",
+      "ticketTitle": "Кайрылуу #{number}",
+      "ticketTitleNoNum": "Кайрылуу",
+      "connectionError": "Туташууну текшерип, кайра аракет кылыңыз.",
+      "category": {
+        "support": "Колдоо",
+        "TECH": "Техникалык көйгөйлөр",
+        "TARIFF": "Тариф боюнча суроолор",
+        "FINANCE": "Каржы маселелери",
+        "OTHER": "Башка"
+      }
     }
   },
   "transactions": {

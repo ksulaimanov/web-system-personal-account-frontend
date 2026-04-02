@@ -301,6 +301,88 @@
     "states": {
       "error": "Поддержка временно недоступна",
       "empty": "Активных заявок нет"
+    },
+    "page": {
+      "title": "История заявок",
+      "createBtn": "Подать заявку",
+      "filters": {
+        "status": "Статус",
+        "startDate": "Дата начала",
+        "endDate": "Дата окончания",
+        "allTickets": "Все заявки"
+      },
+      "statusLabel": {
+        "open": "Открыта",
+        "inProgress": "В обработке",
+        "resolved": "Решена",
+        "closed": "Закрыта"
+      },
+      "ticket": {
+        "createdAt": "Создана:",
+        "updatedAt": "Изменена:",
+        "details": "Детали",
+        "ratingEmpty": "Оценка не выставлена",
+        "ratingAfter": "Оценка после решения"
+      },
+      "loadError": "Не удалось загрузить историю заявок.",
+      "empty": "Заявки не найдены."
+    },
+    "create": {
+      "pageTitle": "Подать заявку",
+      "newTicket": "Новая заявка",
+      "back": "Назад",
+      "chooseTopic": "Выберите тематику обращения",
+      "fieldsCount": "{count} полей для заполнения",
+      "topics": {
+        "TECH": "Технические проблемы",
+        "TARIFF": "Вопросы по тарифам",
+        "FINANCE": "Финансовые вопросы",
+        "OTHER": "Другое"
+      },
+      "form": {
+        "subject": "Тема",
+        "subjectPlaceholder": "Кратко опишите проблему",
+        "priority": "Приоритет",
+        "priorityHigh": "Высокий",
+        "priorityMedium": "Средний",
+        "priorityLow": "Низкий",
+        "financeType": "Тип обращения",
+        "billQuestion": "Вопрос по счёту",
+        "refund": "Возврат",
+        "debitError": "Ошибка списания",
+        "description": "Описание",
+        "descriptionPlaceholder": "Подробно опишите ситуацию",
+        "submit": "Отправить",
+        "submitting": "Отправка...",
+        "submitError": "Не удалось отправить заявку. Попробуйте снова."
+      }
+    },
+    "details": {
+      "back": "Назад",
+      "notFound": "Заявка не найдена",
+      "notFoundHint": "Проверьте ссылку или вернитесь к списку заявок.",
+      "toList": "К списку",
+      "loadError": "Не удалось загрузить заявку",
+      "retry": "Повторить",
+      "createdAt": "Дата подачи",
+      "status": "Статус",
+      "description": "Описание",
+      "resolution": "Резолюция",
+      "rating": "Оценка",
+      "yourRating": "Ваша оценка",
+      "ratingLocked": "Оценка станет доступна после статуса «Решена».",
+      "ratingError": "Не удалось сохранить оценку. Попробуйте снова.",
+      "noSubject": "Без темы",
+      "ticketTitle": "Заявка #{number}",
+      "ticketTitleNoNum": "Заявка",
+      "connectionError": "Проверьте подключение и попробуйте снова.",
+      "category": {
+        "support": "Поддержка",
+        "TECH": "Технические проблемы",
+        "TARIFF": "Вопросы по тарифам",
+        "FINANCE": "Финансовые вопросы",
+        "OTHER": "Другое"
+      }
     }
   },
   "transactions": {
@@ -311,7 +393,6 @@
       "tableAmount": "Сумма",
       "detailsBtn": "Вся детализация расходов",
       "currencyKgs": "сом"
-
     },
     "states": {
       "error": "История транзакций недоступна",
