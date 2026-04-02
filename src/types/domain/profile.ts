@@ -37,15 +37,20 @@ export interface Transaction {
   currency: string
 }
 
-export type TicketStatus = 'open' | 'in_progress' | 'closed'
+export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed'
 
 export interface Ticket {
   id: string
   title: string
+  description?: string | null
   createdAt: string
   status: TicketStatus
   category: string
+  updatedAt?: string
+  jiraIssueKey?: string | null
+  rating?: number | null
 }
+
 
 export interface TariffPlan {
   id: string

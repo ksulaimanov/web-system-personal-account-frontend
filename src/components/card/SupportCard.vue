@@ -1,22 +1,53 @@
 <script setup lang="ts">
 import { Plus, WifiOff, TicketCheck } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import type { TicketStatus } from '@/types/domain/profile'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
+import { ref, computed } from 'vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
-const emit  = defineEmits<{ (e: 'create-ticket'): void }>()
+const router = useRouter()
+const emit = defineEmits<{
+  (e: 'create-ticket'): void
+}>()
+const showAllTickets = ref(false)
 
 function badgeText(s: TicketStatus): string {
-  if (s === 'open')        return 'Открыта'
-  if (s === 'in_progress') return 'В обработке'
-  return 'Закрыта'
+  if (s === 'open')        return t('tickets.card.status.open')
+  if (s === 'in_progress') return t('tickets.card.status.inProgress')
+  if (s === 'resolved')    return t('tickets.card.status.resolved')
+  if (s === 'closed')    return t('tickets.card.status.closed')
+
+  return t('tickets.card.status.open')
 }
+
+const visibleTickets = computed(() => {
+  if (showAllTickets.value) {
+    return store.tickets
+  }
+  return store.tickets.slice(0, 4)
+})
 
 function badgeClass(s: TicketStatus): string {
   if (s === 'open')        return 'badge--open'
   if (s === 'in_progress') return 'badge--progress'
-  return 'badge--closed'
+  if (s === 'resolved')    return 'badge--resolved'
+  if (s === 'closed')      return 'badge--closed'
+  return 'badge--open'
+}
+
+function openTicket(ticketId: string) {
+  router.push({
+    name: ROUTE_NAMES.PROFILE,
+    query: {
+      tab: 'tickets',
+      ticketId,
+    },
+  })
 }
 
 function formatDate(iso: string): string {
@@ -30,14 +61,14 @@ function formatDate(iso: string): string {
   <section class="card">
 
     <div class="section-head">
-      <h2 class="section-title">Поддержка</h2>
+      <h2 class="section-title">{{ t('tickets.card.title') }}</h2>
       <button class="btn-primary" type="button" @click="emit('create-ticket')">
         <Plus :size="15" />
-        Подать заявку
+        {{ t('tickets.card.createBtn') }}
       </button>
     </div>
 
-    <div v-if="store.ticketsState === 'loading'" class="list">
+    <div v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'" class="list">
       <div v-for="n in 3" :key="n" class="ticket-row">
         <div style="flex:1">
           <SkeletonBlock width="200px" height="14px" style="margin-bottom:6px" />
@@ -49,24 +80,36 @@ function formatDate(iso: string): string {
 
     <div v-else-if="store.ticketsState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="22" class="err-icon" />
-      <span>Поддержка временно недоступна</span>
+      <span>{{ t('tickets.states.error') }}</span>
     </div>
 
     <div v-else-if="store.tickets.length === 0" class="block-msg">
       <TicketCheck :size="28" />
-      <span>Активных заявок нет</span>
+      <span>{{ t('tickets.states.empty') }}</span>
     </div>
 
     <div v-else class="list">
-      <div v-for="ticket in store.tickets" :key="ticket.id" class="ticket-row">
+      <div
+          v-for="ticket in visibleTickets"
+          :key="ticket.id"
+          class="ticket-row"
+          @click="openTicket(ticket.id)"
+      >
         <div class="ticket-info">
           <div class="ticket-title">{{ ticket.title }}</div>
-          <div class="ticket-date">Создана: {{ formatDate(ticket.createdAt) }}</div>
+          <div class="ticket-date">{{ t('tickets.card.createdAt', { date: formatDate(ticket.createdAt) }) }}</div>
         </div>
         <span class="badge" :class="badgeClass(ticket.status)">
           {{ badgeText(ticket.status) }}
         </span>
       </div>
+    </div>
+    <div v-if="store.tickets.length > 4" class="show-more">
+      <button class="show-more-btn" @click="showAllTickets = !showAllTickets">
+        {{ showAllTickets
+          ? 'Скрыть'
+          : `Показать все (${store.tickets.length})` }}
+      </button>
     </div>
 
   </section>
@@ -74,11 +117,25 @@ function formatDate(iso: string): string {
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
-  padding: 22px 24px;
+  padding: 22px 20px;
+}
+
+.show-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.show-more-btn {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .section-head {
@@ -92,7 +149,7 @@ function formatDate(iso: string): string {
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin: 0;
 }
 
@@ -114,28 +171,29 @@ function formatDate(iso: string): string {
 }
 .btn-primary:hover { background: #1d4ed8; }
 
-.list { display: flex; flex-direction: column; gap: 10px; }
+.list { display: flex; flex-direction: column; gap: 12px; }
 
 .ticket-row {
-  border: 1px solid #eef2f7;
+  border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: #fff;
+  background: var(--card);
 }
 
 .ticket-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
-  color: #0f172a;
-  margin-bottom: 4px;
+  color: var(--card-foreground);
+  margin-bottom: 5px;
 }
+
 .ticket-date {
-  font-size: 12px;
-  color: #64748b;
+  font-size: 13px;
+  color: var(--muted-foreground);
 }
 
 .badge {
@@ -151,6 +209,16 @@ function formatDate(iso: string): string {
 .badge--progress { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
 .badge--closed   { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
 
+.ticket-row {
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ticket-row:hover {
+  background: #f8fafc;
+  border-color: #2563eb;
+}
+
 .block-msg {
   display: flex;
   flex-direction: column;
@@ -158,10 +226,21 @@ function formatDate(iso: string): string {
   justify-content: center;
   gap: 8px;
   padding: 32px 0;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
 }
 
+.badge--resolved {
+  background: #dcfce7;
+  color: #16a34a;
+  border-color: #86efac;
+}
+
 .block-msg--error .err-icon { color: #f97316; }
+
+html.dark .ticket-row:hover {
+  background: var(--card);
+  border-color: var(--border);
+}
 </style>

@@ -1,0 +1,432 @@
+{
+  "profile": {
+    "header": {
+      "title": "Личный кабинет",
+      "logout": "Выход"
+    },
+    "navAriaLabel": "Навигация по разделам",
+    "settingsPanelAriaLabel": "Настройки",
+    "tabs": {
+      "home": "Главная",
+      "services": "Услуги",
+      "tickets": "Заявки",
+      "details": "Детализация",
+      "settings": "Настройки"
+    },
+    "stub": {
+      "inProgress": "Раздел находится в разработке"
+    }
+  },
+  "settings": {
+    "page": {
+      "loadingTitle": "Загрузка настроек",
+      "errorTitle": "Не удалось открыть настройки",
+      "errorDescription": "Произошла ошибка первичной инициализации. Попробуйте снова.",
+      "missingPhone": "Не удалось определить номер телефона для инициализации настроек.",
+      "retryBtn": "Повторить"
+    },
+    "language": {
+      "title": "Язык интерфейса",
+      "description": "Выберите предпочитаемый язык",
+      "optionRu": "Русский",
+      "optionKy": "Кыргызский",
+      "optionEn": "English",
+      "saved": "Язык сохранен"
+    },
+    "password": {
+      "title": "Пароль",
+      "description": "Установите или измените пароль для входа",
+      "sectionAriaLabel": "Настройки пароля",
+      "modeSwitchAriaLabel": "Режим формы пароля",
+      "modeSet": "Установить",
+      "modeChange": "Сменить",
+      "setTitle": "Установить пароль",
+      "changeTitle": "Сменить пароль",
+      "currentPasswordLabel": "Текущий пароль",
+      "newPasswordLabel": "Новый пароль",
+      "confirmNewPasswordLabel": "Подтвердите новый пароль",
+      "currentPasswordPlaceholder": "Введите текущий пароль",
+      "newPasswordPlaceholder": "Введите новый пароль",
+      "confirmNewPasswordPlaceholder": "Введите новый пароль еще раз",
+      "setSubmit": "Сохранить пароль",
+      "changeSubmit": "Обновить пароль",
+      "setSubmitLoading": "Сохранение...",
+      "changeSubmitLoading": "Обновление...",
+      "showPassword": "Показать пароль",
+      "hidePassword": "Скрыть пароль",
+      "newPasswordHintPlaceholder": "Минимум 8 символов",
+      "confirmPasswordShortLabel": "Подтвердите пароль",
+      "confirmPasswordShortPlaceholder": "Введите новый пароль еще раз",
+      "saveSubmit": "Сохранить пароль",
+      "errors": {
+        "required": "Поле обязательно для заполнения",
+        "minLength": "Пароль должен содержать минимум {min} символов",
+        "mismatch": "Пароли не совпадают"
+      }
+    },
+    "email": {
+      "title": "Email",
+      "description": "Управление адресом электронной почты",
+      "sectionAriaLabel": "Настройки email",
+      "startFormAriaLabel": "Форма изменения email",
+      "otpFormAriaLabel": "Форма подтверждения email по коду",
+      "currentPasswordLabel": "Текущий пароль",
+      "currentPasswordPlaceholder": "Введите текущий пароль",
+      "newEmailLabel": "Новый email",
+      "startSubmit": "Сохранить email",
+      "startSubmitLoading": "Сохранение...",
+      "otpTitle": "Подтверждение email",
+      "otpLabel": "Код подтверждения",
+      "otpPlaceholder": "000000",
+      "otpSubmit": "Подтвердить email",
+      "otpSubmitLoading": "Проверка...",
+      "errors": {
+        "required": "Поле обязательно для заполнения",
+        "invalidEmail": "Введите корректный email",
+        "otpLength": "Код должен содержать {length} цифр"
+      }
+    },
+    "theme": {
+      "title": "Тема оформления",
+      "description": "Выберите светлую или тёмную тему",
+      "optionLight": "Светлая",
+      "optionDark": "Тёмная",
+      "saved": "Тема сохранена"
+    },
+    "security": {
+      "password": {
+        "title": "Смена пароля",
+        "description": "Обновите пароль от личного кабинета",
+        "currentLabel": "Текущий пароль",
+        "currentPlaceholder": "Введите текущий пароль",
+        "newLabel": "Новый пароль",
+        "newPlaceholder": "Введите новый пароль",
+        "confirmLabel": "Подтвердите пароль",
+        "confirmPlaceholder": "Повторите новый пароль",
+        "saveBtn": "Сохранить пароль",
+        "savingBtn": "Сохранение..."
+      },
+      "email": {
+        "title": "Смена Email",
+        "description": "Привяжите новый адрес электронной почты",
+        "passwordLabel": "Текущий пароль",
+        "passwordPlaceholder": "Введите пароль для подтверждения",
+        "newEmailLabel": "Новый Email",
+        "newEmailPlaceholder": "Введите новый email",
+        "saveBtn": "Сменить Email",
+        "savingBtn": "Отправка..."
+      },
+      "success": {
+        "generic": "Изменения сохранены",
+        "passwordSet": "Пароль успешно установлен",
+        "passwordChanged": "Пароль успешно изменён",
+        "emailChangeStarted": "Код подтверждения отправлен на новый Email",
+        "emailChangeConfirmed": "Email успешно подтверждён",
+        "emailChanged": "Email успешно изменён"
+      },
+      "errors": {
+        "currentPasswordInvalid": "Неверный текущий пароль",
+        "emailAlreadyUsed": "Этот Email уже занят",
+        "otpInvalid": "Неверный код подтверждения",
+        "otpExpired": "Код подтверждения истёк",
+        "otpAttemptsExceeded": "Превышено число попыток. Запросите новый код",
+        "validationError": "Проверьте правильность введённых данных",
+        "businessError": "Не удалось выполнить операцию",
+        "unauthorized": "Сессия истекла. Войдите снова",
+        "serverError": "Ошибка сервера. Попробуйте позже",
+        "networkError": "Нет соединения. Проверьте интернет",
+        "unknownError": "Неизвестная ошибка. Попробуйте позже",
+        "newPasswordRequired": "Введите новый пароль",
+        "passwordTooShort": "Пароль должен содержать не менее 6 символов",
+        "passwordMismatch": "Пароли не совпадают"
+      }
+    }
+  },
+  "login": {
+    "phone": {
+      "title": "Вход в личный кабинет",
+      "subtitle": "Введите номер телефона для входа",
+      "fieldLabel": "Номер телефона",
+      "submitBtn": "Продолжить",
+      "supportText": "Нет доступа к номеру?",
+      "supportLink": "Обратитесь в поддержку",
+      "showTestNumbers": "Показать тестовые номера",
+      "hideTestNumbers": "Скрыть тестовые номера"
+    },
+    "email": {
+      "title": "Добро пожаловать!",
+      "subtitle": "Это ваш первый вход. Пожалуйста, укажите ваш Email для получения кодов подтверждения",
+      "fieldLabel": "Email адрес",
+      "submitBtn": "Продолжить",
+      "submitBtnLoading": "Отправка...",
+      "infoText": "Email будет использоваться для восстановления доступа и получения важных уведомлений"
+    },
+    "method": {
+      "title": "Выберите способ входа",
+      "subtitle": "Как вы хотите войти в систему?",
+      "emailTitle": "OTP код на Email",
+      "emailDescWithEmail": "Получите код на почту",
+      "emailDescWithoutEmail": "Укажите email для получения кода",
+      "telegramTitle": "Получить код в Telegram",
+      "telegramDesc": "Код придёт в Telegram-бот",
+      "passwordTitle": "Вход по паролю",
+      "passwordDesc": "Используйте установленный пароль",
+      "telegramNotLinked": "Ваш Telegram ещё не привязан.",
+      "telegramLinkBtn": "Привязать Telegram",
+      "telegramRetryBtn": "Я зарегистрировался — получить код",
+      "backBtn": "Назад"
+    },
+    "otp": {
+      "titleEmail": "Код отправлен на Email",
+      "titleTelegram": "Код отправлен в Telegram",
+      "subtitleEmail": "Проверьте почту и введите код подтверждения",
+      "subtitleTelegram": "Проверьте сообщения в Telegram боте",
+      "fieldLabel": "Код подтверждения",
+      "submitBtn": "Войти",
+      "submitBtnLoading": "Проверка...",
+      "submitBtnLocked": "Подождите {time}",
+      "passwordBtn": "Войти по паролю",
+      "alternativeBtn": "Войти другим способом",
+      "backBtn": "Назад",
+      "resendTimer": "Повторная отправка через {time}",
+      "resendBtn": "Отправить код повторно",
+      "resendBtnLoading": "Отправка...",
+      "tooManyAttemptsLocked": "Слишком много неверных попыток. {time}"
+    },
+    "password": {
+      "title": "Введите пароль",
+      "subtitle": "Введите пароль от личного кабинета",
+      "fieldLabel": "Пароль",
+      "placeholder": "Введите пароль",
+      "submitBtn": "Войти",
+      "submitBtnLoading": "Вход...",
+      "backBtn": "Назад"
+    },
+    "errors": {
+      "networkError": "Ошибка сети. Проверьте интернет.",
+      "serverError": "Ошибка сервера. Попробуйте позже.",
+      "unknownError": "Неизвестная ошибка. Попробуйте позже.",
+      "channelNotDetermined": "Не удалось определить канал отправки",
+      "badRequest": "Введите корректный email",
+      "emailAlreadyUsed": "Этот email уже используется",
+      "serviceUnavailable": "Сервис временно недоступен. Попробуйте позже.",
+      "tooManyAttempts": "Слишком много попыток. Попробуйте позже.",
+      "validationError": "Введите корректный email",
+      "invalidPhone": "Поддерживаются только номера NurTelecom с кодом 500-509 или 700-709",
+      "phoneNotFound": "Номер не найден. Проверьте правильность ввода.",
+      "phoneFormat": "Введите номер в формате +996 и проверьте код оператора",
+      "invalidOtp": "Неверный код",
+      "otpExpired": "Код истёк",
+      "otpVerifyError": "Ошибка проверки",
+      "emailRequired": "Сначала укажите email",
+      "telegramNotLinked": "Telegram не привязан",
+      "otpSendError": "Не удалось отправить код",
+      "resendError": "Ошибка отправки",
+      "invalidPassword": "Неверный пароль",
+      "sendCodeFailed": "Не удалось отправить код. Проверьте данные и попробуйте снова."
+    }
+  },
+  "dashboard": {
+    "balance": {
+      "label": "Баланс",
+      "hint": "Доступно для использования",
+      "error": "Баланс недоступен",
+      "noData": "Нет данных о балансе"
+    },
+    "tariff": {
+      "label": "Тарифный план",
+      "price": "Стоимость: {price} сом/мес",
+      "nextCharge": "Следующее списание: {date}",
+      "changeBtn": "Изменить тариф",
+      "error": "Тариф недоступен",
+      "noData": "Тариф не подключён"
+    },
+    "tickets": {
+      "label": "Активные заявки",
+      "zeroSub": "Нет активных заявок",
+      "activeSub": "Требуют внимания",
+      "goToSupportBtn": "Перейти в поддержку",
+      "error": "Заявки недоступны"
+    },
+    "tariffModal": {
+      "title": "Выберите тарифный план",
+      "closeAriaLabel": "Закрыть",
+      "loading": "Загрузка тарифов...",
+      "empty": "Нет доступных тарифов",
+      "noDescription": "Без описания",
+      "currency": "сом",
+      "submitting": "Отправляем...",
+      "errorLoad": "Не удалось загрузить доступные тарифы.",
+      "errorChange": "Не удалось отправить заявку на смену тарифа."
+    }
+  },
+  "services": {
+    "page": {
+      "title": "Управление услугами",
+      "subtitle": "Подключайте и отключайте дополнительные услуги",
+      "currency": "сом/мес"
+    },
+    "summary": {
+      "activeCount": "Активных услуг",
+      "totalCost": "Итого за услуги",
+      "currency": "сом/мес"
+    },
+    "card": {
+      "title": "Подключённые услуги",
+      "allServicesBtn": "Все услуги",
+      "currency": "сом/мес"
+    },
+    "states": {
+      "loading": "Загрузка...",
+      "errorPage": "Не удалось загрузить услуги",
+      "errorCard": "Услуги временно недоступны",
+      "retryBtn": "Попробовать снова",
+      "emptyCategories": "Нет доступных категорий",
+      "emptyCategoryItems": "В этой категории нет услуг",
+      "emptyEnabled": "Нет подключённых услуг"
+    }
+  },
+  "tickets": {
+    "card": {
+      "title": "Поддержка",
+      "createBtn": "Подать заявку",
+      "createdAt": "Создана: {date}",
+      "status": {
+        "open": "Открыта",
+        "inProgress": "В обработке",
+        "closed": "Закрыта",
+        "resolved": "Решена"
+      }
+    },
+    "states": {
+      "error": "Поддержка временно недоступна",
+      "empty": "Активных заявок нет"
+    },
+    "page": {
+      "title": "История заявок",
+      "createBtn": "Подать заявку",
+      "filters": {
+        "status": "Статус",
+        "startDate": "Дата начала",
+        "endDate": "Дата окончания",
+        "allTickets": "Все заявки"
+      },
+      "statusLabel": {
+        "open": "Открыта",
+        "inProgress": "В обработке",
+        "resolved": "Решена",
+        "closed": "Закрыта"
+      },
+      "ticket": {
+        "createdAt": "Создана:",
+        "updatedAt": "Изменена:",
+        "details": "Детали",
+        "ratingEmpty": "Оценка не выставлена",
+        "ratingAfter": "Оценка после решения"
+      },
+      "loadError": "Не удалось загрузить историю заявок.",
+      "empty": "Заявки не найдены."
+    },
+    "create": {
+      "pageTitle": "Подать заявку",
+      "newTicket": "Новая заявка",
+      "back": "Назад",
+      "chooseTopic": "Выберите тематику обращения",
+      "fieldsCount": "{count} полей для заполнения",
+      "topics": {
+        "TECH": "Технические проблемы",
+        "TARIFF": "Вопросы по тарифам",
+        "FINANCE": "Финансовые вопросы",
+        "OTHER": "Другое"
+      },
+      "form": {
+        "subject": "Тема",
+        "subjectPlaceholder": "Кратко опишите проблему",
+        "priority": "Приоритет",
+        "priorityHigh": "Высокий",
+        "priorityMedium": "Средний",
+        "priorityLow": "Низкий",
+        "financeType": "Тип обращения",
+        "billQuestion": "Вопрос по счёту",
+        "refund": "Возврат",
+        "debitError": "Ошибка списания",
+        "description": "Описание",
+        "descriptionPlaceholder": "Подробно опишите ситуацию",
+        "submit": "Отправить",
+        "submitting": "Отправка...",
+        "submitError": "Не удалось отправить заявку. Попробуйте снова."
+      }
+    },
+    "details": {
+      "back": "Назад",
+      "notFound": "Заявка не найдена",
+      "notFoundHint": "Проверьте ссылку или вернитесь к списку заявок.",
+      "toList": "К списку",
+      "loadError": "Не удалось загрузить заявку",
+      "retry": "Повторить",
+      "createdAt": "Дата подачи",
+      "status": "Статус",
+      "description": "Описание",
+      "resolution": "Резолюция",
+      "rating": "Оценка",
+      "yourRating": "Ваша оценка",
+      "ratingLocked": "Оценка станет доступна после статуса «Решена».",
+      "ratingError": "Не удалось сохранить оценку. Попробуйте снова.",
+      "noSubject": "Без темы",
+      "ticketTitle": "Заявка #{number}",
+      "ticketTitleNoNum": "Заявка",
+      "connectionError": "Проверьте подключение и попробуйте снова.",
+      "category": {
+        "support": "Поддержка",
+        "TECH": "Технические проблемы",
+        "TARIFF": "Вопросы по тарифам",
+        "FINANCE": "Финансовые вопросы",
+        "OTHER": "Другое"
+      }
+    }
+  },
+  "transactions": {
+    "card": {
+      "title": "Последние транзакции",
+      "tableDate": "Дата",
+      "tableDesc": "Описание",
+      "tableAmount": "Сумма",
+      "detailsBtn": "Вся детализация расходов",
+      "currencyKgs": "сом"
+    },
+    "states": {
+      "error": "История транзакций недоступна",
+      "empty": "Транзакций пока нет"
+    }
+  },
+  "catalog": {
+    "безопасность": "Безопасность",
+    "облачные_сервисы": "Облачные сервисы",
+    "развлечения": "Развлечения",
+    "связь": "Связь",
+    "антивирус_касперского": "Антивирус Касперского",
+    "защита_от_вирусов_и_вредоносного_по": "Защита от вирусов и вредоносного ПО",
+    "родительский_контроль": "Родительский контроль",
+    "контроль_доступа_детей_к_интернету": "Контроль доступа детей к интернету",
+    "защита_от_спама": "Защита от спама",
+    "фильтрация_спамсообщений": "Фильтрация спам-сообщений",
+    "облачное_хранилище_50_гб": "Облачное хранилище 50 ГБ",
+    "хранение_файлов_в_облаке": "Хранение файлов в облаке",
+    "облачное_хранилище_200_гб": "Облачное хранилище 200 ГБ",
+    "расширенное_хранилище_файлов": "Расширенное хранилище файлов",
+    "резервное_копирование": "Резервное копирование",
+    "автоматическое_резервное_копирование_данных": "Автоматическое резервное копирование данных",
+    "музыкальный_сервис": "Музыкальный сервис",
+    "доступ_к_миллионам_треков": "Доступ к миллионам треков",
+    "видеосервис_premium": "Видеосервис Premium",
+    "фильмы_и_сериалы_без_рекламы": "Фильмы и сериалы без рекламы",
+    "игровая_подписка": "Игровая подписка",
+    "доступ_к_библиотеке_игр": "Доступ к библиотеке игр",
+    "определитель_номера": "Определитель номера",
+    "определение_входящих_номеров": "Определение входящих номеров",
+    "автоответчик": "Автоответчик",
+    "автоматический_ответ_на_звонки": "Автоматический ответ на звонки",
+    "переадресация_вызовов": "Переадресация вызовов",
+    "перенаправление_звонков_на_другой_номер": "Перенаправление звонков на другой номер"
+  }
+}

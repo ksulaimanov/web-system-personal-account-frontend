@@ -37,6 +37,36 @@ const router = createRouter({
             name: ROUTE_NAMES.PROFILE,
             component: () => import('@/pages/profile/ProfilePage.vue'),
             meta: { requiresAuth: true }
+        },
+        {
+            path: '/support',
+            redirect: {
+                name: ROUTE_NAMES.PROFILE,
+                query: { tab: 'tickets' }
+            }
+        },
+        {
+            path: '/support/tickets',
+            redirect: {
+                name: ROUTE_NAMES.PROFILE,
+                query: { tab: 'tickets' }
+            }
+        },
+        {
+            path: '/support/tickets/create',
+            name: ROUTE_NAMES.SUPPORT_TICKET_CREATE,
+            component: () => import('@/pages/support/SupportTicketCreatePage.vue'),
+            meta: { requiresAuth: true }
+        },
+        {
+            path: '/support/tickets/:id',
+            redirect: (to) => ({
+                name: ROUTE_NAMES.PROFILE,
+                query: {
+                    tab: 'tickets',
+                    ticketId: String(to.params.id ?? '')
+                }
+            })
         }
     ]
 })

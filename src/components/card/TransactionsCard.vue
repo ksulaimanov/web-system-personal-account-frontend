@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { WifiOff, ReceiptText } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'go-to-details'): void }>()
 
@@ -11,7 +13,7 @@ function formatAmount(amount: number): string {
 }
 
 function formatCurrency(currency: string): string {
-  return currency === 'KGS' ? 'сом' : currency
+  return currency === 'KGS' ? t('transactions.card.currencyKgs') : currency
 }
 </script>
 
@@ -19,14 +21,14 @@ function formatCurrency(currency: string): string {
   <section class="card">
 
     <div class="section-head">
-      <h2 class="section-title">Последние транзакции</h2>
+      <h2 class="section-title">{{ t('transactions.card.title') }}</h2>
     </div>
 
-    <template v-if="store.transactionsState === 'loading'">
+    <template v-if="store.transactionsState === 'idle' || store.transactionsState === 'loading'">
       <div class="table-head">
-        <span>Дата</span>
-        <span>Описание</span>
-        <span class="right">Сумма</span>
+        <span>{{ t('transactions.card.tableDate') }}</span>
+        <span>{{ t('transactions.card.tableDesc') }}</span>
+        <span class="right">{{ t('transactions.card.tableAmount') }}</span>
       </div>
       <div v-for="n in 4" :key="n" class="row row--skeleton">
         <SkeletonBlock width="90px"  height="14px" />
@@ -37,19 +39,19 @@ function formatCurrency(currency: string): string {
 
     <div v-else-if="store.transactionsState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="22" class="err-icon" />
-      <span>История транзакций недоступна</span>
+      <span>{{ t('transactions.states.error') }}</span>
     </div>
 
     <div v-else-if="store.transactions.length === 0" class="block-msg">
       <ReceiptText :size="28" />
-      <span>Транзакций пока нет</span>
+      <span>{{ t('transactions.states.empty') }}</span>
     </div>
 
     <template v-else>
       <div class="table-head">
-        <span>Дата</span>
-        <span>Описание</span>
-        <span class="right">Сумма</span>
+        <span>{{ t('transactions.card.tableDate') }}</span>
+        <span>{{ t('transactions.card.tableDesc') }}</span>
+        <span class="right">{{ t('transactions.card.tableAmount') }}</span>
       </div>
       <div v-for="tr in store.transactions" :key="tr.id" class="row">
         <div class="cell date-cell">{{ tr.date }}</div>
@@ -60,7 +62,7 @@ function formatCurrency(currency: string): string {
       </div>
 
       <button class="details-btn" type="button" @click="emit('go-to-details')">
-        Вся детализация расходов
+        {{ t('transactions.card.detailsBtn') }}
       </button>
     </template>
 
@@ -69,8 +71,8 @@ function formatCurrency(currency: string): string {
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 22px 24px;
@@ -85,7 +87,7 @@ function formatCurrency(currency: string): string {
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--card-foreground);
   margin: 0;
 }
 
@@ -94,7 +96,7 @@ function formatCurrency(currency: string): string {
   grid-template-columns: 130px 1fr 150px;
   gap: 12px;
   padding: 10px 12px;
-  color: #64748b;
+  color: var(--muted-foreground);
   font-weight: 600;
   font-size: 12px;
   text-transform: uppercase;
@@ -106,21 +108,21 @@ function formatCurrency(currency: string): string {
   grid-template-columns: 130px 1fr 150px;
   gap: 12px;
   padding: 14px 12px;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--border);
   align-items: center;
 }
 
 .row--skeleton {
   display: flex;
   gap: 12px;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--border);
   padding: 14px 12px;
   align-items: center;
 }
 
-.cell { font-size: 14px; color: #0f172a; }
-.date-cell  { color: #64748b; font-size: 13px; }
-.desc-cell  { color: #0f172a; }
+.cell { font-size: 14px; color: var(--card-foreground); }
+.date-cell  { color: var(--muted-foreground); font-size: 13px; }
+.desc-cell  { color: var(--card-foreground); }
 .amount-cell { font-weight: 600; }
 .right      { text-align: right; }
 .pos        { color: #16a34a; }
@@ -149,7 +151,7 @@ function formatCurrency(currency: string): string {
   justify-content: center;
   gap: 8px;
   padding: 32px 0;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
 }

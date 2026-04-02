@@ -1,0 +1,432 @@
+{
+  "profile": {
+    "header": {
+      "title": "Personal account",
+      "logout": "Log out"
+    },
+    "navAriaLabel": "Section navigation",
+    "settingsPanelAriaLabel": "Settings",
+    "tabs": {
+      "home": "Home",
+      "services": "Services",
+      "tickets": "Tickets",
+      "details": "Details",
+      "settings": "Settings"
+    },
+    "stub": {
+      "inProgress": "This section is under development"
+    }
+  },
+  "settings": {
+    "page": {
+      "loadingTitle": "Loading settings",
+      "errorTitle": "Failed to open settings",
+      "errorDescription": "Primary initialization failed. Please try again.",
+      "missingPhone": "Phone number is unavailable for settings initialization.",
+      "retryBtn": "Retry"
+    },
+    "language": {
+      "title": "Interface language",
+      "description": "Choose your preferred language",
+      "optionRu": "Russian",
+      "optionKy": "Kyrgyz",
+      "optionEn": "English",
+      "saved": "Language saved"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Set or change the password used to sign in",
+      "sectionAriaLabel": "Password settings",
+      "modeSwitchAriaLabel": "Password form mode",
+      "modeSet": "Set",
+      "modeChange": "Change",
+      "setTitle": "Set password",
+      "changeTitle": "Change password",
+      "currentPasswordLabel": "Current password",
+      "newPasswordLabel": "New password",
+      "confirmNewPasswordLabel": "Confirm new password",
+      "currentPasswordPlaceholder": "Enter current password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmNewPasswordPlaceholder": "Repeat new password",
+      "setSubmit": "Save password",
+      "changeSubmit": "Update password",
+      "setSubmitLoading": "Saving...",
+      "changeSubmitLoading": "Updating...",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "newPasswordHintPlaceholder": "Minimum 8 characters",
+      "confirmPasswordShortLabel": "Confirm password",
+      "confirmPasswordShortPlaceholder": "Enter password again",
+      "saveSubmit": "Save password",
+      "errors": {
+        "required": "This field is required",
+        "minLength": "Password must contain at least {min} characters",
+        "mismatch": "Passwords do not match"
+      }
+    },
+    "email": {
+      "title": "Email",
+      "description": "Manage email address with OTP confirmation.",
+      "sectionAriaLabel": "Email settings",
+      "startFormAriaLabel": "Email change form",
+      "otpFormAriaLabel": "Email OTP confirmation form",
+      "currentPasswordLabel": "Current password",
+      "currentPasswordPlaceholder": "Enter current password",
+      "newEmailLabel": "New email",
+      "startSubmit": "Save email",
+      "startSubmitLoading": "Saving...",
+      "otpTitle": "Confirm email",
+      "otpLabel": "Verification code",
+      "otpPlaceholder": "000000",
+      "otpSubmit": "Confirm email",
+      "otpSubmitLoading": "Verifying...",
+      "errors": {
+        "required": "This field is required",
+        "invalidEmail": "Enter a valid email",
+        "otpLength": "Code must contain {length} digits"
+      }
+    },
+    "theme": {
+      "title": "Appearance",
+      "description": "Choose light or dark theme",
+      "optionLight": "Light",
+      "optionDark": "Dark",
+      "saved": "Theme saved"
+    },
+    "security": {
+      "password": {
+        "title": "Change Password",
+        "description": "Update your account password",
+        "currentLabel": "Current password",
+        "currentPlaceholder": "Enter current password",
+        "newLabel": "New password",
+        "newPlaceholder": "Enter new password",
+        "confirmLabel": "Confirm password",
+        "confirmPlaceholder": "Repeat new password",
+        "saveBtn": "Save password",
+        "savingBtn": "Saving..."
+      },
+      "email": {
+        "title": "Change Email",
+        "description": "Link a new email address",
+        "passwordLabel": "Current password",
+        "passwordPlaceholder": "Enter password to confirm",
+        "newEmailLabel": "New Email",
+        "newEmailPlaceholder": "Enter new email",
+        "saveBtn": "Change Email",
+        "savingBtn": "Sending..."
+      },
+      "success": {
+        "generic": "Changes saved",
+        "passwordSet": "Password successfully set",
+        "passwordChanged": "Password successfully changed",
+        "emailChangeStarted": "Confirmation code sent to your new Email",
+        "emailChangeConfirmed": "Email successfully confirmed",
+        "emailChanged": "Email successfully changed"
+      },
+      "errors": {
+        "currentPasswordInvalid": "Current password is incorrect",
+        "emailAlreadyUsed": "This Email is already taken",
+        "otpInvalid": "Invalid confirmation code",
+        "otpExpired": "Confirmation code has expired",
+        "otpAttemptsExceeded": "Too many attempts. Please request a new code",
+        "validationError": "Please check the entered data",
+        "businessError": "Unable to complete the operation",
+        "unauthorized": "Session expired. Please sign in again",
+        "serverError": "Server error. Please try again later",
+        "networkError": "No connection. Check your internet",
+        "unknownError": "Unknown error. Please try again later",
+        "newPasswordRequired": "Please enter a new password",
+        "passwordTooShort": "Password must be at least 6 characters",
+        "passwordMismatch": "Passwords do not match"
+      }
+    }
+  },
+  "login": {
+    "phone": {
+      "title": "Sign in to your account",
+      "subtitle": "Enter your phone number to sign in",
+      "fieldLabel": "Phone number",
+      "submitBtn": "Continue",
+      "supportText": "No access to your number?",
+      "supportLink": "Contact support",
+      "showTestNumbers": "Show test numbers",
+      "hideTestNumbers": "Hide test numbers"
+    },
+    "email": {
+      "title": "Welcome!",
+      "subtitle": "This is your first sign-in. Please provide your Email to receive verification codes",
+      "fieldLabel": "Email address",
+      "submitBtn": "Continue",
+      "submitBtnLoading": "Sending...",
+      "infoText": "Your email will be used for account recovery and important notifications"
+    },
+    "method": {
+      "title": "Choose sign-in method",
+      "subtitle": "How would you like to sign in?",
+      "emailTitle": "OTP code via Email",
+      "emailDescWithEmail": "Receive a code to your inbox",
+      "emailDescWithoutEmail": "Provide your email to receive a code",
+      "telegramTitle": "Get code via Telegram",
+      "telegramDesc": "Code will be sent to the Telegram bot",
+      "passwordTitle": "Sign in with password",
+      "passwordDesc": "Use your existing password",
+      "telegramNotLinked": "Your Telegram is not linked yet.",
+      "telegramLinkBtn": "Link Telegram",
+      "telegramRetryBtn": "I registered — get code",
+      "backBtn": "Back"
+    },
+    "otp": {
+      "titleEmail": "Code sent to Email",
+      "titleTelegram": "Code sent to Telegram",
+      "subtitleEmail": "Check your inbox and enter the verification code",
+      "subtitleTelegram": "Check messages in the Telegram bot",
+      "fieldLabel": "Verification code",
+      "submitBtn": "Sign in",
+      "submitBtnLoading": "Verifying...",
+      "submitBtnLocked": "Wait {time}",
+      "passwordBtn": "Sign in with password",
+      "alternativeBtn": "Use another method",
+      "backBtn": "Back",
+      "resendTimer": "Resend in {time}",
+      "resendBtn": "Resend code",
+      "resendBtnLoading": "Sending...",
+      "tooManyAttemptsLocked": "Too many incorrect attempts. {time}"
+    },
+    "password": {
+      "title": "Enter password",
+      "subtitle": "Enter your account password",
+      "fieldLabel": "Password",
+      "placeholder": "Enter password",
+      "submitBtn": "Sign in",
+      "submitBtnLoading": "Signing in...",
+      "backBtn": "Back"
+    },
+    "errors": {
+      "networkError": "Network error. Check your connection.",
+      "serverError": "Server error. Please try again later.",
+      "unknownError": "Unknown error. Please try again later.",
+      "channelNotDetermined": "Could not determine the delivery channel",
+      "badRequest": "Enter a valid email",
+      "emailAlreadyUsed": "This email is already in use",
+      "serviceUnavailable": "Service temporarily unavailable. Try again later.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
+      "validationError": "Enter a valid email",
+      "invalidPhone": "Only NurTelecom numbers with prefix 500-509 or 700-709 are supported",
+      "phoneNotFound": "Number not found. Please check the input.",
+      "phoneFormat": "Enter number in +996 format and verify the operator prefix",
+      "invalidOtp": "Invalid code",
+      "otpExpired": "Code has expired",
+      "otpVerifyError": "Verification error",
+      "emailRequired": "Please provide your email first",
+      "telegramNotLinked": "Telegram is not linked",
+      "otpSendError": "Failed to send code",
+      "resendError": "Send error",
+      "invalidPassword": "Incorrect password",
+      "sendCodeFailed": "Failed to send code. Check your data and try again."
+    }
+  },
+  "dashboard": {
+    "balance": {
+      "label": "Balance",
+      "hint": "Available to use",
+      "error": "Balance unavailable",
+      "noData": "No balance data"
+    },
+    "tariff": {
+      "label": "Tariff plan",
+      "price": "Cost: {price} som/mo",
+      "nextCharge": "Next charge: {date}",
+      "changeBtn": "Change tariff",
+      "error": "Tariff unavailable",
+      "noData": "No tariff connected"
+    },
+    "tickets": {
+      "label": "Active tickets",
+      "zeroSub": "No active tickets",
+      "activeSub": "Require attention",
+      "goToSupportBtn": "Go to support",
+      "error": "Tickets unavailable"
+    },
+    "tariffModal": {
+      "title": "Select a tariff plan",
+      "closeAriaLabel": "Close",
+      "loading": "Loading tariffs...",
+      "empty": "No tariffs available",
+      "noDescription": "No description",
+      "currency": "som",
+      "submitting": "Submitting...",
+      "errorLoad": "Failed to load available tariffs.",
+      "errorChange": "Failed to submit tariff change request."
+    }
+  },
+  "services": {
+    "page": {
+      "title": "Manage services",
+      "subtitle": "Connect and disconnect additional services",
+      "currency": "som/mo"
+    },
+    "summary": {
+      "activeCount": "Active services",
+      "totalCost": "Total for services",
+      "currency": "som/mo"
+    },
+    "card": {
+      "title": "Connected services",
+      "allServicesBtn": "All services",
+      "currency": "som/mo"
+    },
+    "states": {
+      "loading": "Loading...",
+      "errorPage": "Failed to load services",
+      "errorCard": "Services temporarily unavailable",
+      "retryBtn": "Try again",
+      "emptyCategories": "No categories available",
+      "emptyCategoryItems": "No services in this category",
+      "emptyEnabled": "No services connected"
+    }
+  },
+  "tickets": {
+    "card": {
+      "title": "Support",
+      "createBtn": "Submit a ticket",
+      "createdAt": "Created: {date}",
+      "status": {
+        "open": "Open",
+        "inProgress": "In progress",
+        "closed": "Closed",
+        "resolved": "Resolved"
+      }
+    },
+    "states": {
+      "error": "Support temporarily unavailable",
+      "empty": "No active tickets"
+    },
+    "page": {
+      "title": "Ticket history",
+      "createBtn": "Submit a ticket",
+      "filters": {
+        "status": "Status",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "allTickets": "All tickets"
+      },
+      "statusLabel": {
+        "open": "Open",
+        "inProgress": "In progress",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "ticket": {
+        "createdAt": "Created:",
+        "updatedAt": "Updated:",
+        "details": "Details",
+        "ratingEmpty": "No rating yet",
+        "ratingAfter": "Rating after resolution"
+      },
+      "loadError": "Failed to load ticket history.",
+      "empty": "No tickets found."
+    },
+    "create": {
+      "pageTitle": "Submit a ticket",
+      "newTicket": "New ticket",
+      "back": "Back",
+      "chooseTopic": "Select a topic",
+      "fieldsCount": "{count} fields to fill",
+      "topics": {
+        "TECH": "Technical issues",
+        "TARIFF": "Tariff questions",
+        "FINANCE": "Financial questions",
+        "OTHER": "Other"
+      },
+      "form": {
+        "subject": "Subject",
+        "subjectPlaceholder": "Briefly describe the issue",
+        "priority": "Priority",
+        "priorityHigh": "High",
+        "priorityMedium": "Medium",
+        "priorityLow": "Low",
+        "financeType": "Request type",
+        "billQuestion": "Billing question",
+        "refund": "Refund",
+        "debitError": "Incorrect charge",
+        "description": "Description",
+        "descriptionPlaceholder": "Describe the situation in detail",
+        "submit": "Submit",
+        "submitting": "Submitting...",
+        "submitError": "Failed to submit the ticket. Please try again."
+      }
+    },
+    "details": {
+      "back": "Back",
+      "notFound": "Ticket not found",
+      "notFoundHint": "Check the link or return to the ticket list.",
+      "toList": "To list",
+      "loadError": "Failed to load the ticket",
+      "retry": "Retry",
+      "createdAt": "Submitted on",
+      "status": "Status",
+      "description": "Description",
+      "resolution": "Resolution",
+      "rating": "Rating",
+      "yourRating": "Your rating",
+      "ratingLocked": "Rating will be available after the ticket is resolved.",
+      "ratingError": "Failed to save rating. Please try again.",
+      "noSubject": "No subject",
+      "ticketTitle": "Ticket #{number}",
+      "ticketTitleNoNum": "Ticket",
+      "connectionError": "Check your connection and try again.",
+      "category": {
+        "support": "Support",
+        "TECH": "Technical issues",
+        "TARIFF": "Tariff questions",
+        "FINANCE": "Financial questions",
+        "OTHER": "Other"
+      }
+    }
+  },
+  "transactions": {
+    "card": {
+      "title": "Recent transactions",
+      "tableDate": "Date",
+      "tableDesc": "Description",
+      "tableAmount": "Amount",
+      "detailsBtn": "Full expense history",
+      "currencyKgs": "som"
+    },
+    "states": {
+      "error": "Transaction history unavailable",
+      "empty": "No transactions yet"
+    }
+  },
+  "catalog": {
+    "безопасность": "Security",
+    "облачные_сервисы": "Cloud services",
+    "развлечения": "Entertainment",
+    "связь": "Communication",
+    "антивирус_касперского": "Kaspersky Antivirus",
+    "защита_от_вирусов_и_вредоносного_по": "Protection from viruses and malware",
+    "родительский_контроль": "Parental control",
+    "контроль_доступа_детей_к_интернету": "Control children's internet access",
+    "защита_от_спама": "Spam protection",
+    "фильтрация_спамсообщений": "Spam message filtering",
+    "облачное_хранилище_50_гб": "Cloud storage 50 GB",
+    "хранение_файлов_в_облаке": "Store files in the cloud",
+    "облачное_хранилище_200_гб": "Cloud storage 200 GB",
+    "расширенное_хранилище_файлов": "Extended file storage",
+    "резервное_копирование": "Backup",
+    "автоматическое_резервное_копирование_данных": "Automatic data backup",
+    "музыкальный_сервис": "Music service",
+    "доступ_к_миллионам_треков": "Access to millions of tracks",
+    "видеосервис_premium": "Video service Premium",
+    "фильмы_и_сериалы_без_рекламы": "Movies and series without ads",
+    "игровая_подписка": "Gaming subscription",
+    "доступ_к_библиотеке_игр": "Access to game library",
+    "определитель_номера": "Caller ID",
+    "определение_входящих_номеров": "Identify incoming numbers",
+    "автоответчик": "Voicemail",
+    "автоматический_ответ_на_звонки": "Automatic call answering",
+    "переадресация_вызовов": "Call forwarding",
+    "перенаправление_звонков_на_другой_номер": "Redirect calls to another number"
+  }
+}

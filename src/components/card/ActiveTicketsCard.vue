@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { CircleAlert, WifiOff } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 </script>
@@ -10,7 +12,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 <template>
   <article class="card">
 
-    <template v-if="store.ticketsState === 'loading'">
+    <template v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'">
       <div class="card-head">
         <SkeletonBlock width="45px" height="45px" radius="12px" />
         <SkeletonBlock width="140px" height="16px" />
@@ -22,7 +24,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 
     <div v-else-if="store.ticketsState === 'error'" class="block-error">
       <WifiOff :size="22" class="err-icon" />
-      <span>Заявки недоступны</span>
+      <span>{{ t('dashboard.tickets.error') }}</span>
     </div>
 
     <template v-else>
@@ -30,18 +32,18 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
         <div class="icon-box icon-box--orange">
           <CircleAlert :size="20" />
         </div>
-        <span class="card-label">Активные заявки</span>
+        <span class="card-label">{{ t('dashboard.tickets.label') }}</span>
       </div>
 
       <div class="count" :class="store.activeTicketsCount === 0 ? 'count--zero' : 'count--active'">
         {{ store.activeTicketsCount }}
       </div>
       <div class="card-sub">
-        {{ store.activeTicketsCount === 0 ? 'Нет активных заявок' : 'Требуют внимания' }}
+        {{ store.activeTicketsCount === 0 ? t('dashboard.tickets.zeroSub') : t('dashboard.tickets.activeSub') }}
       </div>
 
       <button class="action-btn" type="button" @click="emit('go-to-support')">
-        Перейти в поддержку
+        {{ t('dashboard.tickets.goToSupportBtn') }}
       </button>
     </template>
 
@@ -50,8 +52,8 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 
 <style scoped>
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 24px;
@@ -80,7 +82,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 .card-label {
   font-size: 15px;
   font-weight: 400;
-  color: #64748b;
+  color: var(--muted-foreground);
 }
 
 .count {
@@ -94,7 +96,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 
 .card-sub {
   font-size: 13px;
-  color: #64748b;
+  color: var(--muted-foreground);
   margin-bottom: 20px;
   flex: 1;
 }
@@ -103,9 +105,9 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
   width: 100%;
   height: 48px;
   border-radius: 12px;
-  border: 1.5px solid #d1d9e6;
-  background: #f6f8fa;
-  color: #0f172a;
+  border: 1.5px solid var(--border);
+  background: var(--muted);
+  color: var(--card-foreground);
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
@@ -113,7 +115,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
   margin-top: auto;
 }
 .action-btn:hover {
-  background: #edf0f7;
+  background: var(--accent);
   border-color: #2563eb;
 }
 
@@ -125,7 +127,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
   gap: 8px;
   flex: 1;
   min-height: 120px;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
   text-align: center;

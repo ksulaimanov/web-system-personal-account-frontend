@@ -16,12 +16,21 @@
     --destructive-foreground: #ffffff;
     --border: rgba(0, 0, 0, 0.1);
     --input-background: #f3f3f5;
+    --input-surface: #ffffff;
+    --input-border: #dbe3f0;
+    --input-foreground: #0f172a;
+    --input-placeholder: #94a3b8;
+    --input-label-color: #1e293b;
+    --input-focus-border: #2563eb;
+    --input-focus-ring: rgba(37, 99, 235, 0.12);
     --font-weight-medium: 500;
     --font-weight-normal: 400;
     --radius: 0.625rem;
-    /* 10px */
+
 
     --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+    --brand-magenta: #f0047f;
+    --brand-magenta-soft: #ffd4ea;
 }
 
 * {
@@ -35,21 +44,28 @@ html {
 }
 
 .container {
-    max-width: 1340px;
+    max-width: 1280px;
     margin: 0 auto;
     padding: 0 20px;
 }
 
 body {
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
-        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-        "Noto Color Emoji";
-    background: var(--bg-gradient);
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
     color: var(--foreground);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
 }
 
 h1,
@@ -78,4 +94,108 @@ a:hover {
 
 .no-scrollbar::-webkit-scrollbar {
     display: none;
+}
+
+
+html.dark {
+    --background: #131416;
+    --foreground: oklch(0.985 0 0);
+    --card: #252a32;
+    --card-foreground: oklch(0.985 0 0);
+    --primary: #f8fafc;
+    --primary-foreground: oklch(0.145 0 0);
+    --muted: #252a32;
+    --muted-foreground: #94a3b8;
+    --accent: #252a32;
+    --accent-foreground: #f8fafc;
+    --destructive: #f87171;
+    --destructive-foreground: #0f172a;
+    --border: rgba(255, 255, 255, 0.1);
+    --input-background: #252a32;
+    --bg-gradient: #131416;
+}
+
+
+html.dark body {
+    background: #131416;
+    color: #e2e8f0;
+}
+
+html.dark .lk {
+    background: #131416;
+    color: #e2e8f0;
+    --input-border: #3a414d;
+    --input-foreground: #e7edf7;
+    --input-placeholder: #8ea0bb;
+    --input-label-color: #b9c5d9;
+    --input-focus-border: #f0047f;
+    --input-focus-ring: rgba(240, 4, 127, 0.18);
+    --input-surface: #252a32;
+}
+
+html.dark .header-wrapper,
+html.dark .header-top,
+html.dark .header-tabs {
+    background: #252a32;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .header-wrapper {
+    box-shadow: none;
+}
+
+html.dark .header-tabs {
+     border-top: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+html.dark .brand-title {
+    color: #f8fbff;
+}
+
+html.dark .tab {
+    color: #b8c4d8;
+}
+
+html.dark .tab:hover {
+    color: #ffe3f2;
+}
+
+html.dark .tab--active {
+    color: #ffffff;
+}
+
+html.dark .tab--active::after {
+    background: linear-gradient(90deg, #f0047f 0%, #ff4da1 100%);
+}
+
+html.dark .tab:hover::after {
+    background: rgba(240, 4, 127, 0.4);
+}
+
+html.dark .logout-btn {
+    color: #f1f5f9;
+}
+
+html.dark .logout-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .contract {
+    color: #9fb0c7;
+}
+
+
+html.dark .lk .card,
+html.dark .lk [class$="-card"],
+html.dark .lk [class*="-card "] {
+    background: #252a32;
+    color: #e2e8f0;
+}
+
+html.dark .stub-title {
+    color: #94a3b8;
+}
+
+html.dark .stub-sub {
+    color: #64748b;
 }

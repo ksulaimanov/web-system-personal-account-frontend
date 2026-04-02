@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import axios from 'axios'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Lock, Mail, Send } from 'lucide-vue-next'
 
@@ -16,6 +16,7 @@ const props = defineProps<{
 
 const LOCAL_OTP_LOCK_AFTER_ATTEMPTS = 4
 const LOCAL_OTP_LOCK_SECONDS = 60
+const OTP_LENGTH = 6
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -110,7 +111,7 @@ onUnmounted(() => {
 const timerDisplay = computed(() => formatSeconds(secondsLeft.value))
 
 const canResend = computed(() => secondsLeft.value === 0)
-const isOtpValid = computed(() => otp.value.length === 6)
+const isOtpValid = computed(() => otp.value.length === OTP_LENGTH)
 const isVerifyLocked = computed(() => verifyLockSecondsLeft.value > 0)
 const verifyLockDisplay = computed(() => formatSeconds(verifyLockSecondsLeft.value))
 const showPasswordAlternative = computed(() =>
@@ -195,6 +196,51 @@ const handleResend = async () => {
   } finally {
     resendLoading.value = false
   }
+}
+
+function handleOtpKeydown(event: KeyboardEvent): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return
+  }
+
+  const allowedControlKeys = new Set([
+    'Backspace',
+    'Delete',
+    'Tab',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'Enter',
+  ])
+
+  if (allowedControlKeys.has(event.key)) {
+    return
+  }
+
+  if (!/^\d$/.test(event.key)) {
+    event.preventDefault()
+  }
+}
+
+function handleOtpBeforeInput(event: InputEvent): void {
+  if (!event.inputType.startsWith('insert')) {
+    return
+  }
+
+  if (event.data && /\D/.test(event.data)) {
+    event.preventDefault()
+  }
+}
+
+function handleOtpPaste(event: ClipboardEvent): void {
+  event.preventDefault()
+  const rawValue = event.clipboardData?.getData('text') ?? ''
+  otp.value = rawValue.replace(/\D/g, '').slice(0, OTP_LENGTH)
+}
+
+function handleOtpDrop(event: DragEvent): void {
+  event.preventDefault()
 }
 
 const startVerifyLock = (seconds = LOCAL_OTP_LOCK_SECONDS) => {
@@ -308,6 +354,13 @@ const description = computed(() =>
         ? "Проверьте сообщения в Telegram боте"
         : "Проверьте почту и введите код подтверждения"
 )
+
+watch(otp, (value) => {
+  const sanitized = value.replace(/\D/g, '').slice(0, OTP_LENGTH)
+  if (sanitized !== value) {
+    otp.value = sanitized
+  }
+})
 </script>
 
 <template>
@@ -333,6 +386,11 @@ const description = computed(() =>
           placeholder="000000"
           maxlength="6"
           inputmode="numeric"
+          autocomplete="one-time-code"
+          @keydown="handleOtpKeydown"
+          @beforeinput="handleOtpBeforeInput"
+          @paste="handleOtpPaste"
+          @drop="handleOtpDrop"
         />
       </div>
 

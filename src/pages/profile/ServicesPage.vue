@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { ChevronDown, WifiOff, PackageOpen } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { useServicesStore } from '@/store/servicesStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useServicesStore()
 
 const openedCategories = ref<Set<string>>(new Set())
@@ -33,6 +35,13 @@ function openFirstCategory() {
   }
 }
 
+function serviceKey(str: string): string {
+  return str
+      .toLowerCase()
+      .replace(/\s+/g, '_')
+      .replace(/[^a-zа-яё0-9_]/gi, '')
+}
+
 const totalEnabledCost = computed(() =>
     store.enabledServices.reduce((sum, s) => sum + s.cost, 0),
 )
@@ -53,12 +62,7 @@ watch(() => store.catalogState, (state) => {
 <template>
   <main class="services-page">
 
-    <div class="page-header">
-      <h1 class="page-title">Управление услугами</h1>
-      <p class="page-subtitle">Подключайте и отключайте дополнительные услуги</p>
-    </div>
-
-    <div v-if="store.catalogState === 'loading'" class="skeleton-list">
+    <div v-if="store.catalogState === 'idle' || store.catalogState === 'loading'" class="skeleton-list">
       <div v-for="n in 3" :key="n" class="card skeleton-card">
         <SkeletonBlock width="180px" height="20px" style="margin-bottom: 16px" />
         <div v-for="m in 2" :key="m" class="skeleton-row">
@@ -73,19 +77,25 @@ watch(() => store.catalogState, (state) => {
 
     <div v-else-if="store.catalogState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="28" class="err-icon" />
-      <span>Не удалось загрузить услуги</span>
+      <span>{{ t('services.states.errorPage') }}</span>
       <button class="retry-btn" type="button" @click="store.loadCatalog()">
-        Попробовать снова
+        {{ t('services.states.retryBtn') }}
       </button>
     </div>
 
     <div v-else-if="store.catalog.length === 0" class="block-msg">
       <PackageOpen :size="36" />
-      <span>Нет доступных категорий</span>
+      <span>{{ t('services.states.emptyCategories') }}</span>
     </div>
 
     <template v-else>
       <div class="catalog">
+
+        <div class="page-header">
+          <h1 class="page-title">{{ t('services.page.title') }}</h1>
+          <p class="page-subtitle">{{ t('services.page.subtitle') }}</p>
+        </div>
+
         <section
             v-for="group in store.catalog"
             :key="group.category.id"
@@ -97,8 +107,7 @@ watch(() => store.catalogState, (state) => {
               :aria-expanded="isCategoryOpen(group.category.id)"
               @click="toggleCategory(group.category.id)"
           >
-            <span class="category-title">{{ group.category.title }}</span>
-            <span class="category-badge">{{ group.enabled.length + group.available.length }}</span>
+            <span class="category-title">{{ t(`catalog.${serviceKey(group.category.title)}`, group.category.title) }}</span>
             <ChevronDown
                 :size="18"
                 class="chevron"
@@ -112,7 +121,7 @@ watch(() => store.catalogState, (state) => {
                 class="block-msg block-msg--inline"
             >
               <PackageOpen :size="22" />
-              <span>В этой категории нет услуг</span>
+              <span>{{ t('services.states.emptyCategoryItems') }}</span>
             </div>
 
             <template v-else>
@@ -123,9 +132,9 @@ watch(() => store.catalogState, (state) => {
                   :class="{ 'service-row--pending': store.isServicePending(svc.id) }"
               >
                 <div class="service-info">
-                  <div class="service-name">{{ svc.title }}</div>
-                  <div v-if="svc.subTitle" class="service-desc">{{ svc.subTitle }}</div>
-                  <div class="service-price">{{ formatCost(svc.cost) }} сом/мес</div>
+                  <div class="service-name">{{ t(`catalog.${serviceKey(svc.title)}`, svc.title) }}</div>
+                  <div v-if="svc.subTitle" class="service-desc">{{ t(`catalog.${serviceKey(svc.subTitle)}`, svc.subTitle) }}</div>
+                  <div class="service-price">{{ formatCost(svc.cost) }} {{ t('services.page.currency') }}</div>
                 </div>
                 <label class="toggle" :class="{ 'toggle--pending': store.isServicePending(svc.id) }">
                   <input
@@ -144,12 +153,12 @@ watch(() => store.catalogState, (state) => {
 
       <section class="card summary-card">
         <div class="summary-row">
-          <span class="summary-label">Активных услуг</span>
+          <span class="summary-label">{{ t('services.summary.activeCount') }}</span>
           <span class="summary-value">{{ totalEnabledCount }}</span>
         </div>
         <div class="summary-row summary-row--total">
-          <span class="summary-label">Итого за услуги</span>
-          <span class="summary-value summary-value--accent">{{ formatCost(totalEnabledCost) }} сом/мес</span>
+          <span class="summary-label">{{ t('services.summary.totalCost') }}</span>
+          <span class="summary-value summary-value--accent">{{ formatCost(totalEnabledCost) }} {{ t('services.summary.currency') }}</span>
         </div>
       </section>
     </template>
@@ -159,18 +168,25 @@ watch(() => store.catalogState, (state) => {
 
 <style scoped>
 .services-page {
-  padding: 22px 0 40px;
+  padding: 30px 0 40px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 30px;
+}
+
+.catalog {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
 }
 
 .page-header {
-  margin-bottom: 2px;
+  margin-bottom: 30px;
 }
 .page-title {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
   margin: 0 0 4px;
 }
@@ -181,9 +197,6 @@ watch(() => store.catalogState, (state) => {
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e6eaf2;
-  border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
 }
 
@@ -205,23 +218,26 @@ watch(() => store.catalogState, (state) => {
 .category-card {
   overflow: hidden;
   margin-bottom: 20px;
+  border: 1px solid #e6eaf2;
+  border-radius: 18px;
 }
 
 .category-header {
+  background: #fbf9fa;
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 18px 24px;
+  padding: 20px;
   border: none;
-  background: transparent;
   cursor: pointer;
   text-align: left;
   transition: background 0.15s;
 }
+
 .category-header:hover {
   background: #f8fafc;
 }
+
 .category-title {
   font-size: 18px;
   font-weight: 600;
@@ -254,14 +270,15 @@ watch(() => store.catalogState, (state) => {
 }
 
 .service-row {
+  background: #fbf9fa;
   border: 1px solid #eef2f7;
   border-radius: 14px;
+  margin-top: 15px;
   padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #fff;
   transition: border-color 0.15s;
 }
 .service-row:hover {
@@ -395,5 +412,98 @@ watch(() => store.catalogState, (state) => {
   .category-header { padding: 16px; }
   .category-body { padding: 0 16px 16px; }
   .summary-card { padding: 16px; }
+}
+
+html.dark .page-title {
+  color: #f8fafc;
+}
+
+html.dark .page-subtitle {
+  color: #b6c3dc;
+}
+
+html.dark .catalog {
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .card {
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+html.dark .category-card {
+  border-color: #3a414d;
+}
+
+html.dark .category-header {
+  background: #252a32;
+}
+
+html.dark .category-header:hover {
+  background: rgba(240, 4, 127, 0.12);
+}
+
+html.dark .category-title {
+  color: #edf3ff;
+}
+
+html.dark .category-badge {
+  color: #ffd9ec;
+  background: rgba(240, 4, 127, 0.26);
+}
+
+html.dark .chevron {
+  color: #c4d1ea;
+}
+
+html.dark .service-row {
+  background: #252a32;
+  border-color: #3a414d;
+}
+
+html.dark .service-row:hover {
+  border-color: #3f5480;
+}
+
+html.dark .service-name {
+  color: #f8fafc;
+}
+
+html.dark .service-desc {
+  color: #b6c3dc;
+}
+
+html.dark .service-price {
+  color: #ffd9ec;
+}
+
+html.dark .slider {
+  background: #5b6a85;
+}
+
+html.dark .toggle input:checked + .slider {
+  background: #22c55e;
+}
+
+html.dark .summary-row--total {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .summary-label {
+  color: #b6c3dc;
+}
+
+html.dark .summary-value {
+  color: #edf3ff;
+}
+
+html.dark .summary-value--accent {
+  color: #ff8fc6;
+}
+
+html.dark .block-msg {
+  color: #9eb0cf;
 }
 </style>

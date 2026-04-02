@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { X } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { billingClient, type TariffPlan } from '@/services/billingClient'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { useServicesStore } from '@/store/servicesStore'
@@ -10,7 +11,9 @@ import ActiveTicketsCard from '@/components/card/ActiveTicketsCard.vue'
 import ServicesCard from '@/components/card/ServicesCard.vue'
 import SupportCard from '@/components/card/SupportCard.vue'
 import TransactionsCard from '@/components/card/TransactionsCard.vue'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
+const { t } = useI18n()
 const store = useDashboardStore()
 const servicesStore = useServicesStore()
 const emit  = defineEmits<{ (e: 'tab', tab: string): void }>()
@@ -31,7 +34,7 @@ async function loadAvailableTariffs() {
   try {
     availableTariffs.value = await billingClient.getAvailableTariffs()
   } catch {
-    tariffError.value = 'Не удалось загрузить доступные тарифы.'
+    tariffError.value = t('dashboard.tariffModal.errorLoad')
   } finally {
     tariffLoading.value = false
   }
@@ -58,7 +61,7 @@ async function submitTariffChange(tariffId: string) {
     showTariffModal.value = false
     await store.loadTariff()
   } catch {
-    tariffError.value = 'Не удалось отправить заявку на смену тарифа.'
+    tariffError.value = t('dashboard.tariffModal.errorChange')
   } finally {
     tariffSubmitId.value = null
   }
@@ -82,8 +85,8 @@ onMounted(() => {
     <ServicesCard @go-to-services="emit('tab', 'services')" />
 
     <SupportCard
-      @create-ticket="emit('tab', 'tickets')"
-      @go-to-support="emit('tab', 'tickets')"
+        @create-ticket="emit('tab', 'tickets')"
+        @go-to-support="emit('tab', 'tickets')"
     />
 
     <TransactionsCard @go-to-details="emit('tab', 'details')" />
@@ -91,39 +94,47 @@ onMounted(() => {
     <Teleport to="body">
       <Transition name="modal">
         <div
-          v-if="showTariffModal"
-          class="overlay"
-          @click.self="closeTariffModal"
+            v-if="showTariffModal"
+            class="overlay"
+            @click.self="closeTariffModal"
         >
           <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tariff-modal-title">
 
             <div class="modal-head">
-              <h3 id="tariff-modal-title" class="modal-title">Выберите тарифный план</h3>
-              <button class="modal-close" type="button" @click="closeTariffModal" aria-label="Закрыть">
+              <h3 id="tariff-modal-title" class="modal-title">{{ t('dashboard.tariffModal.title') }}</h3>
+              <button class="modal-close" type="button" @click="closeTariffModal" :aria-label="t('dashboard.tariffModal.closeAriaLabel')">
                 <X :size="18" />
               </button>
             </div>
 
-            <div v-if="tariffLoading" class="modal-placeholder">Загрузка тарифов...</div>
+            <div v-if="tariffLoading" class="modal-skeleton" aria-live="polite" :aria-label="t('dashboard.tariffModal.loading')">
+              <div v-for="n in 4" :key="`tariff-skeleton-${n}`" class="modal-skeleton-item">
+                <div>
+                  <SkeletonBlock height="28px" width="180px" style="margin-bottom: 8px" />
+                  <SkeletonBlock height="16px" width="240px" />
+                </div>
+                <SkeletonBlock height="28px" width="100px" />
+              </div>
+            </div>
             <div v-else-if="tariffError" class="error-msg">{{ tariffError }}</div>
-            <div v-else-if="availableTariffs.length === 0" class="modal-placeholder">Нет доступных тарифов</div>
+            <div v-else-if="availableTariffs.length === 0" class="modal-placeholder">{{ t('dashboard.tariffModal.empty') }}</div>
 
             <div v-else class="tariff-list">
               <button
-                v-for="plan in availableTariffs"
-                :key="plan.id"
-                class="tariff-option"
-                type="button"
-                :disabled="tariffSubmitId !== null"
-                @click="submitTariffChange(plan.id)"
+                  v-for="plan in availableTariffs"
+                  :key="plan.id"
+                  class="tariff-option"
+                  type="button"
+                  :disabled="tariffSubmitId !== null"
+                  @click="submitTariffChange(plan.id)"
               >
                 <div class="tariff-option-main">
                   <div class="tariff-option-name">{{ plan.name }}</div>
-                  <div class="tariff-option-desc">{{ plan.description || 'Без описания' }}</div>
+                  <div class="tariff-option-desc">{{ plan.description || t('dashboard.tariffModal.noDescription') }}</div>
                 </div>
                 <div class="tariff-option-side">
-                  <span class="tariff-option-cost">{{ formatTariffCost(plan.cost) }} сом</span>
-                  <span v-if="tariffSubmitId === plan.id" class="tariff-option-progress">Отправляем...</span>
+                  <span class="tariff-option-cost">{{ formatTariffCost(plan.cost) }} {{ t('dashboard.tariffModal.currency') }}</span>
+                  <span v-if="tariffSubmitId === plan.id" class="tariff-option-progress">{{ t('dashboard.tariffModal.submitting') }}</span>
                 </div>
               </button>
             </div>
@@ -237,6 +248,23 @@ onMounted(() => {
   font-size: 14px;
 }
 
+.modal-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-skeleton-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .tariff-list {
   display: flex;
   flex-direction: column;
@@ -301,6 +329,71 @@ onMounted(() => {
 .modal-leave-active .modal { transition: transform 0.2s; }
 .modal-enter-from .modal  { transform: scale(0.96) translateY(8px); }
 .modal-leave-to .modal    { transform: scale(0.96) translateY(8px); }
+
+html.dark .overlay {
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+html.dark .modal {
+  background: #252a32;
+  border: 1px solid #3a414d;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .modal-title {
+  color: #edf3ff;
+}
+
+html.dark .modal-close {
+  background: #333a44;
+  color: #c8d3e5;
+}
+
+html.dark .modal-close:hover {
+  background: #3d4551;
+}
+
+html.dark .error-msg {
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.22);
+  border-color: rgba(248, 113, 113, 0.42);
+}
+
+html.dark .modal-placeholder {
+  color: #b9c5d9;
+}
+
+html.dark .modal-skeleton-item {
+  background: #2a3038;
+  border-color: #3a414d;
+}
+
+html.dark .tariff-option {
+  background: #2a3038;
+  border-color: #3a414d;
+}
+
+html.dark .tariff-option:hover:not(:disabled) {
+  border-color: #f0047f;
+  box-shadow: 0 4px 18px rgba(240, 4, 127, 0.2);
+}
+
+html.dark .tariff-option-name {
+  color: #edf3ff;
+}
+
+html.dark .tariff-option-desc {
+  color: #b6c3dc;
+}
+
+html.dark .tariff-option-cost {
+  color: #ff66b5;
+}
+
+html.dark .tariff-option-progress {
+  color: #c5d2e6;
+}
 
 @media (max-width: 980px) {
   .grid-top { grid-template-columns: 1fr 1fr; }
