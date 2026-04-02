@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { ArrowLeft, CalendarDays, CheckCircle2, CircleAlert, Clock3, RefreshCcw } from 'lucide-vue-next'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const dashboardStore = useDashboardStore()
 const supportTicketsStore = useSupportTicketsStore()
 
@@ -46,7 +48,7 @@ const listTicket = computed(() => {
 })
 
 const showLoading = computed(
-  () => (pageState.value === 'idle' || pageState.value === 'loading') && ticket.value === null,
+    () => (pageState.value === 'idle' || pageState.value === 'loading') && ticket.value === null,
 )
 const showNotFound = computed(() => pageState.value === 'not_found')
 const showError = computed(() => pageState.value === 'error' && ticket.value === null)
@@ -79,8 +81,9 @@ const effectiveCreatedAt = computed(() => {
 })
 
 const effectiveTitle = computed(() => {
+  const noSubjectKey = t('tickets.details.noSubject')
   const titleFromDetails = ticket.value?.title?.trim()
-  if (titleFromDetails && titleFromDetails !== 'Без темы') {
+  if (titleFromDetails && titleFromDetails !== 'Без темы' && titleFromDetails !== noSubjectKey) {
     return titleFromDetails
   }
 
@@ -89,7 +92,7 @@ const effectiveTitle = computed(() => {
     return titleFromList
   }
 
-  return 'Без темы'
+  return noSubjectKey
 })
 
 const effectiveDescription = computed(() => {
@@ -106,7 +109,9 @@ const ticketNumber = computed(() => {
 })
 
 const pageTitle = computed(() => {
-  return ticketNumber.value ? `Заявка #${ticketNumber.value}` : 'Заявка'
+  return ticketNumber.value
+      ? t('tickets.details.ticketTitle', { number: ticketNumber.value })
+      : t('tickets.details.ticketTitleNoNum')
 })
 
 const hasRating = computed(() => ticket.value?.rating !== null && ticket.value?.rating !== undefined)
@@ -159,10 +164,10 @@ function formatTicketDate(raw: string): string {
 }
 
 function statusText(status: TicketStatus): string {
-  if (status === 'in_progress') return 'В обработке'
-  if (status === 'resolved') return 'Решена'
-  if (status === 'closed') return 'Закрыта'
-  return 'Открыта'
+  if (status === 'in_progress') return t('tickets.page.statusLabel.inProgress')
+  if (status === 'resolved') return t('tickets.page.statusLabel.resolved')
+  if (status === 'closed') return t('tickets.page.statusLabel.closed')
+  return t('tickets.page.statusLabel.open')
 }
 
 function statusClass(status: TicketStatus): string {
@@ -173,50 +178,50 @@ function statusClass(status: TicketStatus): string {
 }
 
 function categoryText(category: string | null): string {
-  if (!category) return 'Поддержка'
-  if (category === 'SUPPORT') return 'Поддержка'
-  if (category === 'TECH') return 'Технические проблемы'
-  if (category === 'TARIFF') return 'Вопросы по тарифам'
-  if (category === 'FINANCE') return 'Финансовые вопросы'
-  if (category === 'OTHER') return 'Другое'
-  if (category.toLowerCase() === 'support') return 'Поддержка'
+  if (!category) return t('tickets.details.category.support')
+  if (category === 'SUPPORT') return t('tickets.details.category.support')
+  if (category === 'TECH') return t('tickets.details.category.TECH')
+  if (category === 'TARIFF') return t('tickets.details.category.TARIFF')
+  if (category === 'FINANCE') return t('tickets.details.category.FINANCE')
+  if (category === 'OTHER') return t('tickets.details.category.OTHER')
+  if (category.toLowerCase() === 'support') return t('tickets.details.category.support')
   return category
 }
 
 function isGenericCategory(value: string | null): boolean {
   if (!value) return true
   const normalized = value.trim().toLowerCase()
-  return normalized.length === 0 || normalized === 'support' || normalized === 'поддержка'
+  return normalized.length === 0 || normalized === 'support' || normalized === 'поддержка' || normalized === 'колдоо'
 }
 
 function inferCategoryByText(raw: string): string | null {
   const normalized = raw.toLowerCase()
 
   if (
-    normalized.includes('тариф')
-    || normalized.includes('пакет')
-    || normalized.includes('безлимит')
+      normalized.includes('тариф')
+      || normalized.includes('пакет')
+      || normalized.includes('безлимит')
   ) {
     return 'TARIFF'
   }
 
   if (
-    normalized.includes('интернет')
-    || normalized.includes('скорост')
-    || normalized.includes('сеть')
-    || normalized.includes('wifi')
-    || normalized.includes('wi-fi')
+      normalized.includes('интернет')
+      || normalized.includes('скорост')
+      || normalized.includes('сеть')
+      || normalized.includes('wifi')
+      || normalized.includes('wi-fi')
   ) {
     return 'TECH'
   }
 
   if (
-    normalized.includes('оплат')
-    || normalized.includes('списан')
-    || normalized.includes('баланс')
-    || normalized.includes('платеж')
-    || normalized.includes('деньг')
-    || normalized.includes('возврат')
+      normalized.includes('оплат')
+      || normalized.includes('списан')
+      || normalized.includes('баланс')
+      || normalized.includes('платеж')
+      || normalized.includes('деньг')
+      || normalized.includes('возврат')
   ) {
     return 'FINANCE'
   }
@@ -264,7 +269,7 @@ async function submitRating(value: number): Promise<void> {
   try {
     await supportTicketsStore.rateTicket(resolvedTicketId.value, value)
   } catch {
-    ratingError.value = 'Не удалось сохранить оценку. Попробуйте снова.'
+    ratingError.value = t('tickets.details.ratingError')
   } finally {
     ratingPending.value = false
   }
@@ -288,7 +293,7 @@ watch(resolvedTicketId, () => {
     <header class="page-head">
       <button class="back-btn" type="button" @click="openList">
         <ArrowLeft :size="18" />
-        <span>Назад</span>
+        <span>{{ t('tickets.details.back') }}</span>
       </button>
       <h1 class="page-title">{{ pageTitle }}</h1>
     </header>
@@ -303,18 +308,18 @@ watch(resolvedTicketId, () => {
 
     <div v-else-if="showNotFound" class="state-card state-card--not-found">
       <CircleAlert :size="20" />
-      <h2>Заявка не найдена</h2>
-      <p>Проверьте ссылку или вернитесь к списку заявок.</p>
-      <button type="button" class="state-btn" @click="openList">К списку</button>
+      <h2>{{ t('tickets.details.notFound') }}</h2>
+      <p>{{ t('tickets.details.notFoundHint') }}</p>
+      <button type="button" class="state-btn" @click="openList">{{ t('tickets.details.toList') }}</button>
     </div>
 
     <div v-else-if="showError" class="state-card state-card--error">
       <CircleAlert :size="20" />
-      <h2>Не удалось загрузить заявку</h2>
-      <p>{{ pageError || 'Проверьте подключение и попробуйте снова.' }}</p>
+      <h2>{{ t('tickets.details.loadError') }}</h2>
+      <p>{{ pageError || t('tickets.details.connectionError') }}</p>
       <button type="button" class="state-btn" @click="loadTicket(true)">
         <RefreshCcw :size="16" />
-        <span>Повторить</span>
+        <span>{{ t('tickets.details.retry') }}</span>
       </button>
     </div>
 
@@ -331,36 +336,36 @@ watch(resolvedTicketId, () => {
         <div class="meta-item">
           <CalendarDays :size="16" />
           <div>
-            <p class="meta-label">Дата подачи</p>
+            <p class="meta-label">{{ t('tickets.details.createdAt') }}</p>
             <p class="meta-value">{{ formatTicketDate(effectiveCreatedAt) }}</p>
           </div>
         </div>
         <div class="meta-item">
           <Clock3 :size="16" />
           <div>
-            <p class="meta-label">Статус</p>
+            <p class="meta-label">{{ t('tickets.details.status') }}</p>
             <p class="meta-value">{{ statusText(effectiveStatus) }}</p>
           </div>
         </div>
       </div>
 
       <section class="content-block">
-        <h3>Описание</h3>
+        <h3>{{ t('tickets.details.description') }}</h3>
         <p>{{ textOrDash(effectiveDescription) }}</p>
       </section>
 
       <section class="content-block">
         <h3 class="resolution-title">
           <CheckCircle2 :size="22" />
-          <span>Резолюция</span>
+          <span>{{ t('tickets.details.resolution') }}</span>
         </h3>
         <p>{{ textOrDash(ticket?.resolution ?? null) }}</p>
       </section>
 
       <section class="rating-block">
-        <h3>{{ hasRating ? 'Ваша оценка' : 'Оценка' }}</h3>
+        <h3>{{ hasRating ? t('tickets.details.yourRating') : t('tickets.details.rating') }}</h3>
 
-        <div v-if="hasRating" class="rating-readonly" aria-label="Текущая оценка">
+        <div v-if="hasRating" class="rating-readonly" :aria-label="t('tickets.details.yourRating')">
           <span
               v-for="star in 5"
               :key="`rated-${star}`"
@@ -403,7 +408,7 @@ watch(resolvedTicketId, () => {
           </button>
         </div>
 
-        <p v-else class="rating-note">Оценка станет доступна после статуса «Решена».</p>
+        <p v-else class="rating-note">{{ t('tickets.details.ratingLocked') }}</p>
         <p v-if="ratingError" class="rating-error">{{ ratingError }}</p>
       </section>
 
