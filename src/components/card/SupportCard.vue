@@ -68,7 +68,7 @@ function formatDate(iso: string): string {
       </button>
     </div>
 
-    <div v-if="store.ticketsState === 'loading'" class="list">
+    <div v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'" class="list">
       <div v-for="n in 3" :key="n" class="ticket-row">
         <div style="flex:1">
           <SkeletonBlock width="200px" height="14px" style="margin-bottom:6px" />

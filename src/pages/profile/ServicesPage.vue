@@ -62,7 +62,7 @@ watch(() => store.catalogState, (state) => {
 <template>
   <main class="services-page">
 
-    <div v-if="store.catalogState === 'loading'" class="skeleton-list">
+    <div v-if="store.catalogState === 'idle' || store.catalogState === 'loading'" class="skeleton-list">
       <div v-for="n in 3" :key="n" class="card skeleton-card">
         <SkeletonBlock width="180px" height="20px" style="margin-bottom: 16px" />
         <div v-for="m in 2" :key="m" class="skeleton-row">

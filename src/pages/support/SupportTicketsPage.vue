@@ -12,6 +12,7 @@ import { CalendarDays, Eye, Plus } from 'lucide-vue-next'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SupportTicketDetailsPage from '@/pages/support/SupportTicketDetailsPage.vue'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 import type {
   Ticket,
   TicketStatus,
@@ -217,7 +218,28 @@ defineExpose<TicketsPageExposed>({
           </label>
         </div>
 
-        <div v-if="store.ticketsState === 'loading'" class="list-placeholder">Загрузка заявок...</div>
+        <div
+          v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'"
+          class="tickets-loading"
+          aria-live="polite"
+          aria-label="Загрузка заявок"
+        >
+          <article v-for="n in 3" :key="`ticket-skeleton-${n}`" class="ticket-item ticket-item--skeleton">
+            <div class="ticket-main">
+              <SkeletonBlock height="18px" width="220px" style="margin-bottom: 14px" />
+              <div class="ticket-meta">
+                <SkeletonBlock height="14px" width="180px" />
+                <SkeletonBlock height="14px" width="180px" />
+              </div>
+              <SkeletonBlock height="14px" width="150px" style="margin-top: 14px" />
+            </div>
+
+            <div class="ticket-side ticket-side--skeleton">
+              <SkeletonBlock width="88px" height="30px" radius="999px" />
+              <SkeletonBlock width="72px" height="16px" />
+            </div>
+          </article>
+        </div>
         <div v-else-if="store.ticketsState === 'error'" class="list-error">Не удалось загрузить историю заявок.</div>
         <div v-else-if="filteredTickets.length === 0" class="list-placeholder">Заявки по выбранным фильтрам не найдены.</div>
 
@@ -366,6 +388,12 @@ defineExpose<TicketsPageExposed>({
   gap: 10px;
 }
 
+.tickets-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .ticket-item {
   height: 120px;
   border: 1px solid #e5e7eb;
@@ -428,6 +456,14 @@ defineExpose<TicketsPageExposed>({
   gap: 15px;
   flex-shrink: 0;
   min-width: 136px;
+}
+
+.ticket-item--skeleton {
+  align-items: stretch;
+}
+
+.ticket-side--skeleton {
+  justify-content: space-between;
 }
 
 .status-badge {

@@ -11,7 +11,7 @@ const store = useDashboardStore()
 <template>
   <article class="balance-card">
 
-    <template v-if="store.profileState === 'loading'">
+    <template v-if="store.profileState === 'idle' || store.profileState === 'loading'">
       <div class="card-head">
         <SkeletonBlock width="45px" height="45px" radius="12px" />
         <SkeletonBlock width="80px" height="18px" style="background:rgba(255,255,255,0.3)" />

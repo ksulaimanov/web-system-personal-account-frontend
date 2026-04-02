@@ -11,6 +11,7 @@ import ActiveTicketsCard from '@/components/card/ActiveTicketsCard.vue'
 import ServicesCard from '@/components/card/ServicesCard.vue'
 import SupportCard from '@/components/card/SupportCard.vue'
 import TransactionsCard from '@/components/card/TransactionsCard.vue'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 
 const { t } = useI18n()
 const store = useDashboardStore()
@@ -106,7 +107,15 @@ onMounted(() => {
               </button>
             </div>
 
-            <div v-if="tariffLoading" class="modal-placeholder">{{ t('dashboard.tariffModal.loading') }}</div>
+            <div v-if="tariffLoading" class="modal-skeleton" aria-live="polite" :aria-label="t('dashboard.tariffModal.loading')">
+              <div v-for="n in 4" :key="`tariff-skeleton-${n}`" class="modal-skeleton-item">
+                <div>
+                  <SkeletonBlock height="28px" width="180px" style="margin-bottom: 8px" />
+                  <SkeletonBlock height="16px" width="240px" />
+                </div>
+                <SkeletonBlock height="28px" width="100px" />
+              </div>
+            </div>
             <div v-else-if="tariffError" class="error-msg">{{ tariffError }}</div>
             <div v-else-if="availableTariffs.length === 0" class="modal-placeholder">{{ t('dashboard.tariffModal.empty') }}</div>
 
@@ -239,6 +248,23 @@ onMounted(() => {
   font-size: 14px;
 }
 
+.modal-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-skeleton-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .tariff-list {
   display: flex;
   flex-direction: column;
@@ -336,6 +362,11 @@ html.dark .error-msg {
 
 html.dark .modal-placeholder {
   color: #b9c5d9;
+}
+
+html.dark .modal-skeleton-item {
+  background: #2a3038;
+  border-color: #3a414d;
 }
 
 html.dark .tariff-option {

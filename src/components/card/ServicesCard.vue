@@ -35,7 +35,7 @@ function serviceKey(str: string): string {
       </button>
     </div>
 
-    <div v-if="store.catalogState === 'loading'" class="grid">
+    <div v-if="store.catalogState === 'idle' || store.catalogState === 'loading'" class="grid">
       <div v-for="n in 4" :key="n" class="service-row">
         <div class="service-text">
           <SkeletonBlock width="140px" height="14px" style="margin-bottom:6px" />
