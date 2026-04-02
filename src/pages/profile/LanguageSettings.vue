@@ -244,13 +244,18 @@ html.dark .card-head-desc {
 }
 
 html.dark .language-option-inner {
-  background: #0f172a;
-  border-color: rgba(255, 255, 255, 0.1);
+  background: #252a32;
+  border-color: #3a414d;
 }
 
 html.dark .language-option--active .language-option-inner {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.12);
+  border-color: #f0047f;
+  background: rgba(240, 4, 127, 0.12);
+}
+
+html.dark .language-option:focus-within .language-option-inner {
+  outline: 2px solid rgba(240, 4, 127, 0.35);
+  outline-offset: 2px;
 }
 
 html.dark .language-option-label {
@@ -258,7 +263,7 @@ html.dark .language-option-label {
 }
 
 html.dark .language-option--active .language-option-label {
-  color: #93c5fd;
+  color: #ffd9ec;
 }
 
 @media (max-width: 520px) {

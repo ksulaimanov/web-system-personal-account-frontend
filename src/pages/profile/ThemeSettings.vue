@@ -213,8 +213,8 @@ html.dark .card-head-desc {
 }
 
 html.dark .theme-option-inner {
-  background: #0f172a;
-  border-color: rgba(255, 255, 255, 0.1);
+  background: #252a32;
+  border-color: #3a414d;
 }
 
 html.dark .theme-option--active .theme-option-inner {
