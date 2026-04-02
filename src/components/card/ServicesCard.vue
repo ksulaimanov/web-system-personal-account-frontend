@@ -35,7 +35,7 @@ function serviceKey(str: string): string {
       </button>
     </div>
 
-    <div v-if="store.catalogState === 'loading'" class="grid">
+    <div v-if="store.catalogState === 'idle' || store.catalogState === 'loading'" class="grid">
       <div v-for="n in 4" :key="n" class="service-row">
         <div class="service-text">
           <SkeletonBlock width="140px" height="14px" style="margin-bottom:6px" />
@@ -209,7 +209,7 @@ function serviceKey(str: string): string {
   box-shadow: 0 2px 6px rgba(16, 24, 40, 0.14);
   transition: transform 0.2s;
 }
-.toggle input:checked + .slider { background: #22c55e; }
+.toggle input:checked + .slider { background: #f0047f; }
 .toggle input:checked + .slider::after { transform: translateX(20px); }
 .toggle input:disabled { cursor: not-allowed; }
 .toggle--pending {

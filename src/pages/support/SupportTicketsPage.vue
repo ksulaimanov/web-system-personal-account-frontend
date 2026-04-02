@@ -12,6 +12,7 @@ import { CalendarDays, Eye, Plus } from 'lucide-vue-next'
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SupportTicketDetailsPage from '@/pages/support/SupportTicketDetailsPage.vue'
+import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 import type {
   Ticket,
   TicketStatus,
@@ -217,7 +218,28 @@ defineExpose<TicketsPageExposed>({
           </label>
         </div>
 
-        <div v-if="store.ticketsState === 'loading'" class="list-placeholder">Загрузка заявок...</div>
+        <div
+          v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'"
+          class="tickets-loading"
+          aria-live="polite"
+          aria-label="Загрузка заявок"
+        >
+          <article v-for="n in 3" :key="`ticket-skeleton-${n}`" class="ticket-item ticket-item--skeleton">
+            <div class="ticket-main">
+              <SkeletonBlock height="18px" width="220px" style="margin-bottom: 14px" />
+              <div class="ticket-meta">
+                <SkeletonBlock height="14px" width="180px" />
+                <SkeletonBlock height="14px" width="180px" />
+              </div>
+              <SkeletonBlock height="14px" width="150px" style="margin-top: 14px" />
+            </div>
+
+            <div class="ticket-side ticket-side--skeleton">
+              <SkeletonBlock width="88px" height="30px" radius="999px" />
+              <SkeletonBlock width="72px" height="16px" />
+            </div>
+          </article>
+        </div>
         <div v-else-if="store.ticketsState === 'error'" class="list-error">Не удалось загрузить историю заявок.</div>
         <div v-else-if="filteredTickets.length === 0" class="list-placeholder">Заявки по выбранным фильтрам не найдены.</div>
 
@@ -366,6 +388,12 @@ defineExpose<TicketsPageExposed>({
   gap: 10px;
 }
 
+.tickets-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .ticket-item {
   height: 120px;
   border: 1px solid #e5e7eb;
@@ -428,6 +456,14 @@ defineExpose<TicketsPageExposed>({
   gap: 15px;
   flex-shrink: 0;
   min-width: 136px;
+}
+
+.ticket-item--skeleton {
+  align-items: stretch;
+}
+
+.ticket-side--skeleton {
+  justify-content: space-between;
 }
 
 .status-badge {
@@ -507,5 +543,100 @@ defineExpose<TicketsPageExposed>({
     justify-content: space-between;
     width: 100%;
   }
+}
+
+html.dark .tickets-title {
+  color: #edf3ff;
+}
+
+html.dark .tickets-card {
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+html.dark .field-label {
+  color: #b6c3dc;
+}
+
+html.dark .field-control {
+  background: #252a32;
+  border-color: #3a414d;
+  color: #e6ecf7;
+}
+
+html.dark .field-control::placeholder {
+  color: #8ea0c0;
+}
+
+html.dark .field-control:focus {
+  border-color: #f0047f;
+  box-shadow: 0 0 0 2px rgba(240, 4, 127, 0.16);
+}
+
+html.dark .field-control[type='date'] {
+  color-scheme: dark;
+}
+
+html.dark .field-control[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.92);
+}
+
+html.dark .ticket-item {
+  background: #252a32;
+  border-color: #3a414d;
+}
+
+html.dark .ticket-subject {
+  color: #f8fafc;
+}
+
+html.dark .meta-line {
+  color: #9eb0cf;
+}
+
+html.dark .ticket-rating-empty {
+  color: #9eb0cf;
+}
+
+html.dark .status-badge--progress {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+
+html.dark .status-badge--resolved {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+
+html.dark .status-badge--closed {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+html.dark .status-badge--open {
+  background: rgba(245, 158, 11, 0.22);
+  color: #facc15;
+}
+
+html.dark .details-btn {
+  color: #93c5fd;
+}
+
+html.dark .details-btn:hover {
+  background: rgba(147, 197, 253, 0.14);
+}
+
+html.dark .list-placeholder,
+html.dark .list-error {
+  border-color: #3a414d;
+  background: #252a32;
+  color: #9eb0cf;
+}
+
+html.dark .list-error {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: rgba(127, 29, 29, 0.25);
+  color: #fecaca;
 }
 </style>

@@ -62,7 +62,7 @@ watch(() => store.catalogState, (state) => {
 <template>
   <main class="services-page">
 
-    <div v-if="store.catalogState === 'loading'" class="skeleton-list">
+    <div v-if="store.catalogState === 'idle' || store.catalogState === 'loading'" class="skeleton-list">
       <div v-for="n in 3" :key="n" class="card skeleton-card">
         <SkeletonBlock width="180px" height="20px" style="margin-bottom: 16px" />
         <div v-for="m in 2" :key="m" class="skeleton-row">
@@ -330,7 +330,7 @@ watch(() => store.catalogState, (state) => {
   box-shadow: 0 2px 6px rgba(16, 24, 40, 0.14);
   transition: transform 0.2s;
 }
-.toggle input:checked + .slider { background: #22c55e; }
+.toggle input:checked + .slider { background: #f0047f; }
 .toggle input:checked + .slider::after { transform: translateX(20px); }
 .toggle input:disabled { cursor: not-allowed; }
 .toggle--pending {
@@ -422,10 +422,23 @@ html.dark .page-subtitle {
   color: #b6c3dc;
 }
 
+html.dark .catalog {
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
 html.dark .card {
-  background: #1a2740;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
   box-shadow: none;
+}
+
+html.dark .category-card {
+  border-color: #3a414d;
+}
+
+html.dark .category-header {
+  background: #252a32;
 }
 
 html.dark .category-header:hover {
@@ -446,8 +459,8 @@ html.dark .chevron {
 }
 
 html.dark .service-row {
-  background: #0f1b32;
-  border-color: #2a3a59;
+  background: #252a32;
+  border-color: #3a414d;
 }
 
 html.dark .service-row:hover {

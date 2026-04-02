@@ -12,7 +12,7 @@ const emit  = defineEmits<{ (e: 'change-tariff'): void }>()
 <template>
   <article class="card">
 
-    <template v-if="store.tariffState === 'loading'">
+    <template v-if="store.tariffState === 'idle' || store.tariffState === 'loading'">
       <div class="card-head">
         <SkeletonBlock width="45px" height="45px" radius="12px" />
         <SkeletonBlock width="130px" height="16px" />

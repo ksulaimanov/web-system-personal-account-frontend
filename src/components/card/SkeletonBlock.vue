@@ -23,15 +23,20 @@ withDefaults(
 
 <style scoped>
 .skeleton-block {
-  background: linear-gradient(90deg, var(--muted) 25%, var(--accent) 50%, var(--muted) 75%);
+  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 50%, #eef2f7 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
+  animation: skeletonShimmer 1.25s linear infinite;
   display: block;
   flex-shrink: 0;
 }
 
-@keyframes shimmer {
+@keyframes skeletonShimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+:global(html.dark) .skeleton-block {
+  background: linear-gradient(90deg, #2d323a 25%, #3a404a 50%, #2d323a 75%);
+  background-size: 200% 100%;
 }
 </style>

@@ -53,7 +53,7 @@ const inputId = useId()
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--input-label-color, #1e293b);
   text-align: left;
 }
 
@@ -63,9 +63,9 @@ const inputId = useId()
   gap: 8px;
   min-height: 56px;
   padding: 0 16px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid var(--input-border, #dbe3f0);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--input-surface, #ffffff);
   font-family: inherit;
   font-size: 16px;
   line-height: 1.5;
@@ -73,8 +73,8 @@ const inputId = useId()
 }
 
 .input-container:focus-within {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: var(--input-focus-border, #2563eb);
+  box-shadow: 0 0 0 3px var(--input-focus-ring, rgba(37, 99, 235, 0.12));
 }
 
 .input-container.has-error {
@@ -92,12 +92,12 @@ const inputId = useId()
   background: transparent;
   font: inherit;
   line-height: inherit;
-  color: #0f172a;
+  color: var(--input-foreground, #0f172a);
   padding: 0;
 }
 
 .base-input::placeholder {
-  color: #94a3b8;
+  color: var(--input-placeholder, #94a3b8);
   opacity: 1;
   line-height: inherit;
 }

@@ -404,8 +404,8 @@ watch([currentPassword, newPassword, confirmNewPassword], () => {
 }
 
 html.dark .card {
-  background: #1a2740;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #252a32;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 html.dark .card-head-title {

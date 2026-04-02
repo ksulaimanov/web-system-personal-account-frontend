@@ -659,6 +659,101 @@ watch(resolvedTicketId, () => {
   gap: 14px;
 }
 
+html.dark .page-title {
+  color: #edf3ff;
+}
+
+html.dark .back-btn {
+  color: #c6d3e8;
+}
+
+html.dark .back-btn:hover {
+  color: #f8fbff;
+}
+
+html.dark .ticket-card {
+  background: #252a32;
+  border-color: #3a414d;
+  box-shadow: none;
+}
+
+html.dark .ticket-category {
+  color: #a6b4c9;
+}
+
+html.dark .ticket-title {
+  color: #edf3ff;
+}
+
+html.dark .meta-item {
+  background: #252a32;
+  border: 1px solid #3a414d;
+  color: #aebbd0;
+}
+
+html.dark .meta-value {
+  color: #edf3ff;
+}
+
+html.dark .content-block,
+html.dark .rating-block {
+  border-top-color: #3a414d;
+}
+
+html.dark .content-block h3,
+html.dark .rating-block h3 {
+  color: #edf3ff;
+}
+
+html.dark .content-block p {
+  color: #c6d3e8;
+}
+
+html.dark .rating-note {
+  color: #aebbd0;
+}
+
+html.dark .rate-btn {
+  background: #252a32;
+  border-color: #3a414d;
+  color: #d5ddeb;
+}
+
+html.dark .rate-btn:hover:not(:disabled) {
+  border-color: #f0047f;
+  color: #ffd9ec;
+}
+
+html.dark .state-card {
+  background: #252a32;
+  border-color: #3a414d;
+  color: #edf3ff;
+}
+
+html.dark .state-card p {
+  color: #b9c5d9;
+}
+
+html.dark .state-card--error {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(127, 29, 29, 0.22);
+  color: #fecaca;
+}
+
+html.dark .state-card--not-found {
+  border-color: rgba(240, 4, 127, 0.32);
+  background: rgba(240, 4, 127, 0.12);
+  color: #ffd9ec;
+}
+
+html.dark .state-btn {
+  background: #f0047f;
+}
+
+html.dark .state-btn:hover {
+  background: #d90371;
+}
+
 @media (max-width: 900px) {
   .page-title {
     font-size: 22px;

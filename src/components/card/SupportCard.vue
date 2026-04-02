@@ -11,6 +11,9 @@ import { ref, computed } from 'vue'
 const { t } = useI18n()
 const store = useDashboardStore()
 const router = useRouter()
+const emit = defineEmits<{
+  (e: 'create-ticket'): void
+}>()
 const showAllTickets = ref(false)
 
 function badgeText(s: TicketStatus): string {
@@ -65,7 +68,7 @@ function formatDate(iso: string): string {
       </button>
     </div>
 
-    <div v-if="store.ticketsState === 'loading'" class="list">
+    <div v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'" class="list">
       <div v-for="n in 3" :key="n" class="ticket-row">
         <div style="flex:1">
           <SkeletonBlock width="200px" height="14px" style="margin-bottom:6px" />
@@ -235,4 +238,9 @@ function formatDate(iso: string): string {
 }
 
 .block-msg--error .err-icon { color: #f97316; }
+
+html.dark .ticket-row:hover {
+  background: var(--card);
+  border-color: var(--border);
+}
 </style>
