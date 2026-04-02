@@ -6,21 +6,28 @@ import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import type { TicketStatus } from '@/types/domain/profile'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
+import { ref, computed } from 'vue'
 
 const { t } = useI18n()
 const store = useDashboardStore()
 const router = useRouter()
+const showAllTickets = ref(false)
 
 function badgeText(s: TicketStatus): string {
   if (s === 'open')        return t('tickets.card.status.open')
   if (s === 'in_progress') return t('tickets.card.status.inProgress')
-  return t('tickets.card.status.closed')
-  if (s === 'open')        return 'Открыта'
-  if (s === 'in_progress') return 'В обработке'
-  if (s === 'resolved')    return 'Решена'
-  if (s === 'closed')      return 'Закрыта'
-  return 'Открыта'
+  if (s === 'resolved')    return t('tickets.card.status.resolved')
+  if (s === 'closed')    return t('tickets.card.status.closed')
+
+  return t('tickets.card.status.open')
 }
+
+const visibleTickets = computed(() => {
+  if (showAllTickets.value) {
+    return store.tickets
+  }
+  return store.tickets.slice(0, 4)
+})
 
 function badgeClass(s: TicketStatus): string {
   if (s === 'open')        return 'badge--open'
@@ -80,7 +87,7 @@ function formatDate(iso: string): string {
 
     <div v-else class="list">
       <div
-          v-for="ticket in store.tickets"
+          v-for="ticket in visibleTickets"
           :key="ticket.id"
           class="ticket-row"
           @click="openTicket(ticket.id)"
@@ -94,6 +101,13 @@ function formatDate(iso: string): string {
         </span>
       </div>
     </div>
+    <div v-if="store.tickets.length > 4" class="show-more">
+      <button class="show-more-btn" @click="showAllTickets = !showAllTickets">
+        {{ showAllTickets
+          ? 'Скрыть'
+          : `Показать все (${store.tickets.length})` }}
+      </button>
+    </div>
 
   </section>
 </template>
@@ -105,6 +119,20 @@ function formatDate(iso: string): string {
   border-radius: 18px;
   box-shadow: 0 10px 22px rgba(16, 24, 40, 0.06);
   padding: 22px 20px;
+}
+
+.show-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.show-more-btn {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .section-head {
