@@ -65,7 +65,7 @@ const inputId = useId()
   padding: 0 16px;
   border: 1px solid var(--input-border, #dbe3f0);
   border-radius: 12px;
-  background: var(--input-background, #ffffff);
+  background: var(--input-surface, #ffffff);
   font-family: inherit;
   font-size: 16px;
   line-height: 1.5;

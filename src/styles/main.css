@@ -16,6 +16,7 @@
     --destructive-foreground: #ffffff;
     --border: rgba(0, 0, 0, 0.1);
     --input-background: #f3f3f5;
+    --input-surface: #ffffff;
     --input-border: #dbe3f0;
     --input-foreground: #0f172a;
     --input-placeholder: #94a3b8;
@@ -129,7 +130,7 @@ html.dark .lk {
     --input-label-color: #b9c5d9;
     --input-focus-border: #f0047f;
     --input-focus-ring: rgba(240, 4, 127, 0.18);
-    --input-background: #252a32;
+    --input-surface: #252a32;
 }
 
 html.dark .header-wrapper,
