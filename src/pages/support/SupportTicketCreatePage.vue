@@ -444,6 +444,80 @@ async function submit(): Promise<void> {
   cursor: not-allowed;
 }
 
+html.dark .lk {
+  background: #131416;
+  color: #e2e8f0;
+}
+
+html.dark .page-title {
+  color: #edf3ff;
+}
+
+html.dark .flow-subtitle {
+  color: #9eb0cf;
+}
+
+html.dark .topics-card,
+html.dark .form-card {
+  background: #252a32;
+  border-color: #3a414d;
+  box-shadow: none;
+}
+
+html.dark .topics-title {
+  color: #edf3ff;
+}
+
+html.dark .topic-btn {
+  background: #252a32;
+  border-color: #3a414d;
+}
+
+html.dark .topic-btn:hover {
+  background: #2c323b;
+  border-color: #f0047f;
+}
+
+html.dark .topic-name {
+  color: #edf3ff;
+}
+
+html.dark .topic-meta {
+  color: #b6c3dc;
+}
+
+html.dark .field-label {
+  color: #b9c5d9;
+}
+
+html.dark .field-control {
+  background: #252a32;
+  border-color: #3a414d;
+  color: #e7edf7;
+}
+
+html.dark .field-control::placeholder {
+  color: #8ea0bb;
+}
+
+html.dark .field-control:focus {
+  border-color: #f0047f;
+  box-shadow: 0 0 0 2px rgba(240, 4, 127, 0.16);
+}
+
+html.dark .submit-btn {
+  background: #f0047f;
+}
+
+html.dark .submit-btn:hover:not(:disabled) {
+  background: #d90371;
+}
+
+html.dark .submit-btn:disabled {
+  background: #5e6b86;
+  color: #d5deef;
+}
+
 @media (max-width: 860px) {
   .topics-grid {
     grid-template-columns: 1fr;
