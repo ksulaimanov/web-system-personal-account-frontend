@@ -338,7 +338,7 @@ export const profileClient = {
     return runRequest(
       () =>
         http.post<PageResponseDTO<TransactionDTO>>(
-          '/profile/transactions',
+          '/transactions',
           body,
           {
             params: {
