@@ -1,5 +1,6 @@
 import axios, { type AxiosResponse } from 'axios'
 import http from '@/services/http'
+
 import type {
   ApiErrorResponse,
   BalanceDTO,
@@ -10,11 +11,13 @@ import type {
   TariffPlanDTO,
   TransactionDTO,
 } from '@/types/api/dto'
+
 import type {
   ServiceAvailableDTO,
   ServiceCategoryDTO as ServicesCategoryDTO,
   ServiceEnabledDTO,
 } from '@/types/api/services'
+
 import type {
   Profile,
   Service,
@@ -48,27 +51,83 @@ export interface ProfileCrudPayload {
   fullName?: string
 }
 
+export interface TransactionFilterBody {
+  startDate: string
+  endDate: string
+}
+
 export interface TransactionQueryParams {
   page?: number
   size?: number
-  from?: string
-  to?: string
+  startDate?: string
+  endDate?: string
 }
 
 const dateFormatter = new Intl.DateTimeFormat('ru-RU')
 
 function formatDate(value: string): string {
   const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
-    return value
-  }
+  if (Number.isNaN(parsed.getTime())) return value
   return dateFormatter.format(parsed)
 }
 
-function mapProfileFromBalance(balance: BalanceDTO | null | undefined): Profile | null {
-  if (!balance) {
-    return null
+function success<T>(data: T, httpStatus: number): ProfileClientResult<T> {
+  return {
+    data,
+    httpStatus,
+    status: 'ok',
+    ok: true,
+    error: null,
   }
+}
+
+function failureFromStatus<T>(
+  httpStatus: number,
+  fallback: T,
+  error: ApiErrorResponse | null = null,
+): ProfileClientResult<T> {
+  if (httpStatus === 401) {
+    return { data: fallback, httpStatus, status: 'unauthorized', ok: false, error }
+  }
+  if (httpStatus === 404) {
+    return { data: fallback, httpStatus, status: 'not_found', ok: false, error }
+  }
+  if (httpStatus >= 500) {
+    return { data: fallback, httpStatus, status: 'server_error', ok: false, error }
+  }
+  if (httpStatus > 0) {
+    return { data: fallback, httpStatus, status: 'client_error', ok: false, error }
+  }
+
+  return { data: fallback, httpStatus: 0, status: 'network_error', ok: false, error }
+}
+
+function failureFromError<T>(error: unknown, fallback: T): ProfileClientResult<T> {
+  if (axios.isAxiosError<ApiErrorResponse>(error)) {
+    return failureFromStatus(
+      error.response?.status ?? 0,
+      fallback,
+      error.response?.data ?? null,
+    )
+  }
+  return failureFromStatus(0, fallback, null)
+}
+
+async function runRequest<TResponse, TMapped>(
+  request: () => Promise<AxiosResponse<TResponse>>,
+  map: (response: AxiosResponse<TResponse>) => TMapped,
+  fallback: TMapped,
+): Promise<ProfileClientResult<TMapped>> {
+  try {
+    const response = await request()
+    return success(map(response), response.status)
+  } catch (error) {
+    return failureFromError(error, fallback)
+  }
+}
+
+function mapProfileFromBalance(balance?: BalanceDTO | null): Profile | null {
+  if (!balance) return null
 
   return {
     contractNumber: '—',
@@ -99,7 +158,10 @@ function mapServiceCatalogItem(
     enabled,
     price: dto.cost ?? null,
     currency: null,
-    categoryId: dto.categoryId !== null && dto.categoryId !== undefined ? String(dto.categoryId) : null,
+    categoryId:
+      dto.categoryId !== null && dto.categoryId !== undefined
+        ? String(dto.categoryId)
+        : null,
     categoryName: null,
   }
 }
@@ -165,163 +227,101 @@ function mapTicket(dto: OpenTicketDTO): Ticket {
   }
 }
 
-function success<T>(data: T, httpStatus: number): ProfileClientResult<T> {
-  return {
-    data,
-    httpStatus,
-    status: 'ok',
-    ok: true,
-    error: null,
-  }
-}
-
-function failureFromStatus<T>(
-  httpStatus: number,
-  fallback: T,
-  error: ApiErrorResponse | null = null,
-): ProfileClientResult<T> {
-  if (httpStatus === 401) {
-    return { data: fallback, httpStatus, status: 'unauthorized', ok: false, error }
-  }
-
-  if (httpStatus === 404) {
-    return { data: fallback, httpStatus, status: 'not_found', ok: false, error }
-  }
-
-  if (httpStatus >= 500) {
-    return { data: fallback, httpStatus, status: 'server_error', ok: false, error }
-  }
-
-  if (httpStatus > 0) {
-    return { data: fallback, httpStatus, status: 'client_error', ok: false, error }
-  }
-
-  return { data: fallback, httpStatus: 0, status: 'network_error', ok: false, error }
-}
-
-function failureFromError<T>(error: unknown, fallback: T): ProfileClientResult<T> {
-  if (axios.isAxiosError<ApiErrorResponse>(error)) {
-    const httpStatus = error.response?.status ?? 0
-    return failureFromStatus(httpStatus, fallback, error.response?.data ?? null)
-  }
-
-  return failureFromStatus(0, fallback, null)
-}
-
-async function runRequest<TResponse, TMapped>(
-  request: () => Promise<AxiosResponse<TResponse>>,
-  map: (response: AxiosResponse<TResponse>) => TMapped,
-  fallback: TMapped,
-): Promise<ProfileClientResult<TMapped>> {
-  try {
-    const response = await request()
-    return success(map(response), response.status)
-  } catch (error) {
-    return failureFromError(error, fallback)
-  }
-}
-
 export const profileClient = {
-  async getProfile(_userId?: string): Promise<ProfileClientResult<Profile | null>> {
+  async getProfile(): Promise<ProfileClientResult<Profile | null>> {
     return runRequest(
       () => http.get<ProfileResponseDTO>('/profile'),
-      (response) => mapProfileFromBalance(response.data.balance),
+      (r) => mapProfileFromBalance(r.data.balance),
       null,
     )
   },
 
-  async createProfile(payload: ProfileCrudPayload): Promise<ProfileClientResult<Profile | null>> {
+  async createProfile(payload: ProfileCrudPayload) {
     return runRequest(
       () => http.post<ProfileResponseDTO>('/profile', payload),
-      (response) => mapProfileFromBalance(response.data.balance),
+      (r) => mapProfileFromBalance(r.data.balance),
       null,
     )
   },
 
-  async updateProfile(payload: ProfileCrudPayload): Promise<ProfileClientResult<Profile | null>> {
+  async updateProfile(payload: ProfileCrudPayload) {
     return runRequest(
       () => http.patch<ProfileResponseDTO>('/profile', payload),
-      (response) => mapProfileFromBalance(response.data.balance),
+      (r) => mapProfileFromBalance(r.data.balance),
       null,
     )
   },
 
-  async deleteProfile(): Promise<ProfileClientResult<boolean>> {
-    return runRequest(
-      () => http.delete('/profile'),
-      () => true,
-      false,
-    )
+  async deleteProfile() {
+    return runRequest(() => http.delete('/profile'), () => true, false)
   },
 
-  async getServices(): Promise<ProfileClientResult<Service[]>> {
+  async getServices() {
     return runRequest(
       () => http.get<ServiceEnabledDTO[]>('/services/enabled'),
-      (response) => response.data.map(mapService),
+      (r) => r.data.map(mapService),
       [],
     )
   },
 
-  async getConnectedServicesCatalog(): Promise<ProfileClientResult<ServiceCatalogItem[]>> {
+  async getConnectedServicesCatalog() {
     return runRequest(
       () => http.get<ServiceEnabledDTO[]>('/services/enabled'),
-      (response) => response.data.map((service) => mapServiceCatalogItem(service, true)),
+      (r) => r.data.map((s) => mapServiceCatalogItem(s, true)),
       [],
     )
   },
 
-  async getAvailableServices(): Promise<ProfileClientResult<ServiceCatalogItem[]>> {
+  async getAvailableServices() {
     return runRequest(
       () => http.get<ServiceAvailableDTO[]>('/services/available'),
-      (response) => response.data.map((service) => mapServiceCatalogItem(service, false)),
+      (r) => r.data.map((s) => mapServiceCatalogItem(s, false)),
       [],
     )
   },
 
-  async getServiceCategories(): Promise<ProfileClientResult<ServiceCategory[]>> {
+  async getServiceCategories() {
     return runRequest(
       () => http.get<ServicesCategoryDTO[]>('/services/categories'),
-      (response) => response.data
-        .sort((a, b) => a.displayOrder - b.displayOrder)
-        .map(mapServiceCategory),
+      (r) =>
+        r.data
+          .sort((a, b) => a.displayOrder - b.displayOrder)
+          .map(mapServiceCategory),
       [],
     )
   },
 
-  async toggleService(id: string, enabled: boolean): Promise<ProfileClientResult<boolean>> {
-    const action = enabled ? 'enable' : 'disable'
-
+  async toggleService(id: string, enabled: boolean) {
     return runRequest(
-      () => http.post(`/subscriptions/services/${id}/${action}`),
+      () =>
+        http.post(
+          `/subscriptions/services/${id}/${enabled ? 'enable' : 'disable'}`,
+        ),
       () => true,
       false,
     )
   },
 
-  async getTariff(): Promise<ProfileClientResult<Tariff | null>> {
+  async getTariff() {
     return runRequest(
-      () => http.get<TariffDTO | null>('/profile/tariff', {
-        validateStatus: (status) => status === 200 || status === 204,
-      }),
-      (response) => {
-        if (response.status === 204 || !response.data) {
-          return null
-        }
-        return mapTariff(response.data)
-      },
+      () =>
+        http.get<TariffDTO | null>('/profile/tariff', {
+          validateStatus: (s) => s === 200 || s === 204,
+        }),
+      (r) => (r.status === 204 || !r.data ? null : mapTariff(r.data)),
       null,
     )
   },
 
-  async getAvailableTariffs(): Promise<ProfileClientResult<TariffPlan[]>> {
+  async getAvailableTariffs() {
     return runRequest(
       () => http.get<TariffPlanDTO[]>('/profile/tariff/available'),
-      (response) => response.data.map(mapTariffPlan),
+      (r) => r.data.map(mapTariffPlan),
       [],
     )
   },
 
-  async changeTariff(tariffId: string): Promise<ProfileClientResult<boolean>> {
+  async changeTariff(tariffId: string) {
     return runRequest(
       () => http.post('/profile/tariff-change-requests', { tariffId }),
       () => true,
@@ -329,35 +329,39 @@ export const profileClient = {
     )
   },
 
-  async getTransactions(params: TransactionQueryParams = {}): Promise<ProfileClientResult<Transaction[]>> {
-    const query = {
-      page: params.page ?? 0,
-      size: params.size ?? 5,
-      ...(params.from ? { from: params.from } : {}),
-      ...(params.to ? { to: params.to } : {}),
+  async getTransactions(params: TransactionQueryParams = {}) {
+    const body: TransactionFilterBody = {
+      startDate: params.startDate ?? '',
+      endDate: params.endDate ?? '',
     }
 
     return runRequest(
-      () => http.get<PageResponseDTO<TransactionDTO>>('/profile/transactions', { params: query }),
-      (response) => response.data.items.map(mapTransaction),
+      () =>
+        http.post<PageResponseDTO<TransactionDTO>>(
+          '/profile/transactions',
+          body,
+          {
+            params: {
+              page: params.page ?? 0,
+              size: params.size ?? 5,
+            },
+          },
+        ),
+      (r) => r.data.items.map(mapTransaction),
       [],
     )
   },
 
-  async getTickets(): Promise<ProfileClientResult<Ticket[]>> {
+  async getTickets() {
     return runRequest(
       () => http.get<ProfileResponseDTO>('/profile'),
-      (response) => (response.data.openTickets ?? []).map(mapTicket),
+      (r) => (r.data.openTickets ?? []).map(mapTicket),
       [],
     )
   },
 
-  async probeAccess(): Promise<ProfileClientResult<boolean>> {
-    return runRequest(
-      () => http.get('/profile'),
-      () => true,
-      false,
-    )
+  async probeAccess() {
+    return runRequest(() => http.get('/profile'), () => true, false)
   },
 }
 

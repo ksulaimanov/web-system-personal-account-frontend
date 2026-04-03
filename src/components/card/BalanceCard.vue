@@ -36,7 +36,21 @@ const store = useDashboardStore()
         </div>
         <span class="card-label">{{ t('dashboard.balance.label') }}</span>
       </div>
-      <div class="amount">{{ store.profile.balance }}&nbsp;<span class="currency">⃀</span></div>
+      <div class="amount">{{ store.profile.balance }}&nbsp;<span class="currency">
+
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 26" width="30" height="30">
+          <path 
+            d="M18 6c-1.5-2-3.5-3-6-3-4 0-7 3-7 9s3 9 7 9c2.5 0 4.5-1 6-3l-2-1.5c-1 1.2-2.3 2-4 2-2.8 0-5-2.5-5-6.5S9.2 5.5 12 5.5c1.7 0 3 .8 4 2L18 6z"
+            fill="currentColor"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+
+          <path d="M5 24h14" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+        </span>
+      </div>
       <div class="hint">{{ t('dashboard.balance.hint') }}</div>
     </template>
 
