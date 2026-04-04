@@ -12,6 +12,7 @@ import ProfileHeaderNav from '@/components/layout/ProfileHeaderNav.vue'
 import DashboardPage from '@/pages/profile/DashboardPage.vue'
 import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
 import ServicesPage from '@/pages/profile/ServicesPage.vue'
+import TransactionDetailsPage from '@/pages/profile/TransactionDetailsPage.vue'
 import TicketsPage from '@/pages/support/SupportTicketsPage.vue'
 import type { TicketsPageExposed } from '@/pages/support/SupportTicketsPage.vue'
 import { logout as apiLogout } from '@/services/authApi'
@@ -208,6 +209,7 @@ async function onLogout() {
           @tab="onDashboardTab"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
+      <TransactionDetailsPage v-else-if="activeTab === 'details'" />
 
       <TicketsPage v-else-if="activeTab === 'tickets'" ref="ticketsPageRef" />
 
