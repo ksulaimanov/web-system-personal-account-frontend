@@ -68,9 +68,12 @@ function shouldKeepCurrentPageOnUnauthorized(error: AxiosError): boolean {
 
 http.interceptors.request.use((config) => {
   const localeStore = useLocaleStore()
+  const path = normalizePath(config.url)
 
-  const locale = localeStore.locale
-  config.headers["Accept-Language"] = toBackendLocale(locale)
+  if (path !== "/transactions") {
+    const locale = localeStore.locale
+    config.headers["Accept-Language"] = toBackendLocale(locale)
+  }
 
   return config
 })

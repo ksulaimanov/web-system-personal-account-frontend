@@ -220,6 +220,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     transactionsState, transactions,
     ticketsState, tickets,
     activeTicketsCount,
-    initDashboard, createTicket, loadTickets, toggleService, loadTariff, loadServicesCatalog,
+    initDashboard, createTicket, loadTickets, loadTransactions, toggleService, loadTariff, loadServicesCatalog,
   }
 })

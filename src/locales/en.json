@@ -390,13 +390,33 @@
       "title": "Recent transactions",
       "tableDate": "Date",
       "tableDesc": "Description",
+      "tableType": "Type",
       "tableAmount": "Amount",
+      "tableCurrency": "Currency",
+      "tableStatus": "Status",
       "detailsBtn": "Full expense history",
-      "currencyKgs": "som"
+      "currencyKgs": "som",
+      "type": {
+        "credit": "CREDIT",
+        "debit": "DEBIT"
+      },
+      "status": {
+        "credit": "CREDIT",
+        "debit": "DEBIT",
+        "success": "Successful",
+        "failed": "Failed",
+        "pending": "Pending",
+        "unknown": "Unknown"
+      }
+    },
+    "details": {
+      "expenses": "Expenses",
+      "topups": "Top-ups",
+      "total": "Total"
     },
     "states": {
       "error": "Transaction history unavailable",
-      "empty": "No transactions yet"
+      "empty": "No operations for the selected period"
     }
   },
   "catalog": {
@@ -427,6 +447,14 @@
     "автоответчик": "Voicemail",
     "автоматический_ответ_на_звонки": "Automatic call answering",
     "переадресация_вызовов": "Call forwarding",
-    "перенаправление_звонков_на_другой_номер": "Redirect calls to another number"
+    "перенаправление_звонков_на_другой_номер": "Redirect calls to another number",
+    "безлимит_300": "Unlimited 300",
+    "безлимит_500": "Unlimited 500",
+    "безлимит_700": "Unlimited 700",
+    "максимум": "Maximum",
+    "пополнение_баланса": "Balance top-up",
+    "активация_тарифного_плана": "Tariff plan activation",
+    "подключение_сервиса": "Service activation",
+    "абонентская_плата": "Subscription fee"
   }
 }

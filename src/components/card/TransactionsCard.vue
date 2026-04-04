@@ -3,6 +3,7 @@ import { WifiOff, ReceiptText } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useDashboardStore } from '@/store/dashboardStore'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
+import { localizeTransactionDescription } from '@/utils/transactionDescription'
 
 const { t } = useI18n()
 const store = useDashboardStore()
@@ -55,7 +56,7 @@ function formatCurrency(currency: string): string {
       </div>
       <div v-for="tr in store.transactions" :key="tr.id" class="row">
         <div class="cell date-cell">{{ tr.date }}</div>
-        <div class="cell desc-cell">{{ tr.desc }}</div>
+        <div class="cell desc-cell">{{ localizeTransactionDescription(tr.desc) }}</div>
         <div class="cell amount-cell right" :class="tr.amount > 0 ? 'pos' : 'neg'">
           {{ tr.amount > 0 ? `+${formatAmount(tr.amount)}` : formatAmount(tr.amount) }}&nbsp;{{ formatCurrency(tr.currency) }}
         </div>
