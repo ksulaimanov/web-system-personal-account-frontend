@@ -5,9 +5,9 @@ import { useRoute } from 'vue-router'
 import { ReceiptText, WifiOff } from 'lucide-vue-next'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 import TransactionDateFilter from '@/components/transactions/TransactionDateFilter.vue'
-import { useDashboardStore } from '@/store/dashboardStore'
-import { localizeTransactionDescription } from '@/utils/transactionDescription'
-import { billingClient } from '@/services/billingClient'
+import { useDashboardStore } from '@/store/dashboardStore.ts'
+import { localizeTransactionDescription } from '@/utils/transactionDescription.ts'
+import { billingClient } from '@/services/billingClient.ts'
 
 const { t } = useI18n()
 const store = useDashboardStore()
@@ -59,7 +59,7 @@ async function handleExport(dateFrom: string, dateTo: string): Promise<void> {
     })
 
     const disposition = response.headers['content-disposition'] as string | undefined
-    let filename = 'transactions.csv'
+    let filename = 'transactions.pdf'
     if (disposition) {
       const match = disposition.match(/filename\*?=(?:UTF-8''|"?)([^";]+)"?/i)
       if (match?.[1]) {
@@ -67,7 +67,7 @@ async function handleExport(dateFrom: string, dateTo: string): Promise<void> {
       }
     }
 
-    const blob = new Blob([response.data], { type: 'text/csv' })
+    const blob = new Blob([response.data], { type: 'application/pdf' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

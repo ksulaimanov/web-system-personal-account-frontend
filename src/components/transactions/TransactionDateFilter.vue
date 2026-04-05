@@ -192,14 +192,14 @@ function handleExport(): void {
 }
 
 .filter-title {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   color: var(--card-foreground);
-  margin: 0;
+  margin: 0 0 5px 0;
 }
 
 .filter-subtitle {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--muted-foreground);
   margin: 0;
 }
