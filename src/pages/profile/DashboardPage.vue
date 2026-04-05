@@ -164,8 +164,8 @@ onMounted(() => {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.65);
+  will-change: opacity;
   display: flex;
   align-items: center;
   justify-content: center;
