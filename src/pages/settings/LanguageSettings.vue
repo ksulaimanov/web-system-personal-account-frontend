@@ -3,8 +3,8 @@ import { Globe } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 
-import type { AppLocale } from '@/i18n/localeStorage'
-import { useLocaleStore } from '@/store/localeStore'
+import type { AppLocale } from '@/i18n/localeStorage.ts'
+import { useLocaleStore } from '@/store/localeStore.ts'
 import SettingsSectionFeedback from '@/components/ui/SettingsSectionFeedback.vue'
 
 const { t, locale } = useI18n()
@@ -205,11 +205,6 @@ const selectedLocale = computed<AppLocale>({
   background: #eff6ff;
 }
 
-.language-option:focus-within .language-option-inner {
-  outline: 2px solid #93c5fd;
-  outline-offset: 2px;
-}
-
 .language-option-label {
   font-size: 15px;
   font-weight: 600;
@@ -251,11 +246,6 @@ html.dark .language-option-inner {
 html.dark .language-option--active .language-option-inner {
   border-color: #f0047f;
   background: rgba(240, 4, 127, 0.12);
-}
-
-html.dark .language-option:focus-within .language-option-inner {
-  outline: 2px solid rgba(240, 4, 127, 0.35);
-  outline-offset: 2px;
 }
 
 html.dark .language-option-label {
