@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { ReceiptText, WifiOff } from 'lucide-vue-next'
@@ -7,6 +7,7 @@ import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
 import TransactionDateFilter from '@/components/transactions/TransactionDateFilter.vue'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { localizeTransactionDescription } from '@/utils/transactionDescription'
+import { billingClient } from '@/services/billingClient'
 
 const { t } = useI18n()
 const store = useDashboardStore()
@@ -44,6 +45,44 @@ function handleFilterApply(dateFrom: string, dateTo: string): void {
   store.loadTransactionsWithRange(dateFrom, dateTo)
 }
 
+const exportError = ref('')
+const exporting = ref(false)
+
+async function handleExport(dateFrom: string, dateTo: string): Promise<void> {
+  exportError.value = ''
+  exporting.value = true
+
+  try {
+    const response = await billingClient.exportTransactions({
+      startDate: dateFrom,
+      endDate: dateTo,
+    })
+
+    const disposition = response.headers['content-disposition'] as string | undefined
+    let filename = 'transactions.csv'
+    if (disposition) {
+      const match = disposition.match(/filename\*?=(?:UTF-8''|"?)([^";]+)"?/i)
+      if (match?.[1]) {
+        filename = decodeURIComponent(match[1])
+      }
+    }
+
+    const blob = new Blob([response.data], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  } catch {
+    exportError.value = 'Ошибка экспорта, попробуйте позже'
+  } finally {
+    exporting.value = false
+  }
+}
+
 const isLoading = computed(() => store.transactionsState === 'loading')
 
 const expenses = computed(() =>
@@ -79,7 +118,15 @@ function rowAmount(value: number): string {
     <TransactionDateFilter
         :loading="isLoading"
         @apply="handleFilterApply"
+        @export="handleExport"
     />
+
+    <Transition name="toast-fade">
+      <div v-if="exportError" class="export-toast" role="alert">
+        <span>{{ exportError }}</span>
+        <button class="toast-close" @click="exportError = ''">✕</button>
+      </div>
+    </Transition>
     <template v-if="store.transactionsState === 'loading'">
       <section class="summary-grid">
         <article v-for="n in 3" :key="`sum-skeleton-${n}`" class="summary-card">
@@ -348,6 +395,52 @@ function rowAmount(value: number): string {
 
 .state-box--error {
   color: #f97316;
+}
+
+.export-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 12px;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root.dark .export-toast {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 2px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.toast-close:hover {
+  opacity: 1;
+}
+
+.toast-fade-enter-active,
+.toast-fade-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast-fade-enter-from,
+.toast-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 
 @media (max-width: 1100px) {
