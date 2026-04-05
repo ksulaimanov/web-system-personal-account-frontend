@@ -74,7 +74,7 @@ export const billingClient = {
     const { startDate, endDate } =
       range?.startDate && range?.endDate ? range : defaultDateRange()
 
-    return http.post('/v1/transactions/export', { startDate, endDate }, {
+    return http.post('/transactions/export', { startDate, endDate }, {
       responseType: 'blob',
     })
   },

@@ -42,7 +42,7 @@ export const useAuthStore = defineStore('auth', {
     phone: readStoredPhone(),
     email: '',
     emailRequired: false,
-    telegramSubscribed: false,
+    telegramSubscribed: true,
     hasPassword: readStoredHasPassword(),
     otpChannel: null,
     otpEntryRouteName: null,
@@ -62,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
       this.setPhone(phone)
       this.email = ''
       this.emailRequired = false
-      this.telegramSubscribed = false
+      this.telegramSubscribed = true
       this.hasPassword = false
       this.otpChannel = null
       this.otpEntryRouteName = null
@@ -116,7 +116,7 @@ export const useAuthStore = defineStore('auth', {
       this.phone = ''
       this.email = ''
       this.emailRequired = false
-      this.telegramSubscribed = false
+      this.telegramSubscribed = true
       this.hasPassword = false
       this.clearOtpState()
 
