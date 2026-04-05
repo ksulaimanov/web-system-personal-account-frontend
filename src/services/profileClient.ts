@@ -258,24 +258,15 @@ export const profileClient = {
     )
   },
 
-  async createProfile(payload: ProfileCrudPayload) {
+  async getProfileFull(): Promise<ProfileClientResult<{ profile: Profile | null; tickets: Ticket[] }>> {
     return runRequest(
-      () => http.post<ProfileResponseDTO>('/profile', payload),
-      (r) => mapProfileFromBalance(r.data.balance),
-      null,
+      () => http.get<ProfileResponseDTO>('/profile'),
+      (r) => ({
+        profile: mapProfileFromBalance(r.data.balance),
+        tickets: (r.data.openTickets ?? []).map(mapTicket),
+      }),
+      { profile: null, tickets: [] },
     )
-  },
-
-  async updateProfile(payload: ProfileCrudPayload) {
-    return runRequest(
-      () => http.patch<ProfileResponseDTO>('/profile', payload),
-      (r) => mapProfileFromBalance(r.data.balance),
-      null,
-    )
-  },
-
-  async deleteProfile() {
-    return runRequest(() => http.delete('/profile'), () => true, false)
   },
 
   async getServices() {
