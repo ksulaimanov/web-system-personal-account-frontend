@@ -426,8 +426,9 @@
       "total": "Total"
     },
     "states": {
-      "error": "Transaction history unavailable",
-      "empty": "No operations for the selected period"
+      "error": "Service temporarily unavailable",
+      "empty": "No operations for the selected period",
+      "retry": "Try again"
     }
   },
   "catalog": {
