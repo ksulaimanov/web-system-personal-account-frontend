@@ -157,6 +157,19 @@ export const useDashboardStore = defineStore('dashboard', () => {
     }
   }
 
+  async function loadTransactionsWithRange(dateFrom: string, dateTo: string) {
+      transactionsState.value = 'loading'
+      try {
+          transactions.value = await billingClient.getTransactions(20, 0, {
+              startDate: dateFrom,
+              endDate: dateTo,
+          })
+          transactionsState.value = 'success'
+      } catch {
+          transactionsState.value = 'error'
+      }
+  }
+
   async function loadTickets() {
     ticketsState.value = 'loading'
     try {
@@ -220,6 +233,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     transactionsState, transactions,
     ticketsState, tickets,
     activeTicketsCount,
-    initDashboard, createTicket, loadTickets, loadTransactions, toggleService, loadTariff, loadServicesCatalog,
+    initDashboard, createTicket, loadTickets, loadTransactions, loadTransactionsWithRange, toggleService, loadTariff, loadServicesCatalog,
   }
 })

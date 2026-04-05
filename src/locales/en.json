@@ -386,6 +386,17 @@
     }
   },
   "transactions": {
+    "filter": {
+      "title": "Statement",
+      "subtitle": "View expenses and top-ups",
+      "dateFrom": "Start date",
+      "dateTo": "End date",
+      "showBtn": "Show",
+      "loadingBtn": "Loading...",
+      "exportBtn": "Export",
+      "errorDateRequired": "Please enter a date",
+      "errorDateRange": "End date cannot be earlier than start date"
+    },
     "card": {
       "title": "Recent transactions",
       "tableDate": "Date",
