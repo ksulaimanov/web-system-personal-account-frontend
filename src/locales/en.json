@@ -23,7 +23,8 @@
       "errorTitle": "Failed to open settings",
       "errorDescription": "Primary initialization failed. Please try again.",
       "missingPhone": "Phone number is unavailable for settings initialization.",
-      "retryBtn": "Retry"
+      "retryBtn": "Retry",
+      "title": "Profile settings"
     },
     "language": {
       "title": "Interface language",

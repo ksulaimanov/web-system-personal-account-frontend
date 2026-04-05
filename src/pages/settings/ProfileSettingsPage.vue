@@ -6,7 +6,6 @@ import EmailSettings from '@/pages/settings/EmailSettings.vue'
 import LanguageSettings from '@/pages/settings/LanguageSettings.vue'
 import PasswordSettings from '@/pages/settings/PasswordSettings.vue'
 import ThemeSettings from '@/pages/settings/ThemeSettings.vue'
-import { profileClient } from '@/services/profileClient.ts'
 import { settingsSecurityContextKey } from '@/pages/settings/settingsSecurityContext.ts'
 import { useSettingsSecurity } from '@/pages/settings/useSettingsSecurity.ts'
 import { useAuthStore } from '@/store/authFlowStore.ts'
@@ -28,9 +27,8 @@ const pageErrorMessage = computed(() =>
 )
 
 async function initializeSettingsPage() {
-  if (settingsPageStore.pageState === 'loading') {
-    return
-  }
+  if (settingsPageStore.pageState === 'ready') return
+  if (settingsPageStore.pageState === 'loading') return
 
   settingsPageStore.initPage()
   settingsSecurityStore.resetOperationState()
@@ -39,15 +37,6 @@ async function initializeSettingsPage() {
     settingsPageStore.markPageError({
       message: t('settings.page.missingPhone'),
       code: 'missing_phone',
-    })
-    return
-  }
-
-  const access = await profileClient.probeAccess()
-  if (!access.ok && access.status !== 'unauthorized') {
-    settingsPageStore.markPageError({
-      message: t('settings.page.errorDescription'),
-      code: access.status,
     })
     return
   }
@@ -66,7 +55,7 @@ onMounted(() => {
 
 <template>
   <div class="profile-settings-page">
-    <h1 class="settings-title">Настройки профиля</h1>
+    <h1 class="settings-title">{{ t('settings.page.title') }}</h1>
     <div
       v-if="isPageLoading"
       class="settings-state settings-state--loading"
