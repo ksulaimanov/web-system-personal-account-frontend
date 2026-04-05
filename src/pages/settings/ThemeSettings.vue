@@ -3,8 +3,8 @@ import { Moon, Palette, Sun } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useThemeStore } from '@/store/themeStore'
-import type { Theme } from '@/store/themeStore'
+import { useThemeStore } from '@/store/themeStore.ts'
+import type { Theme } from '@/store/themeStore.ts'
 import SettingsSectionFeedback from '@/components/ui/SettingsSectionFeedback.vue'
 
 const { t } = useI18n()

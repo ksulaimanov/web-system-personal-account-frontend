@@ -1,11 +1,11 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { logout as apiLogout } from '@/services/authApi'
-import { ROUTE_NAMES } from '@/app/router/routeNames'
-import { useAuthStore } from '@/store/authFlowStore'
-import { useSessionStore } from '@/store/sessionStore'
-import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
+import { logout as apiLogout } from '@/services/authApi.ts'
+import { ROUTE_NAMES } from '@/app/router/routeNames.ts'
+import { useAuthStore } from '@/store/authFlowStore.ts'
+import { useSessionStore } from '@/store/sessionStore.ts'
+import { useSettingsSecurityStore } from '@/store/settingsSecurityStore.ts'
 
 interface ChangeEmailFlowPayload {
   currentPassword: string

@@ -2,16 +2,16 @@
 import { computed, onMounted, provide } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import EmailSettings from '@/pages/profile/EmailSettings.vue'
-import LanguageSettings from '@/pages/profile/LanguageSettings.vue'
-import PasswordSettings from '@/pages/profile/PasswordSettings.vue'
-import ThemeSettings from '@/pages/profile/ThemeSettings.vue'
-import { profileClient } from '@/services/profileClient'
-import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
-import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
-import { useAuthStore } from '@/store/authFlowStore'
-import { useSettingsPageStore } from '@/store/settingsPageStore'
-import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
+import EmailSettings from '@/pages/settings/EmailSettings.vue'
+import LanguageSettings from '@/pages/settings/LanguageSettings.vue'
+import PasswordSettings from '@/pages/settings/PasswordSettings.vue'
+import ThemeSettings from '@/pages/settings/ThemeSettings.vue'
+import { profileClient } from '@/services/profileClient.ts'
+import { settingsSecurityContextKey } from '@/pages/settings/settingsSecurityContext.ts'
+import { useSettingsSecurity } from '@/pages/settings/useSettingsSecurity.ts'
+import { useAuthStore } from '@/store/authFlowStore.ts'
+import { useSettingsPageStore } from '@/store/settingsPageStore.ts'
+import { useSettingsSecurityStore } from '@/store/settingsSecurityStore.ts'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
