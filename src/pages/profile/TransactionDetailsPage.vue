@@ -44,6 +44,15 @@ function handleFilterApply(dateFrom: string, dateTo: string): void {
   store.loadTransactionsWithRange(dateFrom, dateTo)
 }
 
+function handleRetry(): void {
+  const dateFrom = (route.query.dateFrom as string) || thirtyDaysAgoStr()
+  const dateTo   = (route.query.dateTo   as string) || todayStr()
+  store.loadTransactionsWithRange(
+      formatDateForApi(dateFrom, false),
+      formatDateForApi(dateTo,   true),
+  )
+}
+
 const isLoading = computed(() => store.transactionsState === 'loading')
 
 const expenses = computed(() =>
@@ -107,11 +116,28 @@ function rowAmount(value: number): string {
       </section>
     </template>
 
-    <template v-else-if="store.transactionsState === 'error'">
-    </template>
+    <div
+        v-else-if="store.transactionsState === 'error'"
+        class="state-box state-box--error"
+    >
+      <WifiOff :size="26" />
+      <p>{{ t('transactions.states.error') }}</p>
+      <button
+          class="retry-btn"
+          type="button"
+          @click="handleRetry"
+      >
+        {{ t('transactions.states.retry') }}
+      </button>
+    </div>
 
-    <template v-else-if="store.transactions.length === 0">
-    </template>
+    <div
+        v-else-if="store.transactions.length === 0"
+        class="state-box"
+    >
+      <ReceiptText :size="28" />
+      <p>{{ t('transactions.states.empty') }}</p>
+    </div>
 
     <template v-else>
       <section class="summary-grid">
@@ -340,6 +366,46 @@ function rowAmount(value: number): string {
 
 .amount-cell--topup {
   color: #16a34a;
+}
+
+.state-box {
+  min-height: 380px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.state-box--error {
+  color: #f97316;
+}
+
+.retry-btn {
+  margin-top: 6px;
+  padding: 10px 24px;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.1s ease;
+}
+
+.retry-btn:hover {
+  opacity: 0.75;
+}
+
+.retry-btn:active {
+  transform: scale(0.97);
 }
 
 @media (max-width: 1100px) {
