@@ -75,15 +75,15 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   async function loadProfile() {
     profileState.value = 'loading'
-    const result = await profileClient.getProfile()
-    profile.value = result.data
+    ticketsState.value = 'loading'
 
-    if (result.ok || result.status === 'not_found') {
-      profileState.value = 'success'
-      return
-    }
+    const result = await profileClient.getProfileFull()
+    profile.value = result.data.profile
+    tickets.value = result.data.tickets
 
-    profileState.value = 'error'
+    const state = result.ok || result.status === 'not_found' ? 'success' : 'error'
+    profileState.value = state
+    ticketsState.value = state
   }
 
   async function loadServices() {
@@ -207,17 +207,21 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (servicesCatalogState.value === 'idle' || servicesCatalogState.value === 'error') loadServicesCatalog()
     if (tariffState.value === 'idle' || tariffState.value === 'error') loadTariff()
     if (transactionsState.value === 'idle' || transactionsState.value === 'error') loadTransactions()
-    if (ticketsState.value === 'idle' || ticketsState.value === 'error') loadTickets()
   }
 
   const localeStore = useLocaleStore()
 
+  let localeDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
   watch(
     () => localeStore.locale,
     () => {
-      loadTariff()
-      loadServicesCatalog()
-      loadProfile()
+      if (localeDebounceTimer) clearTimeout(localeDebounceTimer)
+      localeDebounceTimer = setTimeout(() => {
+        loadTariff()
+        loadServicesCatalog()
+        loadProfile()
+      }, 300)
     }
   )
 
