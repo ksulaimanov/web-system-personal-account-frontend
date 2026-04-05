@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   (e: 'apply', dateFrom: string, dateTo: string): void
+  (e: 'export', dateFrom: string, dateTo: string): void
 }>()
 
 const router = useRouter()
@@ -76,6 +77,11 @@ function handleDateChange(): void {
     touched.value = true
   }
 }
+
+function handleExport(): void {
+  if (!isValid.value) return
+  emit('export', formatDateForApi(dateFrom.value, false), formatDateForApi(dateTo.value, true))
+}
 </script>
 
 <template>
@@ -90,6 +96,7 @@ function handleDateChange(): void {
           class="export-btn"
           type="button"
           :aria-label="t('transactions.filter.exportBtn')"
+          @click="handleExport"
       >
         <svg
             xmlns="http://www.w3.org/2000/svg"
