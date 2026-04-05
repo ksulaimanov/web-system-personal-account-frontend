@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import EmailSettings from '@/pages/settings/EmailSettings.vue'
 import LanguageSettings from '@/pages/settings/LanguageSettings.vue'
 import PasswordSettings from '@/pages/settings/PasswordSettings.vue'
+import TelegramSettings from '@/pages/settings/TelegramSettings.vue'
 import ThemeSettings from '@/pages/settings/ThemeSettings.vue'
 import { settingsSecurityContextKey } from '@/pages/settings/settingsSecurityContext.ts'
 import { useSettingsSecurity } from '@/pages/settings/useSettingsSecurity.ts'
@@ -80,6 +81,7 @@ onMounted(() => {
     <template v-else>
       <PasswordSettings />
       <EmailSettings />
+      <TelegramSettings />
       <LanguageSettings />
       <ThemeSettings />
     </template>

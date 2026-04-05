@@ -141,6 +141,13 @@
         "passwordTooShort": "Password must be at least 6 characters",
         "passwordMismatch": "Passwords do not match"
       }
+    },
+    "telegram": {
+      "title": "Telegram",
+      "description": "Link Telegram to receive confirmation codes",
+      "hint": "After linking, you can log in by receiving one-time codes directly in the Telegram bot.",
+      "linkLabel": "Link Telegram",
+      "linkAriaLabel": "Open Telegram bot to link your account"
     }
   },
   "login": {

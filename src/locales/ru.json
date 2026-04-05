@@ -141,6 +141,13 @@
         "passwordTooShort": "Пароль должен содержать не менее 6 символов",
         "passwordMismatch": "Пароли не совпадают"
       }
+    },
+    "telegram": {
+      "title": "Telegram",
+      "description": "Привяжите Telegram для получения кодов подтверждения",
+      "hint": "После привязки вы сможете входить в личный кабинет, получая одноразовые коды прямо в Telegram-бот.",
+      "linkLabel": "Привязать Telegram",
+      "linkAriaLabel": "Перейти в Telegram-бот для привязки аккаунта"
     }
   },
   "login": {
