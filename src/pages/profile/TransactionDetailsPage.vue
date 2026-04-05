@@ -44,6 +44,15 @@ function handleFilterApply(dateFrom: string, dateTo: string): void {
   store.loadTransactionsWithRange(dateFrom, dateTo)
 }
 
+function handleRetry(): void {
+  const dateFrom = (route.query.dateFrom as string) || thirtyDaysAgoStr()
+  const dateTo   = (route.query.dateTo   as string) || todayStr()
+  store.loadTransactionsWithRange(
+      formatDateForApi(dateFrom, false),
+      formatDateForApi(dateTo,   true),
+  )
+}
+
 const isLoading = computed(() => store.transactionsState === 'loading')
 
 const expenses = computed(() =>
@@ -80,6 +89,7 @@ function rowAmount(value: number): string {
         :loading="isLoading"
         @apply="handleFilterApply"
     />
+
     <template v-if="store.transactionsState === 'loading'">
       <section class="summary-grid">
         <article v-for="n in 3" :key="`sum-skeleton-${n}`" class="summary-card">
@@ -94,7 +104,11 @@ function rowAmount(value: number): string {
           <span>{{ t('transactions.card.tableDesc') }}</span>
           <span class="table-head-right">{{ t('transactions.card.tableAmount') }}</span>
         </div>
-        <div v-for="n in 6" :key="`row-skeleton-${n}`" class="table-row table-row--skeleton">
+        <div
+            v-for="n in 5"
+            :key="`row-skeleton-${n}`"
+            class="table-row table-row--skeleton"
+        >
           <SkeletonBlock width="110px" height="14px" />
           <SkeletonBlock width="220px" height="14px" />
           <SkeletonBlock width="90px" height="14px" />
@@ -102,12 +116,25 @@ function rowAmount(value: number): string {
       </section>
     </template>
 
-    <div v-else-if="store.transactionsState === 'error'" class="state-box state-box--error">
+    <div
+        v-else-if="store.transactionsState === 'error'"
+        class="state-box state-box--error"
+    >
       <WifiOff :size="26" />
       <p>{{ t('transactions.states.error') }}</p>
+      <button
+          class="retry-btn"
+          type="button"
+          @click="handleRetry"
+      >
+        {{ t('transactions.states.retry') }}
+      </button>
     </div>
 
-    <div v-else-if="store.transactions.length === 0" class="state-box">
+    <div
+        v-else-if="store.transactions.length === 0"
+        class="state-box"
+    >
       <ReceiptText :size="28" />
       <p>{{ t('transactions.states.empty') }}</p>
     </div>
@@ -146,7 +173,10 @@ function rowAmount(value: number): string {
           <div class="summary-title-wrap">
             <h3 class="summary-title">{{ t('transactions.details.total') }}</h3>
           </div>
-          <p class="summary-value" :class="total >= 0 ? 'summary-value--topup' : 'summary-value--expense'">
+          <p
+              class="summary-value"
+              :class="total >= 0 ? 'summary-value--topup' : 'summary-value--expense'"
+          >
             {{ total < 0 ? '-' : '' }}{{ summaryAmount(total) }}
           </p>
         </article>
@@ -159,10 +189,17 @@ function rowAmount(value: number): string {
           <span class="table-head-right">{{ t('transactions.card.tableAmount') }}</span>
         </div>
 
-        <div v-for="tr in store.transactions" :key="tr.id" class="table-row">
+        <div
+            v-for="tr in store.transactions"
+            :key="tr.id"
+            class="table-row"
+        >
           <div class="date-cell">{{ tr.date }}</div>
           <div class="desc-cell">{{ localizeTransactionDescription(tr.desc) }}</div>
-          <div class="amount-cell" :class="tr.amount > 0 ? 'amount-cell--topup' : 'amount-cell--expense'">
+          <div
+              class="amount-cell"
+              :class="tr.amount > 0 ? 'amount-cell--topup' : 'amount-cell--expense'"
+          >
             {{ rowAmount(tr.amount) }}
           </div>
         </div>
@@ -348,6 +385,27 @@ function rowAmount(value: number): string {
 
 .state-box--error {
   color: #f97316;
+}
+
+.retry-btn {
+  margin-top: 6px;
+  padding: 10px 24px;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.1s ease;
+}
+
+.retry-btn:hover {
+  opacity: 0.75;
+}
+
+.retry-btn:active {
+  transform: scale(0.97);
 }
 
 @media (max-width: 1100px) {
