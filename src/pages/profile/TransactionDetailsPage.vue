@@ -1,36 +1,67 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { ReceiptText, WifiOff } from 'lucide-vue-next'
 import SkeletonBlock from '@/components/card/SkeletonBlock.vue'
+import TransactionDateFilter from '@/components/transactions/TransactionDateFilter.vue'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { localizeTransactionDescription } from '@/utils/transactionDescription'
 
 const { t } = useI18n()
 const store = useDashboardStore()
+const route = useRoute()
+
+function todayStr(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+function thirtyDaysAgoStr(): string {
+  const d = new Date()
+  d.setDate(d.getDate() - 30)
+  return d.toISOString().slice(0, 10)
+}
+
+function formatDateForApi(dateStr: string, isEnd: boolean): string {
+  if (!dateStr) return ''
+  const time = isEnd ? '23:59:59' : '00:00:00'
+  return `${dateStr} ${time}`
+}
 
 onMounted(() => {
+  const dateFrom = (route.query.dateFrom as string) || thirtyDaysAgoStr()
+  const dateTo   = (route.query.dateTo   as string) || todayStr()
+
   if (store.transactionsState === 'idle' || store.transactionsState === 'error') {
-    store.loadTransactions()
+    store.loadTransactionsWithRange(
+        formatDateForApi(dateFrom, false),
+        formatDateForApi(dateTo,   true),
+    )
   }
 })
 
+function handleFilterApply(dateFrom: string, dateTo: string): void {
+  store.loadTransactionsWithRange(dateFrom, dateTo)
+}
+
+const isLoading = computed(() => store.transactionsState === 'loading')
+
 const expenses = computed(() =>
-  store.transactions.reduce((sum, tr) => {
-    if (tr.amount >= 0) return sum
-    return sum + Math.abs(tr.amount)
-  }, 0),
+    store.transactions.reduce((sum, tr) => {
+      if (tr.amount >= 0) return sum
+      return sum + Math.abs(tr.amount)
+    }, 0),
 )
 
 const topups = computed(() =>
-  store.transactions.reduce((sum, tr) => {
-    if (tr.amount <= 0) return sum
-    return sum + tr.amount
-  }, 0),
+    store.transactions.reduce((sum, tr) => {
+      if (tr.amount <= 0) return sum
+      return sum + tr.amount
+    }, 0),
 )
 
 const total = computed(() =>
-  store.transactions.reduce((sum, tr) => sum + tr.amount, 0),
+    store.transactions.reduce((sum, tr) => sum + tr.amount, 0),
 )
 
 function summaryAmount(value: number): string {
@@ -45,6 +76,10 @@ function rowAmount(value: number): string {
 
 <template>
   <main class="details-page">
+    <TransactionDateFilter
+        :loading="isLoading"
+        @apply="handleFilterApply"
+    />
     <template v-if="store.transactionsState === 'loading'">
       <section class="summary-grid">
         <article v-for="n in 3" :key="`sum-skeleton-${n}`" class="summary-card">

@@ -386,6 +386,17 @@
     }
   },
   "transactions": {
+    "filter": {
+      "title": "Детализация",
+      "subtitle": "Просмотр расходов и пополнений",
+      "dateFrom": "Дата начала",
+      "dateTo": "Дата окончания",
+      "showBtn": "Показать",
+      "loadingBtn": "Загрузка...",
+      "exportBtn": "Экспорт",
+      "errorDateRequired": "Укажите дату",
+      "errorDateRange": "Дата «до» не может быть раньше даты «от»"
+    },
     "card": {
       "title": "Последние транзакции",
       "tableDate": "Дата",
