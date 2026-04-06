@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff, Lock } from 'lucide-vue-next'
 
 import BaseInput from '@/components/ui/BaseInput.vue'
-import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
-import { useAuthStore } from '@/store/authFlowStore'
+import { useSettingsSecurity } from '@/pages/settings/useSettingsSecurity.ts'
+import { useAuthStore } from '@/store/authFlowStore.ts'
 
 const MIN_PASSWORD_LENGTH = 8
 

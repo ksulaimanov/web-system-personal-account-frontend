@@ -42,6 +42,7 @@ async function loadAvailableTariffs() {
 
 async function openTariffModal() {
   showTariffModal.value = true
+  if (availableTariffs.value.length > 0) return
   await loadAvailableTariffs()
 }
 
@@ -164,13 +165,13 @@ onMounted(() => {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   padding: 16px;
+  will-change: opacity;
 }
 
 .modal {
@@ -180,6 +181,7 @@ onMounted(() => {
   width: 100%;
   max-width: 520px;
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
+  will-change: transform;
 }
 
 .modal-head {
@@ -331,8 +333,7 @@ onMounted(() => {
 .modal-leave-to .modal    { transform: scale(0.96) translateY(8px); }
 
 html.dark .overlay {
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.72);
 }
 
 html.dark .modal {

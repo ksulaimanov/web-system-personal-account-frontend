@@ -62,12 +62,6 @@ onMounted(() => {
 const handleEmailOtp = async () => {
   if (loadingOtp.value) return
 
-  if (!authStore.email) {
-    authStore.setEmailRequired(true)
-    await router.push({ name: ROUTE_NAMES.EMAIL_INPUT })
-    return
-  }
-
   activeMethod.value = 'EMAIL'
   loadingOtp.value = true
   errorMessage.value = ''

@@ -23,7 +23,8 @@
       "errorTitle": "Failed to open settings",
       "errorDescription": "Primary initialization failed. Please try again.",
       "missingPhone": "Phone number is unavailable for settings initialization.",
-      "retryBtn": "Retry"
+      "retryBtn": "Retry",
+      "title": "Profile settings"
     },
     "language": {
       "title": "Interface language",
@@ -140,6 +141,13 @@
         "passwordTooShort": "Password must be at least 6 characters",
         "passwordMismatch": "Passwords do not match"
       }
+    },
+    "telegram": {
+      "title": "Telegram",
+      "description": "Link Telegram to receive confirmation codes",
+      "hint": "After linking, you can log in by receiving one-time codes directly in the Telegram bot.",
+      "linkLabel": "Link Telegram",
+      "linkAriaLabel": "Open Telegram bot to link your account"
     }
   },
   "login": {
@@ -386,17 +394,49 @@
     }
   },
   "transactions": {
+    "filter": {
+      "title": "Statement",
+      "subtitle": "View expenses and top-ups",
+      "dateFrom": "Start date",
+      "dateTo": "End date",
+      "showBtn": "Show",
+      "loadingBtn": "Loading...",
+      "exportBtn": "Export",
+      "errorDateRequired": "Please enter a date",
+      "errorDateRange": "End date cannot be earlier than start date"
+    },
     "card": {
       "title": "Recent transactions",
       "tableDate": "Date",
       "tableDesc": "Description",
+      "tableType": "Type",
       "tableAmount": "Amount",
+      "tableCurrency": "Currency",
+      "tableStatus": "Status",
       "detailsBtn": "Full expense history",
-      "currencyKgs": "som"
+      "currencyKgs": "som",
+      "type": {
+        "credit": "CREDIT",
+        "debit": "DEBIT"
+      },
+      "status": {
+        "credit": "CREDIT",
+        "debit": "DEBIT",
+        "success": "Successful",
+        "failed": "Failed",
+        "pending": "Pending",
+        "unknown": "Unknown"
+      }
+    },
+    "details": {
+      "expenses": "Expenses",
+      "topups": "Top-ups",
+      "total": "Total"
     },
     "states": {
-      "error": "Transaction history unavailable",
-      "empty": "No transactions yet"
+      "error": "Service temporarily unavailable",
+      "empty": "No operations for the selected period",
+      "retry": "Try again"
     }
   },
   "catalog": {
@@ -427,6 +467,14 @@
     "автоответчик": "Voicemail",
     "автоматический_ответ_на_звонки": "Automatic call answering",
     "переадресация_вызовов": "Call forwarding",
-    "перенаправление_звонков_на_другой_номер": "Redirect calls to another number"
+    "перенаправление_звонков_на_другой_номер": "Redirect calls to another number",
+    "безлимит_300": "Unlimited 300",
+    "безлимит_500": "Unlimited 500",
+    "безлимит_700": "Unlimited 700",
+    "максимум": "Maximum",
+    "пополнение_баланса": "Balance top-up",
+    "активация_тарифного_плана": "Tariff plan activation",
+    "подключение_сервиса": "Service activation",
+    "абонентская_плата": "Subscription fee"
   }
 }

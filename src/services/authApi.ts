@@ -123,14 +123,13 @@ export const sendTelegramOtp = async (
 
 export const sendEmailOtp = async (
     phone: string,
-    email: string
+    email?: string
 ): Promise<SendOtpResponse> => {
+  const body: { phone: string; email?: string } = { phone }
+  if (email) body.email = email
   const { data } = await http.post<SendOtpResponse>(
       `${authBase}/otp/email`,
-      {
-        phone,
-        email
-      }
+      body
   )
   return data
 }

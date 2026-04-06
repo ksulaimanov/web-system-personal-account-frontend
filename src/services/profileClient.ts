@@ -190,13 +190,35 @@ function mapTariffPlan(dto: TariffPlanDTO): TariffPlan {
   }
 }
 
-function mapTransaction(dto: TransactionDTO): Transaction {
+function resolveTransactionType(status: string | undefined, amount: number): 'CREDIT' | 'DEBIT' {
+  const normalized = (status ?? '').trim().toUpperCase()
+
+  if (normalized.includes('CREDIT')) return 'CREDIT'
+  if (normalized.includes('DEBIT')) return 'DEBIT'
+
+  return amount >= 0 ? 'CREDIT' : 'DEBIT'
+}
+
+function mapTransaction(dto: TransactionDTO): {
+  id: string;
+  date: string;
+  desc: string;
+  type: "CREDIT" | "DEBIT";
+  amount: number;
+  currency: "KGS" | string;
+  status: string
+} {
+  const status = (dto.status ?? 'UNKNOWN').trim().toUpperCase()
+  const type = resolveTransactionType(status, dto.amount)
+
   return {
     id: dto.id,
     date: formatDate(dto.date),
     desc: dto.description,
+    type,
     amount: dto.amount,
-    currency: dto.currency,
+    currency: dto.currency || 'KGS',
+    status,
   }
 }
 
@@ -236,24 +258,15 @@ export const profileClient = {
     )
   },
 
-  async createProfile(payload: ProfileCrudPayload) {
+  async getProfileFull(): Promise<ProfileClientResult<{ profile: Profile | null; tickets: Ticket[] }>> {
     return runRequest(
-      () => http.post<ProfileResponseDTO>('/profile', payload),
-      (r) => mapProfileFromBalance(r.data.balance),
-      null,
+      () => http.get<ProfileResponseDTO>('/profile'),
+      (r) => ({
+        profile: mapProfileFromBalance(r.data.balance),
+        tickets: (r.data.openTickets ?? []).map(mapTicket),
+      }),
+      { profile: null, tickets: [] },
     )
-  },
-
-  async updateProfile(payload: ProfileCrudPayload) {
-    return runRequest(
-      () => http.patch<ProfileResponseDTO>('/profile', payload),
-      (r) => mapProfileFromBalance(r.data.balance),
-      null,
-    )
-  },
-
-  async deleteProfile() {
-    return runRequest(() => http.delete('/profile'), () => true, false)
   },
 
   async getServices() {
@@ -338,7 +351,7 @@ export const profileClient = {
     return runRequest(
       () =>
         http.post<PageResponseDTO<TransactionDTO>>(
-          '/profile/transactions',
+          '/transactions',
           body,
           {
             params: {

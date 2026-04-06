@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckCircle, AlertCircle } from 'lucide-vue-next'
-import type { SectionFeedbackState } from '@/pages/profile/useSettingsFeedback'
+import type { SectionFeedbackState } from '@/pages/settings/useSettingsFeedback.ts'
 
 interface Props {
   state: SectionFeedbackState

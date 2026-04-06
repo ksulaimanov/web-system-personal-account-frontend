@@ -1,5 +1,7 @@
+import http from '@/services/http'
 import { profileClient } from '@/services/profileClient'
 import type { Tariff, TariffPlan, Transaction } from '@/types/domain/profile'
+import type { AxiosResponse } from 'axios'
 
 export interface TransactionDateRange {
   startDate?: string
@@ -66,6 +68,15 @@ export const billingClient = {
     if (!result.ok) {
       throw new Error('tariff_change_failed')
     }
+  },
+
+  async exportTransactions(range?: TransactionDateRange): Promise<AxiosResponse<Blob>> {
+    const { startDate, endDate } =
+      range?.startDate && range?.endDate ? range : defaultDateRange()
+
+    return http.post('/transactions/export', { startDate, endDate }, {
+      responseType: 'blob',
+    })
   },
 }
 

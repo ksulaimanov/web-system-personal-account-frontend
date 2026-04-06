@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { KeyRound, Mail } from 'lucide-vue-next'
 
 import BaseInput from '@/components/ui/BaseInput.vue'
-import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
-import { isValidEmail, normalizeEmail } from '@/utils/email'
+import { useSettingsSecurity } from '@/pages/settings/useSettingsSecurity.ts'
+import { isValidEmail, normalizeEmail } from '@/utils/email.ts'
 
 const OTP_LENGTH = 6
 const { t } = useI18n()

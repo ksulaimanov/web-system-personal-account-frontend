@@ -1,8 +1,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { SettingsSecurityClientStatus } from '@/services/settingsSecurityClient'
-import type { SettingsSecurityOperation } from '@/types/domain/settingsSecurity'
+import type { SettingsSecurityClientStatus } from '@/services/settingsSecurityClient.ts'
+import type { SettingsSecurityOperation } from '@/types/domain/settingsSecurity.ts'
 
 export type SectionFeedbackState = 'idle' | 'loading' | 'success' | 'error'
 

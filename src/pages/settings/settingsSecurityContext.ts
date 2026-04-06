@@ -1,6 +1,6 @@
 import type { InjectionKey } from 'vue'
 
-import type { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
+import type { useSettingsSecurity } from '@/pages/settings/useSettingsSecurity.ts'
 
 export type SettingsSecurityContext = ReturnType<typeof useSettingsSecurity>
 

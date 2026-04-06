@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -9,15 +9,19 @@ import type { Component } from 'vue'
 
 import { ROUTE_NAMES } from '@/app/router/routeNames'
 import ProfileHeaderNav from '@/components/layout/ProfileHeaderNav.vue'
-import DashboardPage from '@/pages/profile/DashboardPage.vue'
-import ProfileSettingsPage from '@/pages/profile/ProfileSettingsPage.vue'
-import ServicesPage from '@/pages/profile/ServicesPage.vue'
-import TicketsPage from '@/pages/support/SupportTicketsPage.vue'
-import type { TicketsPageExposed } from '@/pages/support/SupportTicketsPage.vue'
 import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { useSessionStore } from '@/store/sessionStore'
+
+const DashboardPage = defineAsyncComponent(() => import('@/pages/profile/DashboardPage.vue'))
+const ProfileSettingsPage = defineAsyncComponent(() => import('@/pages/settings/ProfileSettingsPage.vue'))
+const ServicesPage = defineAsyncComponent(() => import('@/pages/profile/ServicesPage.vue'))
+const TransactionDetailsPage = defineAsyncComponent(() => import('@/pages/transactions/TransactionDetailsPage.vue'))
+const TicketsPage = defineAsyncComponent(
+  () => import('@/pages/support/SupportTicketsPage.vue')
+)
+import type { TicketsPageExposed } from '@/pages/support/SupportTicketsPage.vue'
 
 const router  = useRouter()
 const route   = useRoute()
@@ -208,6 +212,7 @@ async function onLogout() {
           @tab="onDashboardTab"
       />
       <ServicesPage v-else-if="activeTab === 'services'" />
+      <TransactionDetailsPage v-else-if="activeTab === 'details'" />
 
       <TicketsPage v-else-if="activeTab === 'tickets'" ref="ticketsPageRef" />
 

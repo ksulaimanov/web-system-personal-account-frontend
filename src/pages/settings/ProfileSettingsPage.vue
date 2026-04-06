@@ -2,16 +2,16 @@
 import { computed, onMounted, provide } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import EmailSettings from '@/pages/profile/EmailSettings.vue'
-import LanguageSettings from '@/pages/profile/LanguageSettings.vue'
-import PasswordSettings from '@/pages/profile/PasswordSettings.vue'
-import ThemeSettings from '@/pages/profile/ThemeSettings.vue'
-import { profileClient } from '@/services/profileClient'
-import { settingsSecurityContextKey } from '@/pages/profile/settingsSecurityContext'
-import { useSettingsSecurity } from '@/pages/profile/useSettingsSecurity'
-import { useAuthStore } from '@/store/authFlowStore'
-import { useSettingsPageStore } from '@/store/settingsPageStore'
-import { useSettingsSecurityStore } from '@/store/settingsSecurityStore'
+import EmailSettings from '@/pages/settings/EmailSettings.vue'
+import LanguageSettings from '@/pages/settings/LanguageSettings.vue'
+import PasswordSettings from '@/pages/settings/PasswordSettings.vue'
+import TelegramSettings from '@/pages/settings/TelegramSettings.vue'
+import ThemeSettings from '@/pages/settings/ThemeSettings.vue'
+import { settingsSecurityContextKey } from '@/pages/settings/settingsSecurityContext.ts'
+import { useSettingsSecurity } from '@/pages/settings/useSettingsSecurity.ts'
+import { useAuthStore } from '@/store/authFlowStore.ts'
+import { useSettingsPageStore } from '@/store/settingsPageStore.ts'
+import { useSettingsSecurityStore } from '@/store/settingsSecurityStore.ts'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
@@ -28,9 +28,8 @@ const pageErrorMessage = computed(() =>
 )
 
 async function initializeSettingsPage() {
-  if (settingsPageStore.pageState === 'loading') {
-    return
-  }
+  if (settingsPageStore.pageState === 'ready') return
+  if (settingsPageStore.pageState === 'loading') return
 
   settingsPageStore.initPage()
   settingsSecurityStore.resetOperationState()
@@ -39,15 +38,6 @@ async function initializeSettingsPage() {
     settingsPageStore.markPageError({
       message: t('settings.page.missingPhone'),
       code: 'missing_phone',
-    })
-    return
-  }
-
-  const access = await profileClient.probeAccess()
-  if (!access.ok && access.status !== 'unauthorized') {
-    settingsPageStore.markPageError({
-      message: t('settings.page.errorDescription'),
-      code: access.status,
     })
     return
   }
@@ -66,7 +56,7 @@ onMounted(() => {
 
 <template>
   <div class="profile-settings-page">
-    <h1 class="settings-title">Настройки профиля</h1>
+    <h1 class="settings-title">{{ t('settings.page.title') }}</h1>
     <div
       v-if="isPageLoading"
       class="settings-state settings-state--loading"
@@ -91,6 +81,7 @@ onMounted(() => {
     <template v-else>
       <PasswordSettings />
       <EmailSettings />
+      <TelegramSettings />
       <LanguageSettings />
       <ThemeSettings />
     </template>
