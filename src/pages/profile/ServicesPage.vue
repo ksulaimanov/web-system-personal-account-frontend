@@ -11,7 +11,7 @@ const store = useServicesStore()
 const openedCategories = ref<Set<string>>(new Set())
 
 onMounted(() => {
-  store.initCatalog()
+  store.loadCatalog()
 })
 
 function isCategoryOpen(id: string): boolean {

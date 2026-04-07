@@ -33,12 +33,10 @@ onMounted(() => {
   const dateFrom = (route.query.dateFrom as string) || thirtyDaysAgoStr()
   const dateTo   = (route.query.dateTo   as string) || todayStr()
 
-  if (store.transactionsState === 'idle' || store.transactionsState === 'error') {
-    store.loadTransactionsWithRange(
-        formatDateForApi(dateFrom, false),
-        formatDateForApi(dateTo,   true),
-    )
-  }
+  store.loadTransactionsWithRange(
+      formatDateForApi(dateFrom, false),
+      formatDateForApi(dateTo,   true),
+  )
 })
 
 function handleFilterApply(dateFrom: string, dateTo: string): void {

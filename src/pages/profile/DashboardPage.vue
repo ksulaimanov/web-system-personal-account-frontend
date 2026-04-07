@@ -60,7 +60,12 @@ async function submitTariffChange(tariffId: string) {
   try {
     await billingClient.changeTariff(tariffId)
     showTariffModal.value = false
-    await store.loadTariff()
+
+    await Promise.all([
+      store.loadTariff(),
+      store.refreshBalance(),
+      store.loadRecentTransactions(),
+    ])
   } catch {
     tariffError.value = t('dashboard.tariffModal.errorChange')
   } finally {

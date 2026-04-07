@@ -73,10 +73,12 @@ function handleScroll() {
 onMounted(() => {
   window.addEventListener('scroll', handleScroll)
   applyRouteSupportState()
+  store.startAutoRefresh()
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  store.stopAutoRefresh()
 })
 
 const logoutPending = ref(false)
