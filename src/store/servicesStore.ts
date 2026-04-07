@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { servicesClient } from '@/services/servicesClient'
 import type { Service, ServiceCategory } from '@/types/domain/services'
+import { useDashboardStore } from '@/store/dashboardStore'
 
 export type LoadState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -84,6 +85,10 @@ export const useServicesStore = defineStore('services', () => {
 
       if (result.ok) {
         await refetchServices()
+
+        const dashboardStore = useDashboardStore()
+        dashboardStore.refreshBalance()
+        dashboardStore.loadRecentTransactions()
       }
     } finally {
       const afterPending = new Set(pendingServiceIds.value)
