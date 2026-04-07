@@ -196,7 +196,7 @@ function rowAmount(value: number): string {
             </span>
             <h3 class="summary-title">{{ t('transactions.details.expenses') }}</h3>
           </div>
-          <p class="summary-value summary-value--expense">{{ summaryAmount(expenses) }}</p>
+          <p class="summary-value summary-value--expense">-{{ summaryAmount(expenses) }}</p>
         </article>
 
         <article class="summary-card">
@@ -210,7 +210,7 @@ function rowAmount(value: number): string {
             </span>
             <h3 class="summary-title">{{ t('transactions.details.topups') }}</h3>
           </div>
-          <p class="summary-value summary-value--topup">{{ summaryAmount(topups) }}</p>
+          <p class="summary-value summary-value--topup">+{{ summaryAmount(topups) }}</p>
         </article>
 
         <article class="summary-card">
