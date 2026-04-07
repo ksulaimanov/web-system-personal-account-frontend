@@ -8,7 +8,6 @@ import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { useSupportTicketsStore } from '@/store/supportTicketsStore'
 import type { TicketStatus } from '@/services/supportClient'
-import type { Ticket } from '@/types/domain/profile'
 
 interface Props {
   ticketId?: string
@@ -116,26 +115,6 @@ const hasRating = computed(() => ticket.value?.rating !== null && ticket.value?.
 const canSubmitRating = computed(() => {
   return !hasRating.value && effectiveStatus.value === 'resolved'
 })
-
-function toDateStamp(raw: string): number | null {
-  if (!raw) return null
-
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-    return new Date(`${raw}T00:00:00`).getTime()
-  }
-
-  if (/^\d{2}\.\d{2}\.\d{4}$/.test(raw)) {
-    const [day, month, year] = raw.split('.')
-    return new Date(`${year}-${month}-${day}T00:00:00`).getTime()
-  }
-
-  const parsed = new Date(raw).getTime()
-  return Number.isNaN(parsed) ? null : parsed
-}
-
-function ticketDateStamp(ticketItem: Ticket): number {
-  return toDateStamp(ticketItem.createdAt) ?? 0
-}
 
 function formatTicketDate(raw: string): string {
   if (!raw) return '—'
