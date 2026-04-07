@@ -17,6 +17,8 @@ import type {
 
 export type LoadState = 'idle' | 'loading' | 'success' | 'error'
 
+const AUTO_REFRESH_INTERVAL_MS = 60_000
+
 export const useDashboardStore = defineStore('dashboard', () => {
   const profileState = ref<LoadState>('idle')
   const profile = ref<Profile | null>(null)
@@ -29,6 +31,10 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   const tariffState = ref<LoadState>('idle')
   const tariff = ref<Tariff | null>(null)
+
+  const recentTransactionsState = ref<LoadState>('idle')
+  const recentTransactions = ref<Transaction[]>([])
+
   const transactionsState = ref<LoadState>('idle')
   const transactions = ref<Transaction[]>([])
 
@@ -84,6 +90,17 @@ export const useDashboardStore = defineStore('dashboard', () => {
     const state = result.ok || result.status === 'not_found' ? 'success' : 'error'
     profileState.value = state
     ticketsState.value = state
+  }
+
+  async function refreshBalance() {
+    try {
+      const result = await profileClient.getProfileFull()
+      if (result.ok || result.status === 'not_found') {
+        profile.value = result.data.profile
+        tickets.value = result.data.tickets
+      }
+    } catch {
+    }
   }
 
   async function loadServices() {
@@ -147,6 +164,16 @@ export const useDashboardStore = defineStore('dashboard', () => {
     }
   }
 
+  async function loadRecentTransactions() {
+    recentTransactionsState.value = 'loading'
+    try {
+      recentTransactions.value = await billingClient.getTransactions()
+      recentTransactionsState.value = 'success'
+    } catch {
+      recentTransactionsState.value = 'error'
+    }
+  }
+
   async function loadTransactions() {
     transactionsState.value = 'loading'
     try {
@@ -158,16 +185,16 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   async function loadTransactionsWithRange(dateFrom: string, dateTo: string) {
-      transactionsState.value = 'loading'
-      try {
-          transactions.value = await billingClient.getTransactions(20, 0, {
-              startDate: dateFrom,
-              endDate: dateTo,
-          })
-          transactionsState.value = 'success'
-      } catch {
-          transactionsState.value = 'error'
-      }
+    transactionsState.value = 'loading'
+    try {
+      transactions.value = await billingClient.getTransactions(20, 0, {
+        startDate: dateFrom,
+        endDate: dateTo,
+      })
+      transactionsState.value = 'success'
+    } catch {
+      transactionsState.value = 'error'
+    }
   }
 
   async function loadTickets() {
@@ -193,6 +220,10 @@ export const useDashboardStore = defineStore('dashboard', () => {
       service.enabled = previousState
       serviceToggleError.value = result.error?.message?.trim()
         || 'Не удалось изменить состояние услуги. Попробуйте позже.'
+    } else {
+      await refreshBalance()
+
+      loadRecentTransactions()
     }
   }
 
@@ -206,7 +237,36 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (servicesState.value === 'idle' || servicesState.value === 'error') loadServices()
     if (servicesCatalogState.value === 'idle' || servicesCatalogState.value === 'error') loadServicesCatalog()
     if (tariffState.value === 'idle' || tariffState.value === 'error') loadTariff()
-    if (transactionsState.value === 'idle' || transactionsState.value === 'error') loadTransactions()
+    if (recentTransactionsState.value === 'idle' || recentTransactionsState.value === 'error') loadRecentTransactions()
+  }
+
+  let autoRefreshTimer: ReturnType<typeof setInterval> | null = null
+
+  function doRefresh() {
+    if (document.visibilityState !== 'visible') return
+    if (profileState.value === 'success') refreshBalance()
+    if (tariffState.value === 'success') loadTariff()
+    if (recentTransactionsState.value === 'success') loadRecentTransactions()
+  }
+
+  function handleVisibilityChange() {
+    if (document.visibilityState === 'visible') {
+      doRefresh()
+    }
+  }
+
+  function startAutoRefresh() {
+    if (autoRefreshTimer !== null) return
+    autoRefreshTimer = setInterval(doRefresh, AUTO_REFRESH_INTERVAL_MS)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+  }
+
+  function stopAutoRefresh() {
+    if (autoRefreshTimer !== null) {
+      clearInterval(autoRefreshTimer)
+      autoRefreshTimer = null
+    }
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
   }
 
   const localeStore = useLocaleStore()
@@ -234,9 +294,14 @@ export const useDashboardStore = defineStore('dashboard', () => {
     activeServicesCount,
     activeServicesTotal,
     tariffState, tariff,
+    recentTransactionsState, recentTransactions,
     transactionsState, transactions,
     ticketsState, tickets,
     activeTicketsCount,
-    initDashboard, createTicket, loadTickets, loadTransactions, loadTransactionsWithRange, toggleService, loadTariff, loadServicesCatalog,
+    initDashboard, createTicket, loadTickets,
+    loadTransactions, loadTransactionsWithRange, loadRecentTransactions,
+    refreshBalance,
+    toggleService, loadTariff, loadServicesCatalog,
+    startAutoRefresh, stopAutoRefresh,
   }
 })
