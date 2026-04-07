@@ -100,11 +100,8 @@ const effectiveDescription = computed(() => {
 })
 
 const ticketNumber = computed(() => {
-  const sorted = [...dashboardStore.tickets].sort((left, right) => {
-    return ticketDateStamp(left) - ticketDateStamp(right)
-  })
-
-  const index = sorted.findIndex((item) => item.id === resolvedTicketId.value)
+  const reversed = [...dashboardStore.tickets].reverse()
+  const index = reversed.findIndex((item) => item.id === resolvedTicketId.value)
   return index >= 0 ? index + 1 : null
 })
 
