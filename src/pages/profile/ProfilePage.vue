@@ -171,6 +171,15 @@ watch(
   },
 )
 
+watch(
+  () => session.isAuthenticated,
+  (isAuthenticated) => {
+    if (!isAuthenticated) {
+      void router.replace({ name: ROUTE_NAMES.LOGIN_PHONE })
+    }
+  },
+)
+
 async function onLogout() {
   if (logoutPending.value) return
   logoutPending.value = true
@@ -184,7 +193,7 @@ async function onLogout() {
     logoutPending.value = false
   }
 
-  await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+  await router.replace({ name: ROUTE_NAMES.LOGIN_PHONE })
 }
 </script>
 

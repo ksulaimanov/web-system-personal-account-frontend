@@ -49,7 +49,7 @@ export function useSettingsSecurity() {
       session.logout()
     }
 
-    await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+    await router.replace({ name: ROUTE_NAMES.LOGIN_PHONE })
   }
 
 

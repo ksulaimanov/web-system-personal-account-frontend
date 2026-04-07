@@ -75,7 +75,7 @@ async function onLogout() {
     session.logout()
     logoutPending.value = false
   }
-  await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+  await router.replace({ name: ROUTE_NAMES.LOGIN_PHONE })
 }
 
 const step = ref<Step>('category')
