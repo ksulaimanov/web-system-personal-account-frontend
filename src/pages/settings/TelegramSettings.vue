@@ -1,10 +1,39 @@
 <script setup lang="ts">
+import { computed, onMounted } from 'vue'
 import { Send } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
+import { getTelegramLinkStatus } from '@/services/authApi'
+import { useAuthStore } from '@/store/authFlowStore.ts'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
+
+const isTelegramLinked = computed(() => authStore.telegramSubscribed)
+const actionLabel = computed(() =>
+  isTelegramLinked.value
+    ? t('settings.telegram.relinkLabel')
+    : t('settings.telegram.linkLabel'),
+)
+const actionAriaLabel = computed(() =>
+  isTelegramLinked.value
+    ? t('settings.telegram.relinkAriaLabel')
+    : t('settings.telegram.linkAriaLabel'),
+)
 
 const TELEGRAM_BOT_URL = 'https://t.me/wspa_otp_bot?start=link'
+
+async function loadTelegramLinkStatus() {
+  try {
+    const result = await getTelegramLinkStatus()
+    authStore.setTelegramSubscribed(result.linked)
+  } catch {
+    // Keep the latest known local status if the status endpoint is temporarily unavailable.
+  }
+}
+
+onMounted(() => {
+  void loadTelegramLinkStatus()
+})
 </script>
 
 <template>
@@ -25,6 +54,17 @@ const TELEGRAM_BOT_URL = 'https://t.me/wspa_otp_bot?start=link'
       </div>
 
       <div class="card-body">
+        <p
+          class="telegram-status"
+          :class="{ 'telegram-status--linked': isTelegramLinked }"
+          aria-live="polite"
+        >
+          {{
+            isTelegramLinked
+              ? t('settings.telegram.statusLinked')
+              : t('settings.telegram.statusNotLinked')
+          }}
+        </p>
         <p class="info-text">{{ t('settings.telegram.hint') }}</p>
 
         <a
@@ -32,12 +72,12 @@ const TELEGRAM_BOT_URL = 'https://t.me/wspa_otp_bot?start=link'
             target="_blank"
             rel="noopener noreferrer"
             class="telegram-btn"
-            :aria-label="t('settings.telegram.linkAriaLabel')"
+            :aria-label="actionAriaLabel"
         >
           <span class="telegram-btn-icon">
             <Send :size="18" />
           </span>
-          {{ t('settings.telegram.linkLabel') }}
+          {{ actionLabel }}
         </a>
       </div>
     </div>
@@ -107,6 +147,23 @@ const TELEGRAM_BOT_URL = 'https://t.me/wspa_otp_bot?start=link'
   line-height: 1.5;
 }
 
+.telegram-status {
+  margin: 0;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #9f1239;
+  background: #ffe4e6;
+}
+
+.telegram-status--linked {
+  color: #065f46;
+  background: #d1fae5;
+}
+
 .telegram-btn {
   display: inline-flex;
   align-items: center;
@@ -151,6 +208,16 @@ html.dark .card-head-desc {
 
 html.dark .info-text {
   color: #94a3b8;
+}
+
+html.dark .telegram-status {
+  color: #fecdd3;
+  background: rgba(190, 24, 93, 0.28);
+}
+
+html.dark .telegram-status--linked {
+  color: #86efac;
+  background: rgba(20, 83, 45, 0.52);
 }
 
 html.dark .telegram-btn {

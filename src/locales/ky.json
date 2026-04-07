@@ -146,8 +146,12 @@
       "title": "Telegram",
       "description": "Ырастоо коддорун алуу үчүн Telegramды байланыштырыңыз",
       "hint": "Байланыштыргандан кийин сиз Telegram-ботко бир жолку коддорду алып, жеке кабинетке кире аласыз.",
+      "statusLinked": "Telegram байланышкан",
+      "statusNotLinked": "Telegram байланышкан эмес",
       "linkLabel": "Telegramды байланыштыруу",
-      "linkAriaLabel": "Аккаунтту байланыштыруу үчүн Telegram-ботко өтүү"
+      "linkAriaLabel": "Аккаунтту байланыштыруу үчүн Telegram-ботко өтүү",
+      "relinkLabel": "Telegramды кайра байланыштыруу",
+      "relinkAriaLabel": "Аккаунтту кайра байланыштыруу үчүн Telegram-ботко өтүү"
     }
   },
   "login": {
