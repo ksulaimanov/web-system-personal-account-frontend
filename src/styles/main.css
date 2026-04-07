@@ -23,6 +23,9 @@
     --input-label-color: #1e293b;
     --input-focus-border: #2563eb;
     --input-focus-ring: rgba(37, 99, 235, 0.12);
+    --cta-btn-bg: #2563eb;
+    --cta-btn-bg-hover: #1d4ed8;
+    --cta-btn-bg-disabled: #d9dee7;
     --font-weight-medium: 500;
     --font-weight-normal: 400;
     --radius: 0.625rem;
@@ -113,6 +116,9 @@ html.dark {
     --border: rgba(255, 255, 255, 0.1);
     --input-background: #252a32;
     --bg-gradient: #131416;
+    --cta-btn-bg: #f0047f;
+    --cta-btn-bg-hover: #d90371;
+    --cta-btn-bg-disabled: #5e6b86;
 }
 
 
@@ -198,4 +204,58 @@ html.dark .stub-title {
 
 html.dark .stub-sub {
     color: #64748b;
+}
+
+html.dark .lk .submit-btn,
+html.dark .lk .create-btn,
+html.dark .lk .show-btn,
+html.dark .lk .export-btn,
+html.dark .lk .telegram-btn,
+html.dark .lk .btn-primary,
+html.dark .lk .state-btn,
+html.dark .lk .settings-retry-btn,
+html.dark .lk .services-page .retry-btn {
+    background: var(--cta-btn-bg) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+}
+
+html.dark .lk .submit-btn:hover:not(:disabled),
+html.dark .lk .create-btn:hover:not(:disabled),
+html.dark .lk .show-btn:hover:not(:disabled),
+html.dark .lk .export-btn:hover:not(:disabled),
+html.dark .lk .telegram-btn:hover:not(:disabled),
+html.dark .lk .btn-primary:hover:not(:disabled),
+html.dark .lk .state-btn:hover:not(:disabled),
+html.dark .lk .settings-retry-btn:hover:not(:disabled),
+html.dark .lk .services-page .retry-btn:hover:not(:disabled) {
+    background: var(--cta-btn-bg-hover) !important;
+}
+
+html.dark .lk .submit-btn:active:not(:disabled),
+html.dark .lk .create-btn:active:not(:disabled),
+html.dark .lk .show-btn:active:not(:disabled),
+html.dark .lk .export-btn:active:not(:disabled),
+html.dark .lk .telegram-btn:active:not(:disabled),
+html.dark .lk .btn-primary:active:not(:disabled),
+html.dark .lk .state-btn:active:not(:disabled),
+html.dark .lk .settings-retry-btn:active:not(:disabled),
+html.dark .lk .services-page .retry-btn:active:not(:disabled) {
+    background: var(--cta-btn-bg-hover) !important;
+}
+
+html.dark .lk .submit-btn:disabled,
+html.dark .lk .create-btn:disabled,
+html.dark .lk .show-btn:disabled,
+html.dark .lk .export-btn:disabled,
+html.dark .lk .telegram-btn:disabled,
+html.dark .lk .btn-primary:disabled,
+html.dark .lk .state-btn:disabled,
+html.dark .lk .settings-retry-btn:disabled,
+html.dark .lk .services-page .retry-btn:disabled {
+    background: var(--cta-btn-bg-disabled) !important;
+}
+
+html.dark .lk .toggle input:checked + .slider {
+    background: var(--cta-btn-bg) !important;
 }
