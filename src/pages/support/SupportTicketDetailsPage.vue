@@ -819,4 +819,19 @@ html.dark .state-btn:hover {
     font-size: 15px;
   }
 }
+
+@media (max-width: 450px) {
+  .rate-btn {
+    padding: 8px 8px !important;
+  }
+  
+  .ticket-title {
+    font-size: 21px;
+  }
+
+  .meta-value {
+    font-size: 16px;
+  }
+}
+
 </style>

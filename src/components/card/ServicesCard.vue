@@ -82,7 +82,7 @@ function serviceKey(str: string): string {
     </div>
     <div v-if="store.enabledServices.length > 4" class="show-more">
       <button class="show-more-btn" @click="showAll = !showAll">
-        {{ showAll ? 'Скрыть' : 'Показать все активные услуги' }}
+        {{ showAll ? 'Скрыть' : 'Показать активные услуги' }}
       </button>
     </div>
 
@@ -106,6 +106,7 @@ function serviceKey(str: string): string {
 }
 
 .show-more-btn {
+  display: none;
   border: none;
   background: transparent;
   color: #2563eb;

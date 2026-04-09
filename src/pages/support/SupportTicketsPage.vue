@@ -575,6 +575,20 @@ defineExpose<TicketsPageExposed>({
   }
 }
 
+@media (max-width: 450px) {
+  .ticket-item {
+    height: 220px;
+  }
+
+  .ticket-side {
+    align-items: flex-start;
+  }
+
+  .create-btn {
+    padding: 8px 5px;
+  }
+}
+
 html.dark .tickets-title {
   color: #edf3ff;
 }

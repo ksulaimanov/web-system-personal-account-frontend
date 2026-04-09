@@ -526,4 +526,10 @@ html.dark .submit-btn:disabled {
   .container { padding: 0 16px; }
 }
 
+@media (max-width: 450px) {
+  .topic-name {
+    text-align: left;
+  }
+}
+
 </style>
