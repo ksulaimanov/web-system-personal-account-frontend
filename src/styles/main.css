@@ -259,3 +259,61 @@ html.dark .lk .services-page .retry-btn:disabled {
 html.dark .lk .toggle input:checked + .slider {
     background: var(--cta-btn-bg) !important;
 }
+
+html.dark .burger-btn {
+    background: #252a32;
+    color: #f1f5f9;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .burger-btn:hover {
+    background: #313844;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+html.dark .mobile-menu {
+    background: #252a32;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.5);
+}
+
+html.dark .mobile-menu__container {
+    background: #252a32;
+}
+
+html.dark .mobile-menu-overlay {
+    background: rgba(2, 6, 23, 0.58);
+}
+
+html.dark .mobile-contract {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .mobile-contract__label {
+    color: #9fb0c7;
+}
+
+html.dark .mobile-contract__value {
+    color: #f8fbff;
+}
+
+html.dark .mobile-tab {
+    color: #e2e8f0;
+}
+
+html.dark .mobile-tab:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .mobile-tab--active {
+    background: rgba(240, 4, 127, 0.16);
+    color: #ffffff;
+}
+
+html.dark .mobile-logout {
+    color: #fda4af;
+}
+
+html.dark .mobile-logout:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.14);
+}

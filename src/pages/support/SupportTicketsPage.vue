@@ -566,6 +566,7 @@ defineExpose<TicketsPageExposed>({
 
   .ticket-item {
     flex-direction: column;
+    height: 190px;
   }
 
   .ticket-side {
@@ -577,7 +578,7 @@ defineExpose<TicketsPageExposed>({
 
 @media (max-width: 450px) {
   .ticket-item {
-    height: 220px;
+    height: 190px;
   }
 
   .ticket-side {
@@ -586,6 +587,12 @@ defineExpose<TicketsPageExposed>({
 
   .create-btn {
     padding: 8px 5px;
+  }
+}
+
+@media (max-width: 376px) {
+  .ticket-item {
+    height: 210px;
   }
 }
 
