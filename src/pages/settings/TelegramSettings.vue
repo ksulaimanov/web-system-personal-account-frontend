@@ -2,32 +2,36 @@
 import { computed, onMounted } from 'vue'
 import { Send } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-import { getTelegramLinkStatus } from '@/services/authApi'
+import http from '@/services/http'
 import { useAuthStore } from '@/store/authFlowStore.ts'
+
+interface TelegramLinkStatusResponse {
+  linked: boolean
+}
 
 const { t } = useI18n()
 const authStore = useAuthStore()
 
-const isTelegramLinked = computed(() => authStore.telegramSubscribed)
-const actionLabel = computed(() =>
-  isTelegramLinked.value
-    ? t('settings.telegram.relinkLabel')
-    : t('settings.telegram.linkLabel'),
-)
-const actionAriaLabel = computed(() =>
-  isTelegramLinked.value
-    ? t('settings.telegram.relinkAriaLabel')
-    : t('settings.telegram.linkAriaLabel'),
-)
-
 const TELEGRAM_BOT_URL = 'https://t.me/wspa_otp_bot?start=link'
+
+const isTelegramLinked = computed(() => authStore.telegramSubscribed)
+
+const telegramButtonHref = computed(() =>
+  isTelegramLinked.value ? undefined : TELEGRAM_BOT_URL,
+)
 
 async function loadTelegramLinkStatus() {
   try {
-    const result = await getTelegramLinkStatus()
-    authStore.setTelegramSubscribed(result.linked)
+    const { data } = await http.get<TelegramLinkStatusResponse>('/auth/telegram/status')
+    authStore.telegramSubscribed = data.linked
   } catch {
-    // Keep the latest known local status if the status endpoint is temporarily unavailable.
+    authStore.telegramSubscribed = false
+  }
+}
+
+function handleTelegramClick(event: MouseEvent) {
+  if (isTelegramLinked.value) {
+    event.preventDefault()
   }
 }
 
@@ -38,46 +42,55 @@ onMounted(() => {
 
 <template>
   <section
-      class="telegram-settings"
-      role="region"
-      :aria-label="t('settings.telegram.title')"
+    class="telegram-settings"
+    role="region"
+    :aria-label="t('settings.telegram.title')"
   >
     <div class="card">
       <div class="card-head">
         <div class="card-head-icon" aria-hidden="true">
           <Send :size="22" />
         </div>
+
         <div class="card-head-text">
-          <h2 class="card-head-title">{{ t('settings.telegram.title') }}</h2>
+          <div class="card-head-top">
+            <h2 class="card-head-title">{{ t('settings.telegram.title') }}</h2>
+
+            <span
+              class="telegram-status-badge"
+              :class="{
+                'telegram-status-badge--linked': isTelegramLinked,
+                'telegram-status-badge--not-linked': !isTelegramLinked,
+              }"
+              aria-live="polite"
+            >
+              {{
+                isTelegramLinked
+                  ? t('settings.telegram.statusLinked')
+                  : t('settings.telegram.statusNotLinked')
+              }}
+            </span>
+          </div>
+
           <p class="card-head-desc">{{ t('settings.telegram.description') }}</p>
         </div>
       </div>
 
       <div class="card-body">
-        <p
-          class="telegram-status"
-          :class="{ 'telegram-status--linked': isTelegramLinked }"
-          aria-live="polite"
-        >
-          {{
-            isTelegramLinked
-              ? t('settings.telegram.statusLinked')
-              : t('settings.telegram.statusNotLinked')
-          }}
-        </p>
-        <p class="info-text">{{ t('settings.telegram.hint') }}</p>
-
         <a
-            :href="TELEGRAM_BOT_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="telegram-btn"
-            :aria-label="actionAriaLabel"
+          :href="telegramButtonHref"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="telegram-btn"
+          :class="{ 'telegram-btn--disabled': isTelegramLinked }"
+          :aria-label="t('settings.telegram.linkAriaLabel')"
+          :aria-disabled="isTelegramLinked"
+          @click="handleTelegramClick"
         >
           <span class="telegram-btn-icon">
             <Send :size="18" />
           </span>
-          {{ actionLabel }}
+          {{ t('settings.telegram.linkLabel') }}
         </a>
       </div>
     </div>
@@ -117,10 +130,20 @@ onMounted(() => {
 
 .card-head-text {
   min-width: 0;
+  flex: 1;
+}
+
+.card-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
 }
 
 .card-head-title {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 17px;
   font-weight: 700;
   color: #0f172a;
@@ -140,28 +163,29 @@ onMounted(() => {
   gap: 14px;
 }
 
-.info-text {
-  margin: 0;
-  font-size: 14px;
-  color: #64748b;
-  line-height: 1.5;
-}
-
-.telegram-status {
-  margin: 0;
-  width: fit-content;
-  padding: 6px 10px;
-  border-radius: 999px;
+.telegram-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
   font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #9f1239;
-  background: #ffe4e6;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.telegram-status--linked {
-  color: #065f46;
-  background: #d1fae5;
+.telegram-status-badge--linked {
+  color: #166534;
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.telegram-status-badge--not-linked {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #fca5a5;
 }
 
 .telegram-btn {
@@ -175,12 +199,24 @@ onMounted(() => {
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.15s;
+  transition: background 0.15s ease;
   align-self: flex-start;
+  cursor: pointer;
 }
 
 .telegram-btn:hover {
   background: #1d4ed8;
+}
+
+.telegram-btn--disabled {
+  background: #9ca3af;
+  color: #f9fafb;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.telegram-btn--disabled:hover {
+  background: #9ca3af;
 }
 
 .telegram-btn-icon {
@@ -206,18 +242,16 @@ html.dark .card-head-desc {
   color: #94a3b8;
 }
 
-html.dark .info-text {
-  color: #94a3b8;
+html.dark .telegram-status-badge--linked {
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.4);
 }
 
-html.dark .telegram-status {
-  color: #fecdd3;
-  background: rgba(190, 24, 93, 0.28);
-}
-
-html.dark .telegram-status--linked {
-  color: #86efac;
-  background: rgba(20, 83, 45, 0.52);
+html.dark .telegram-status-badge--not-linked {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.4);
 }
 
 html.dark .telegram-btn {
@@ -225,6 +259,22 @@ html.dark .telegram-btn {
 }
 
 html.dark .telegram-btn:hover {
-  background: #d90371;
+  background: #9c2e67;
+}
+
+html.dark .telegram-btn--disabled {
+  background: #6b7280 !important;
+  color: #e5e7eb;
+}
+
+html.dark .telegram-btn--disabled:hover {
+  background: #6b7280;
+}
+
+@media (max-width: 460px) {
+
+  .card-head {
+    flex-direction: column;
+  }
 }
 </style>
