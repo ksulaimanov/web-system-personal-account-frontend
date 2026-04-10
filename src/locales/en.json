@@ -146,8 +146,12 @@
       "title": "Telegram",
       "description": "Link Telegram to receive confirmation codes",
       "hint": "After linking, you can log in by receiving one-time codes directly in the Telegram bot.",
+      "statusLinked": "Telegram linked",
+      "statusNotLinked": "Telegram not linked",
       "linkLabel": "Link Telegram",
-      "linkAriaLabel": "Open Telegram bot to link your account"
+      "linkAriaLabel": "Open Telegram bot to link your account",
+      "relinkLabel": "Relink Telegram",
+      "relinkAriaLabel": "Open Telegram bot to relink your account"
     }
   },
   "login": {

@@ -58,6 +58,7 @@ const inputId = useId()
 }
 
 .input-container {
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 8px;

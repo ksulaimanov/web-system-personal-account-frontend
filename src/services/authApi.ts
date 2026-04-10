@@ -38,6 +38,10 @@ export interface GetLoginMethodsResponse {
   defaultMethod?: "EMAIL" | "TELEGRAM" | "PASSWORD"
 }
 
+export interface TelegramLinkStatusResponse {
+  linked: boolean
+}
+
 const mapStartAuthToLoginMethods = (
   result: StartAuthResponse
 ): GetLoginMethodsResponse => {
@@ -139,6 +143,11 @@ export const getLoginMethods = async (
 ): Promise<GetLoginMethodsResponse> => {
   const result = await startAuth(phone)
   return mapStartAuthToLoginMethods(result)
+}
+
+export const getTelegramLinkStatus = async (): Promise<TelegramLinkStatusResponse> => {
+  const { data } = await http.get<TelegramLinkStatusResponse>(`${authBase}/telegram/status`)
+  return data
 }
 
 export const verifyOtp = async (

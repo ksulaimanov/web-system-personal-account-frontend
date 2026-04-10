@@ -67,7 +67,7 @@ const handleSubmit = async () => {
     await loginPassword(auth.phone, password.value)
     session.setAuthenticated(true)
 
-    await router.push({ name: ROUTE_NAMES.PROFILE })
+    await router.replace({ name: ROUTE_NAMES.PROFILE })
   } catch (exception: unknown) {
     if (!isPasswordLoginError(exception)) {
       error.value = 'Ошибка сервера'

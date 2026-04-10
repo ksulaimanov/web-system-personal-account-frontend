@@ -566,12 +566,33 @@ defineExpose<TicketsPageExposed>({
 
   .ticket-item {
     flex-direction: column;
+    height: 190px;
   }
 
   .ticket-side {
     flex-direction: row;
     justify-content: space-between;
     width: 100%;
+  }
+}
+
+@media (max-width: 450px) {
+  .ticket-item {
+    height: 190px;
+  }
+
+  .ticket-side {
+    align-items: flex-start;
+  }
+
+  .create-btn {
+    padding: 8px 5px;
+  }
+}
+
+@media (max-width: 376px) {
+  .ticket-item {
+    height: 210px;
   }
 }
 

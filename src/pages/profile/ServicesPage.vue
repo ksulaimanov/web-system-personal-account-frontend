@@ -414,6 +414,17 @@ watch(() => store.catalogState, (state) => {
   .summary-card { padding: 16px; }
 }
 
+@media (max-width: 450px) {
+  .service-name {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .service-desc {
+    display: none;
+  }
+}
+
 html.dark .page-title {
   color: #f8fafc;
 }
