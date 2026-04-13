@@ -94,23 +94,9 @@ function handleRetry(): void {
 
 const isLoading = computed(() => store.transactionsState === 'loading')
 
-const expenses = computed(() =>
-    store.transactions.reduce((sum, tr) => {
-      if (tr.amount >= 0) return sum
-      return sum + Math.abs(tr.amount)
-    }, 0),
-)
-
-const topups = computed(() =>
-    store.transactions.reduce((sum, tr) => {
-      if (tr.amount <= 0) return sum
-      return sum + tr.amount
-    }, 0),
-)
-
-const total = computed(() =>
-    store.transactions.reduce((sum, tr) => sum + tr.amount, 0),
-)
+const expenses = computed(() => store.transactionSummary.expenses)
+const topups = computed(() => store.transactionSummary.topups)
+const total = computed(() => store.transactionSummary.total)
 
 function summaryAmount(value: number): string {
   return `${Math.abs(value).toFixed(2)} ${t('transactions.card.currencyKgs')}`
@@ -489,16 +475,6 @@ function rowAmount(value: number): string {
   opacity: 1;
 }
 
-.toast-fade-enter-active,
-.toast-fade-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.toast-fade-enter-from,
-.toast-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-}
 
 @media (max-width: 1100px) {
   .summary-grid {

@@ -3,6 +3,8 @@ import router from "@/app/router"
 import { useAuthStore } from "@/store/authFlowStore"
 import { useSessionStore } from "@/store/sessionStore"
 import { useLocaleStore } from "@/store/localeStore"
+import { useDashboardStore } from "@/store/dashboardStore"
+import { useServicesStore } from "@/store/servicesStore"
 
 const LOCALE_MAP: Record<string, string> = {
   ru: "RU",
@@ -28,9 +30,13 @@ const localUnauthorizedCodes = new Set([
 function clearSessionAndRedirect(): void {
   const authStore = useAuthStore()
   const sessionStore = useSessionStore()
+  const dashboardStore = useDashboardStore()
+  const servicesStore = useServicesStore()
 
   authStore.resetSession()
   sessionStore.logout()
+  dashboardStore.reset()
+  servicesStore.reset()
 
   if (router.currentRoute.value.path !== "/") {
     router.replace("/")

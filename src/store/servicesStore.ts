@@ -42,7 +42,9 @@ export const useServicesStore = defineStore('services', () => {
   }
 
   async function loadCatalog() {
-    catalogState.value = 'loading'
+    if (categories.value.length === 0) {
+      catalogState.value = 'loading'
+    }
 
     const [catResult, enResult, avResult] = await Promise.all([
       servicesClient.getServiceCategories(),
@@ -97,9 +99,16 @@ export const useServicesStore = defineStore('services', () => {
   }
 
   function initCatalog() {
-    if (catalogState.value === 'idle' || catalogState.value === 'error') {
-      loadCatalog()
-    }
+    loadCatalog()
+  }
+
+  function reset() {
+    catalogState.value = 'idle'
+    categories.value = []
+    enabledServices.value = []
+    availableServices.value = []
+    pendingServiceIds.value.clear()
+    optimisticOverrides.value.clear()
   }
 
   return {
@@ -114,6 +123,7 @@ export const useServicesStore = defineStore('services', () => {
     getEffectiveEnabled,
     loadCatalog,
     initCatalog,
+    reset,
     toggleService,
   }
 })

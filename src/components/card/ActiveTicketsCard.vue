@@ -12,7 +12,7 @@ const emit  = defineEmits<{ (e: 'go-to-support'): void }>()
 <template>
   <article class="card">
 
-    <template v-if="store.ticketsState === 'idle' || store.ticketsState === 'loading'">
+    <template v-if="(store.ticketsState === 'idle' || store.ticketsState === 'loading') && store.tickets.length === 0">
       <div class="card-head">
         <SkeletonBlock width="45px" height="45px" radius="12px" />
         <SkeletonBlock width="140px" height="16px" />

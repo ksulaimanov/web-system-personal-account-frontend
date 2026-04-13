@@ -33,8 +33,21 @@ export interface Transaction {
   id: string
   date: string
   desc: string
+  type: 'CREDIT' | 'DEBIT'
   amount: number
   currency: string
+  status: string
+}
+
+export interface TransactionSummary {
+  expenses: number
+  topups: number
+  total: number
+}
+
+export interface TransactionsResult {
+  items: Transaction[]
+  summary: TransactionSummary
 }
 
 export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed'

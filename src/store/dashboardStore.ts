@@ -12,6 +12,7 @@ import type {
   ServiceCategory,
   Tariff,
   Transaction,
+  TransactionSummary,
   Ticket,
 } from '@/types/domain/profile'
 
@@ -31,6 +32,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   const tariff = ref<Tariff | null>(null)
   const transactionsState = ref<LoadState>('idle')
   const transactions = ref<Transaction[]>([])
+  const transactionSummary = ref<TransactionSummary>({ expenses: 0, topups: 0, total: 0 })
 
   const ticketsState = ref<LoadState>('idle')
   const tickets = ref<Ticket[]>([])
@@ -74,8 +76,12 @@ export const useDashboardStore = defineStore('dashboard', () => {
   )
 
   async function loadProfile() {
-    profileState.value = 'loading'
-    ticketsState.value = 'loading'
+    if (!profile.value) {
+      profileState.value = 'loading'
+    }
+    if (tickets.value.length === 0) {
+      ticketsState.value = 'loading'
+    }
 
     const result = await profileClient.getProfileFull()
     profile.value = result.data.profile
@@ -87,7 +93,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   async function loadServices() {
-    servicesState.value = 'loading'
+    if (services.value.length === 0) {
+      servicesState.value = 'loading'
+    }
     serviceToggleError.value = ''
     const result = await profileClient.getServices()
     services.value = result.data
@@ -101,7 +109,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   async function loadServicesCatalog() {
-    servicesCatalogState.value = 'loading'
+    if (serviceCatalog.value.length === 0) {
+      servicesCatalogState.value = 'loading'
+    }
 
     const [categoriesResult, connectedResult, availableResult] = await Promise.all([
       profileClient.getServiceCategories(),
@@ -138,7 +148,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   async function loadTariff() {
-    tariffState.value = 'loading'
+    if (!tariff.value) {
+      tariffState.value = 'loading'
+    }
     try {
       tariff.value = await billingClient.getTariff()
       tariffState.value = 'success'
@@ -148,9 +160,13 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   async function loadTransactions() {
-    transactionsState.value = 'loading'
+    if (transactions.value.length === 0) {
+      transactionsState.value = 'loading'
+    }
     try {
-      transactions.value = await billingClient.getTransactions()
+      const res = await billingClient.getTransactions()
+      transactions.value = res.items
+      transactionSummary.value = res.summary
       transactionsState.value = 'success'
     } catch {
       transactionsState.value = 'error'
@@ -158,12 +174,16 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   async function loadTransactionsWithRange(dateFrom: string, dateTo: string) {
-      transactionsState.value = 'loading'
+      if (transactions.value.length === 0) {
+          transactionsState.value = 'loading'
+      }
       try {
-          transactions.value = await billingClient.getTransactions(20, 0, {
+          const res = await billingClient.getTransactions(20, 0, {
               startDate: dateFrom,
               endDate: dateTo,
           })
+          transactions.value = res.items
+          transactionSummary.value = res.summary
           transactionsState.value = 'success'
       } catch {
           transactionsState.value = 'error'
@@ -171,7 +191,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   async function loadTickets() {
-    ticketsState.value = 'loading'
+    if (tickets.value.length === 0) {
+      ticketsState.value = 'loading'
+    }
     try {
       tickets.value = await supportClient.getTickets()
       ticketsState.value = 'success'
@@ -202,11 +224,29 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   function initDashboard() {
-    if (profileState.value === 'idle' || profileState.value === 'error') loadProfile()
-    if (servicesState.value === 'idle' || servicesState.value === 'error') loadServices()
-    if (servicesCatalogState.value === 'idle' || servicesCatalogState.value === 'error') loadServicesCatalog()
-    if (tariffState.value === 'idle' || tariffState.value === 'error') loadTariff()
-    if (transactionsState.value === 'idle' || transactionsState.value === 'error') loadTransactions()
+    loadProfile()
+    loadServices()
+    loadServicesCatalog()
+    loadTariff()
+    loadTransactions()
+  }
+
+  function reset() {
+    profileState.value = 'idle'
+    profile.value = null
+    servicesState.value = 'idle'
+    services.value = []
+    serviceToggleError.value = ''
+    servicesCatalogState.value = 'idle'
+    serviceCategories.value = []
+    serviceCatalog.value = []
+    tariffState.value = 'idle'
+    tariff.value = null
+    transactionsState.value = 'idle'
+    transactions.value = []
+    transactionSummary.value = { expenses: 0, topups: 0, total: 0 }
+    ticketsState.value = 'idle'
+    tickets.value = []
   }
 
   const localeStore = useLocaleStore()
@@ -234,9 +274,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
     activeServicesCount,
     activeServicesTotal,
     tariffState, tariff,
-    transactionsState, transactions,
+    transactionsState, transactions, transactionSummary,
     ticketsState, tickets,
     activeTicketsCount,
-    initDashboard, createTicket, loadTickets, loadTransactions, loadTransactionsWithRange, toggleService, loadTariff, loadServicesCatalog,
+    initDashboard, reset, createTicket, loadTickets, loadTransactions, loadTransactionsWithRange, toggleService, loadTariff, loadServicesCatalog,
   }
 })

@@ -5,11 +5,11 @@ import type {
   ApiErrorResponse,
   BalanceDTO,
   OpenTicketDTO,
-  PageResponseDTO,
   ProfileResponseDTO,
   TariffDTO,
   TariffPlanDTO,
   TransactionDTO,
+  TransactionPageResponseDTO,
 } from '@/types/api/dto'
 
 import type {
@@ -350,7 +350,7 @@ export const profileClient = {
 
     return runRequest(
       () =>
-        http.post<PageResponseDTO<TransactionDTO>>(
+        http.post<TransactionPageResponseDTO>(
           '/transactions',
           body,
           {
@@ -360,8 +360,11 @@ export const profileClient = {
             },
           },
         ),
-      (r) => r.data.items.map(mapTransaction),
-      [],
+      (r) => ({
+        items: r.data.items.map(mapTransaction),
+        summary: r.data.summary || { expenses: 0, topups: 0, total: 0 },
+      }),
+      { items: [], summary: { expenses: 0, topups: 0, total: 0 } },
     )
   },
 

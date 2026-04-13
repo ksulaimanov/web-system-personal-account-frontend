@@ -25,7 +25,7 @@ function formatCurrency(currency: string): string {
       <h2 class="section-title">{{ t('transactions.card.title') }}</h2>
     </div>
 
-    <template v-if="store.transactionsState === 'idle' || store.transactionsState === 'loading'">
+    <template v-if="(store.transactionsState === 'idle' || store.transactionsState === 'loading') && store.transactions.length === 0">
       <div class="table-head">
         <span>{{ t('transactions.card.tableDate') }}</span>
         <span>{{ t('transactions.card.tableDesc') }}</span>

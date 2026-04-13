@@ -1,6 +1,6 @@
 import http from '@/services/http'
 import { profileClient } from '@/services/profileClient'
-import type { Tariff, TariffPlan, Transaction } from '@/types/domain/profile'
+import type { Tariff, TariffPlan, Transaction, TransactionsResult } from '@/types/domain/profile'
 import type { AxiosResponse } from 'axios'
 
 export interface TransactionDateRange {
@@ -43,7 +43,7 @@ export const billingClient = {
     throw new Error('tariff_unavailable')
   },
 
-  async getTransactions(size = 20, page = 0, range?: TransactionDateRange): Promise<Transaction[]> {
+  async getTransactions(size = 20, page = 0, range?: TransactionDateRange): Promise<TransactionsResult> {
     const { startDate, endDate } =
       range?.startDate && range?.endDate ? range : defaultDateRange()
 
@@ -80,4 +80,4 @@ export const billingClient = {
   },
 }
 
-export type { Tariff, TariffPlan, Transaction }
+export type { Tariff, TariffPlan, Transaction, TransactionsResult }

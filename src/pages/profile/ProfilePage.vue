@@ -13,6 +13,7 @@ import { logout as apiLogout } from '@/services/authApi'
 import { useAuthStore } from '@/store/authFlowStore'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { useSessionStore } from '@/store/sessionStore'
+import { useServicesStore } from '@/store/servicesStore'
 
 const DashboardPage = defineAsyncComponent(() => import('@/pages/profile/DashboardPage.vue'))
 const ProfileSettingsPage = defineAsyncComponent(() => import('@/pages/settings/ProfileSettingsPage.vue'))
@@ -28,6 +29,7 @@ const route   = useRoute()
 const store   = useDashboardStore()
 const session = useSessionStore()
 const auth    = useAuthStore()
+const servicesStore = useServicesStore()
 const ticketsPageRef = ref<TicketsPageExposed | null>(null)
 const { t }   = useI18n()
 const isScrollingDown = ref(false)
@@ -177,6 +179,8 @@ async function onLogout() {
     await apiLogout()
   } catch {
   } finally {
+    store.reset()
+    servicesStore.reset()
     auth.resetSession()
     session.logout()
     logoutPending.value = false

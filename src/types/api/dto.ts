@@ -89,6 +89,16 @@ export interface TransactionDTO {
   status: string
 }
 
+export interface TransactionSummaryDTO {
+  expenses: number
+  topups: number
+  total: number
+}
+
+export interface TransactionPageResponseDTO extends PageResponseDTO<TransactionDTO> {
+  summary: TransactionSummaryDTO
+}
+
 export interface PageResponseDTO<T> {
   items: T[]
   totalElements: number
