@@ -75,7 +75,7 @@ async function onLogout() {
     session.logout()
     logoutPending.value = false
   }
-  await router.push({ name: ROUTE_NAMES.LOGIN_PHONE })
+  await router.replace({ name: ROUTE_NAMES.LOGIN_PHONE })
 }
 
 const step = ref<Step>('category')
@@ -524,6 +524,12 @@ html.dark .submit-btn:disabled {
 
 @media (max-width: 768px) {
   .container { padding: 0 16px; }
+}
+
+@media (max-width: 450px) {
+  .topic-name {
+    text-align: left;
+  }
 }
 
 </style>

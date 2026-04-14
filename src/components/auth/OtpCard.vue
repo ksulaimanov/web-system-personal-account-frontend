@@ -295,7 +295,7 @@ const handleVerify = async () => {
 
     auth.clearOtpState()
     session.setAuthenticated(true)
-    await router.push({
+    await router.replace({
       name: ROUTE_NAMES.PROFILE
     })
   } catch (exception: unknown) {

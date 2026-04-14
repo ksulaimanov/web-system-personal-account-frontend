@@ -11,7 +11,7 @@ const store = useServicesStore()
 const openedCategories = ref<Set<string>>(new Set())
 
 onMounted(() => {
-  store.initCatalog()
+  store.loadCatalog()
 })
 
 function isCategoryOpen(id: string): boolean {
@@ -412,6 +412,17 @@ watch(() => store.catalogState, (state) => {
   .category-header { padding: 16px; }
   .category-body { padding: 0 16px 16px; }
   .summary-card { padding: 16px; }
+}
+
+@media (max-width: 450px) {
+  .service-name {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .service-desc {
+    display: none;
+  }
 }
 
 html.dark .page-title {

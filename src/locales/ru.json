@@ -146,8 +146,12 @@
       "title": "Telegram",
       "description": "Привяжите Telegram для получения кодов подтверждения",
       "hint": "После привязки вы сможете входить в личный кабинет, получая одноразовые коды прямо в Telegram-бот.",
+      "statusLinked": "Telegram привязан",
+      "statusNotLinked": "Telegram не привязан",
       "linkLabel": "Привязать Telegram",
-      "linkAriaLabel": "Перейти в Telegram-бот для привязки аккаунта"
+      "linkAriaLabel": "Перейти в Telegram-бот для привязки аккаунта",
+      "relinkLabel": "Перепривязать Telegram",
+      "relinkAriaLabel": "Перейти в Telegram-бот для перепривязки аккаунта"
     }
   },
   "login": {

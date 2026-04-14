@@ -131,6 +131,7 @@ function formatDate(iso: string): string {
 }
 
 .show-more-btn {
+  display: none;
   border: none;
   background: transparent;
   color: #2563eb;

@@ -17,6 +17,16 @@ import type {
 
 export type LoadState = 'idle' | 'loading' | 'success' | 'error'
 
+const AUTO_REFRESH_INTERVAL_MS = 60_000
+
+const DETAILS_FETCH_SIZE = 100
+const DETAILS_VIEW_SIZE = 20
+
+function formatDateTime(date: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}`
+}
+
 export const useDashboardStore = defineStore('dashboard', () => {
   const profileState = ref<LoadState>('idle')
   const profile = ref<Profile | null>(null)
@@ -29,8 +39,23 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   const tariffState = ref<LoadState>('idle')
   const tariff = ref<Tariff | null>(null)
+
+  const recentTransactionsState = ref<LoadState>('idle')
+  const recentTransactions = ref<Transaction[]>([])
+
   const transactionsState = ref<LoadState>('idle')
   const transactions = ref<Transaction[]>([])
+  const transactionsDateRange = ref<{ startDate: string; endDate: string } | null>(null)
+  const transactionsCurrentPage = ref(0)
+
+  const transactionsPageCount = computed(() =>
+    Math.max(1, Math.ceil(transactions.value.length / DETAILS_VIEW_SIZE)),
+  )
+
+  const transactionsPagedItems = computed<Transaction[]>(() => {
+    const start = transactionsCurrentPage.value * DETAILS_VIEW_SIZE
+    return transactions.value.slice(start, start + DETAILS_VIEW_SIZE)
+  })
 
   const ticketsState = ref<LoadState>('idle')
   const tickets = ref<Ticket[]>([])
@@ -66,9 +91,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   const activeServicesTotal = computed(
     () => serviceCatalog.value.reduce((sum, service) => {
-      if (!service.enabled || service.price === null) {
-        return sum
-      }
+      if (!service.enabled || service.price === null) return sum
       return sum + service.price
     }, 0),
   )
@@ -86,6 +109,18 @@ export const useDashboardStore = defineStore('dashboard', () => {
     ticketsState.value = state
   }
 
+  async function refreshBalance() {
+    try {
+      const result = await profileClient.getProfileFull()
+      if (result.ok || result.status === 'not_found') {
+        profile.value = result.data.profile
+        tickets.value = result.data.tickets
+      }
+    } catch {
+
+    }
+  }
+
   async function loadServices() {
     servicesState.value = 'loading'
     serviceToggleError.value = ''
@@ -96,7 +131,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
       servicesState.value = 'success'
       return
     }
-
     servicesState.value = 'error'
   }
 
@@ -124,11 +158,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
       : []
 
     const merged = new Map<string, ServiceCatalogItem>()
-
-    for (const service of availableResult.data) {
-      merged.set(service.id, service)
-    }
-
+    for (const service of availableResult.data) merged.set(service.id, service)
     for (const service of connectedResult.data) {
       merged.set(service.id, { ...merged.get(service.id), ...service, enabled: true })
     }
@@ -147,27 +177,59 @@ export const useDashboardStore = defineStore('dashboard', () => {
     }
   }
 
-  async function loadTransactions() {
-    transactionsState.value = 'loading'
+  async function loadRecentTransactions() {
+    recentTransactionsState.value = 'loading'
     try {
-      transactions.value = await billingClient.getTransactions()
+      const now = new Date()
+      const end = new Date(now)
+      end.setHours(23, 59, 59, 0)
+      const start = new Date(now)
+      start.setDate(start.getDate() - 7)
+      start.setHours(0, 0, 0, 0)
+
+      recentTransactions.value = await billingClient.getTransactions(20, 0, {
+        startDate: formatDateTime(start),
+        endDate: formatDateTime(end),
+      })
+      recentTransactionsState.value = 'success'
+    } catch {
+      recentTransactionsState.value = 'error'
+    }
+  }
+
+  async function loadTransactionsWithRange(dateFrom: string, dateTo: string) {
+    transactionsState.value = 'loading'
+    transactionsCurrentPage.value = 0
+    transactionsDateRange.value = { startDate: dateFrom, endDate: dateTo }
+    try {
+      const data = await billingClient.getTransactions(DETAILS_FETCH_SIZE, 0, {
+        startDate: dateFrom,
+        endDate: dateTo,
+      })
+      transactions.value = data
       transactionsState.value = 'success'
     } catch {
       transactionsState.value = 'error'
     }
   }
 
-  async function loadTransactionsWithRange(dateFrom: string, dateTo: string) {
-      transactionsState.value = 'loading'
-      try {
-          transactions.value = await billingClient.getTransactions(20, 0, {
-              startDate: dateFrom,
-              endDate: dateTo,
-          })
-          transactionsState.value = 'success'
-      } catch {
-          transactionsState.value = 'error'
+  async function refreshTransactions() {
+    if (!transactionsDateRange.value) return
+    try {
+      const data = await billingClient.getTransactions(DETAILS_FETCH_SIZE, 0, transactionsDateRange.value)
+      transactions.value = data
+
+      const maxPage = Math.max(0, Math.ceil(data.length / DETAILS_VIEW_SIZE) - 1)
+      if (transactionsCurrentPage.value > maxPage) {
+        transactionsCurrentPage.value = maxPage
       }
+    } catch {
+
+    }
+  }
+
+  function setTransactionsPage(page: number) {
+    transactionsCurrentPage.value = Math.max(0, Math.min(page, transactionsPageCount.value - 1))
   }
 
   async function loadTickets() {
@@ -193,6 +255,10 @@ export const useDashboardStore = defineStore('dashboard', () => {
       service.enabled = previousState
       serviceToggleError.value = result.error?.message?.trim()
         || 'Не удалось изменить состояние услуги. Попробуйте позже.'
+    } else {
+      await refreshBalance()
+      loadRecentTransactions()
+      refreshTransactions()
     }
   }
 
@@ -206,11 +272,38 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (servicesState.value === 'idle' || servicesState.value === 'error') loadServices()
     if (servicesCatalogState.value === 'idle' || servicesCatalogState.value === 'error') loadServicesCatalog()
     if (tariffState.value === 'idle' || tariffState.value === 'error') loadTariff()
-    if (transactionsState.value === 'idle' || transactionsState.value === 'error') loadTransactions()
+    if (recentTransactionsState.value === 'idle' || recentTransactionsState.value === 'error') loadRecentTransactions()
+  }
+
+  let autoRefreshTimer: ReturnType<typeof setInterval> | null = null
+
+  function doRefresh() {
+    if (document.visibilityState !== 'visible') return
+    if (profileState.value === 'success') refreshBalance()
+    if (tariffState.value === 'success') loadTariff()
+    if (recentTransactionsState.value === 'success') loadRecentTransactions()
+    if (transactionsState.value === 'success') refreshTransactions()
+  }
+
+  function handleVisibilityChange() {
+    if (document.visibilityState === 'visible') doRefresh()
+  }
+
+  function startAutoRefresh() {
+    if (autoRefreshTimer !== null) return
+    autoRefreshTimer = setInterval(doRefresh, AUTO_REFRESH_INTERVAL_MS)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+  }
+
+  function stopAutoRefresh() {
+    if (autoRefreshTimer !== null) {
+      clearInterval(autoRefreshTimer)
+      autoRefreshTimer = null
+    }
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
   }
 
   const localeStore = useLocaleStore()
-
   let localeDebounceTimer: ReturnType<typeof setTimeout> | null = null
 
   watch(
@@ -222,7 +315,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
         loadServicesCatalog()
         loadProfile()
       }, 300)
-    }
+    },
   )
 
   return {
@@ -234,9 +327,20 @@ export const useDashboardStore = defineStore('dashboard', () => {
     activeServicesCount,
     activeServicesTotal,
     tariffState, tariff,
+
+    recentTransactionsState, recentTransactions,
+
     transactionsState, transactions,
+    transactionsCurrentPage, transactionsPageCount, transactionsPagedItems,
+    setTransactionsPage,
+
     ticketsState, tickets,
     activeTicketsCount,
-    initDashboard, createTicket, loadTickets, loadTransactions, loadTransactionsWithRange, toggleService, loadTariff, loadServicesCatalog,
+
+    initDashboard, createTicket, loadTickets,
+    loadTransactionsWithRange, loadRecentTransactions,
+    refreshBalance,
+    toggleService, loadTariff, loadServicesCatalog,
+    startAutoRefresh, stopAutoRefresh,
   }
 })

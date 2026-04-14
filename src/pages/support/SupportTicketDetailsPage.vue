@@ -8,7 +8,6 @@ import { ROUTE_NAMES } from '@/app/router/routeNames'
 import { useDashboardStore } from '@/store/dashboardStore'
 import { useSupportTicketsStore } from '@/store/supportTicketsStore'
 import type { TicketStatus } from '@/services/supportClient'
-import type { Ticket } from '@/types/domain/profile'
 
 interface Props {
   ticketId?: string
@@ -100,11 +99,8 @@ const effectiveDescription = computed(() => {
 })
 
 const ticketNumber = computed(() => {
-  const sorted = [...dashboardStore.tickets].sort((left, right) => {
-    return ticketDateStamp(left) - ticketDateStamp(right)
-  })
-
-  const index = sorted.findIndex((item) => item.id === resolvedTicketId.value)
+  const reversed = [...dashboardStore.tickets].reverse()
+  const index = reversed.findIndex((item) => item.id === resolvedTicketId.value)
   return index >= 0 ? index + 1 : null
 })
 
@@ -119,26 +115,6 @@ const hasRating = computed(() => ticket.value?.rating !== null && ticket.value?.
 const canSubmitRating = computed(() => {
   return !hasRating.value && effectiveStatus.value === 'resolved'
 })
-
-function toDateStamp(raw: string): number | null {
-  if (!raw) return null
-
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-    return new Date(`${raw}T00:00:00`).getTime()
-  }
-
-  if (/^\d{2}\.\d{2}\.\d{4}$/.test(raw)) {
-    const [day, month, year] = raw.split('.')
-    return new Date(`${year}-${month}-${day}T00:00:00`).getTime()
-  }
-
-  const parsed = new Date(raw).getTime()
-  return Number.isNaN(parsed) ? null : parsed
-}
-
-function ticketDateStamp(ticketItem: Ticket): number {
-  return toDateStamp(ticketItem.createdAt) ?? 0
-}
 
 function formatTicketDate(raw: string): string {
   if (!raw) return '—'
@@ -843,4 +819,19 @@ html.dark .state-btn:hover {
     font-size: 15px;
   }
 }
+
+@media (max-width: 450px) {
+  .rate-btn {
+    padding: 8px 8px !important;
+  }
+  
+  .ticket-title {
+    font-size: 21px;
+  }
+
+  .meta-value {
+    font-size: 16px;
+  }
+}
+
 </style>

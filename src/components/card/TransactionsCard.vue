@@ -25,7 +25,7 @@ function formatCurrency(currency: string): string {
       <h2 class="section-title">{{ t('transactions.card.title') }}</h2>
     </div>
 
-    <template v-if="store.transactionsState === 'idle' || store.transactionsState === 'loading'">
+    <template v-if="store.recentTransactionsState === 'idle' || store.recentTransactionsState === 'loading'">
       <div class="table-head">
         <span>{{ t('transactions.card.tableDate') }}</span>
         <span>{{ t('transactions.card.tableDesc') }}</span>
@@ -38,12 +38,12 @@ function formatCurrency(currency: string): string {
       </div>
     </template>
 
-    <div v-else-if="store.transactionsState === 'error'" class="block-msg block-msg--error">
+    <div v-else-if="store.recentTransactionsState === 'error'" class="block-msg block-msg--error">
       <WifiOff :size="22" class="err-icon" />
       <span>{{ t('transactions.states.error') }}</span>
     </div>
 
-    <div v-else-if="store.transactions.length === 0" class="block-msg">
+    <div v-else-if="store.recentTransactions.length === 0" class="block-msg">
       <ReceiptText :size="28" />
       <span>{{ t('transactions.states.empty') }}</span>
     </div>
@@ -54,7 +54,7 @@ function formatCurrency(currency: string): string {
         <span>{{ t('transactions.card.tableDesc') }}</span>
         <span class="right">{{ t('transactions.card.tableAmount') }}</span>
       </div>
-      <div v-for="tr in store.transactions" :key="tr.id" class="row">
+      <div v-for="tr in store.recentTransactions" :key="tr.id" class="row">
         <div class="cell date-cell">{{ tr.date }}</div>
         <div class="cell desc-cell">{{ localizeTransactionDescription(tr.desc) }}</div>
         <div class="cell amount-cell right" :class="tr.amount > 0 ? 'pos' : 'neg'">

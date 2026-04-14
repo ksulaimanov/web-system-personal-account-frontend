@@ -4,6 +4,7 @@ import { ROUTE_NAMES } from '@/app/router/routeNames'
 
 const PHONE_STORAGE_KEY = 'wspa.auth.phone'
 const HAS_PASSWORD_STORAGE_KEY = 'wspa.auth.hasPassword'
+const TELEGRAM_SUBSCRIBED_STORAGE_KEY = 'wspa.auth.telegramSubscribed'
 
 type OtpEntryRouteName =
   | typeof ROUTE_NAMES.LOGIN_PHONE
@@ -26,6 +27,14 @@ function readStoredHasPassword(): boolean {
   return window.localStorage.getItem(HAS_PASSWORD_STORAGE_KEY) === '1'
 }
 
+function readStoredTelegramSubscribed(): boolean {
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  return window.localStorage.getItem(TELEGRAM_SUBSCRIBED_STORAGE_KEY) === '1'
+}
+
 interface AuthState {
   phone: string
   email: string
@@ -42,7 +51,7 @@ export const useAuthStore = defineStore('auth', {
     phone: readStoredPhone(),
     email: '',
     emailRequired: false,
-    telegramSubscribed: true,
+    telegramSubscribed: readStoredTelegramSubscribed(),
     hasPassword: readStoredHasPassword(),
     otpChannel: null,
     otpEntryRouteName: null,
@@ -62,7 +71,7 @@ export const useAuthStore = defineStore('auth', {
       this.setPhone(phone)
       this.email = ''
       this.emailRequired = false
-      this.telegramSubscribed = true
+      this.telegramSubscribed = false
       this.hasPassword = false
       this.otpChannel = null
       this.otpEntryRouteName = null
@@ -82,7 +91,19 @@ export const useAuthStore = defineStore('auth', {
       this.hasPassword = payload.hasPassword
 
       if (typeof window !== 'undefined') {
+        window.localStorage.setItem(
+          TELEGRAM_SUBSCRIBED_STORAGE_KEY,
+          payload.telegramSubscribed ? '1' : '0',
+        )
         window.localStorage.setItem(HAS_PASSWORD_STORAGE_KEY, payload.hasPassword ? '1' : '0')
+      }
+    },
+
+    setTelegramSubscribed(value: boolean) {
+      this.telegramSubscribed = value
+
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(TELEGRAM_SUBSCRIBED_STORAGE_KEY, value ? '1' : '0')
       }
     },
 
@@ -116,13 +137,14 @@ export const useAuthStore = defineStore('auth', {
       this.phone = ''
       this.email = ''
       this.emailRequired = false
-      this.telegramSubscribed = true
+      this.telegramSubscribed = false
       this.hasPassword = false
       this.clearOtpState()
 
       if (typeof window !== 'undefined') {
         window.localStorage.removeItem(PHONE_STORAGE_KEY)
         window.localStorage.removeItem(HAS_PASSWORD_STORAGE_KEY)
+        window.localStorage.removeItem(TELEGRAM_SUBSCRIBED_STORAGE_KEY)
       }
     },
   },
